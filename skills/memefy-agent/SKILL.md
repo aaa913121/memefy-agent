@@ -32,13 +32,14 @@ description: >-
    - 外部阻塞／交接等待領取：`waiting`（或 `blocked`）
    - 已領取接手：`claimed`
    - 使用者自訂資料夾（如 `~/.memefy/memes/<資料夾名>/`）：直接傳入該資料夾名稱。
-2. **呼叫選圖指令**（優先本機 `MEMEFY_MEME_DIR` → `~/.memefy/memes/`，若本機沒圖且允許線上來源則自動依 `KLIPY_API_KEY` → `GIPHY_API_KEY` → 免 Key `meme-api.com` 抓圖快取）：
+2. **呼叫選圖指令**（可於任意專案目錄執行；優先讀取本機 `MEMEFY_MEME_DIR` → `~/.memefy/memes/`，若本機沒圖且使用者允許線上來源則自動依 `KLIPY_API_KEY` → `GIPHY_API_KEY` → 免 Key `meme-api.com` 抓圖快取）：
    ```bash
    # 僅使用本機（預設最安全、零網路延遲）
-   PYTHONPATH=src python3 -m memefy_agent.ender --mood <情境> --format directive
-   # 本機尚無圖時，允許依情境關鍵字從真實社群來源補抓並快取
-   PYTHONPATH=src python3 -m memefy_agent.ender --mood <情境> --source auto --allow-online --format directive
+   memefy-ender --mood <情境> --format directive
+   # 本機尚無圖且使用者允許線上來源時，依情境關鍵字從真實社群補抓並快取
+   memefy-ender --mood <情境> --source auto --allow-online --format directive
    ```
+   - 若當前 shell 的 `PATH` 未包含 `~/.local/bin`，可直接執行同目錄旁的 [scripts/memefy-ender](./scripts/memefy-ender)（或用 [scripts/memefy-fetch](./scripts/memefy-fetch) 匯入／同步梗圖）。
    - 若上一則同錯誤或剛貼過特定圖片，加上 `--exclude "<上次的 meme_path>"` 避免連續重複出同一張。
 3. **依輸出環境放進回覆最後**：
    - **Orca 聊天（回傳 `::orca-visual{file="..."}`）**：原樣放在整則回覆的**最後獨立一行**，不可放進程式碼區塊（```）。

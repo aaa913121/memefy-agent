@@ -6,25 +6,29 @@
 
 ## 1. 安裝方式
 
-### A. Antigravity（`agy`）
-- **專案工作區探索（已內建）**：本儲存庫已包含 [`.agents/skills.json`](../.agents/skills.json)，只要在專案根目錄啟動 `agy`，即可明確呼叫 `memefy-agent`。
-- **全域安裝（跨專案使用）**：
-  ```bash
-  mkdir -p ~/.gemini/config/skills
-  ln -s /Users/apple/Documents/Projects/memefy-agent/skills/memefy-agent ~/.gemini/config/skills/memefy-agent
-  ```
-
-### B. Claude Code / Codex / Gemini CLI（通用 Skill 目錄）
-將 [`skills/memefy-agent/`](../skills/memefy-agent) 連結或複製到對應宿主的 Skill 目錄（依你使用的工具擇一）：
+### 一鍵全域安裝（推薦：所有專案立即可用）
+於本專案根目錄執行安裝腳本（不寫死個人家目錄路徑，可重複執行）：
 
 ```bash
-# Claude Code / 通用 .agents
-mkdir -p ~/.agents/skills
-ln -s /Users/apple/Documents/Projects/memefy-agent/skills/memefy-agent ~/.agents/skills/memefy-agent
+./scripts/install.sh
+```
 
-# Codex（若使用獨立目錄）
+會自動建立以下軟連結與個人梗圖資料夾：
+- `~/.local/bin/memefy-ender`（跨專案結尾出圖入口）
+- `~/.local/bin/memefy-fetch`（跨專案匯入／同步／清理快取入口）
+- `~/.agents/skills/memefy-agent`（讓全域 AI 代理在任意專案都能找到本 Skill）
+- `~/.memefy/memes/{fixed,broken,waiting,claimed}`
+
+### A. Antigravity（`agy`）
+- **工作區探索**：本儲存庫內建 [`.agents/skills.json`](../.agents/skills.json)，於本專案內可直接呼叫 `memefy-agent`。
+- **跨專案使用**：已執行 `./scripts/install.sh`（連結至 `~/.agents/skills/memefy-agent`），或可視環境額外連結至 `~/.gemini/config/skills/memefy-agent`。
+
+### B. Claude Code / Codex / Gemini CLI（通用 Skill 目錄）
+執行 `./scripts/install.sh` 即已建立 `~/.agents/skills/memefy-agent`；若個別 CLI 另讀獨立目錄，可再補建 symlink：
+
+```bash
 mkdir -p ~/.codex/skills
-ln -s /Users/apple/Documents/Projects/memefy-agent/skills/memefy-agent ~/.codex/skills/memefy-agent
+ln -sfn "$(pwd)/skills/memefy-agent" ~/.codex/skills/memefy-agent
 ```
 
 > 建議只在明確開啟時使用（例如：「這個對話開 `memefy-agent`，走冷面笑匠路線。」）。
@@ -36,15 +40,15 @@ ln -s /Users/apple/Documents/Projects/memefy-agent/skills/memefy-agent ~/.codex/
 僅需 **Python 3.9+** 標準函式庫，免 `pip install`：
 
 ```bash
-# 結尾自動貼迷因圖（僅讀本機；加 --source auto --allow-online 可向真實社群來源抓圖快取）
-PYTHONPATH=src python3 -m memefy_agent.ender --mood fixed --format directive
-PYTHONPATH=src python3 -m memefy_agent.ender --mood fixed --source auto --allow-online --format directive
+# 結尾自動貼迷因圖（任意專案目錄皆可直接執行）
+memefy-ender --mood fixed --format directive
+memefy-ender --mood fixed --source auto --allow-online --format directive
 
 # 從 Meta Muse / Grok Bot 清單匯入，或單筆收圖／離線同步／清理快取
-PYTHONPATH=src python3 -m memefy_agent.fetch import muse-memes.json
-PYTHONPATH=src python3 -m memefy_agent.fetch add --mood broken https://example.com/this-is-fine.gif
-PYTHONPATH=src python3 -m memefy_agent.fetch sync --mood fixed --provider auto --count 3
-PYTHONPATH=src python3 -m memefy_agent.fetch prune --ttl-days 30 --max-mb 100
+memefy-fetch import muse-memes.json
+memefy-fetch add --mood broken https://example.com/this-is-fine.gif
+memefy-fetch sync --mood fixed --provider auto --count 3
+memefy-fetch prune --ttl-days 30 --max-mb 100
 
 # 多代理顯示層（v0.2）與終端／圖片降級預覽（v0.3）
 PYTHONPATH=src python3 -m memefy_agent.cli --input examples/standalone_events.json --source standalone --enable --mode normal --persona 冷面笑匠
@@ -64,12 +68,11 @@ PYTHONPATH=src python3 -m memefy_agent.preview --scenario fix_passed --env ssh -
 ## 2. 完整移除方式
 
 1. **停用對話內角色**：在對話中說「先關掉 `memefy-agent`」。
-2. **移除全域 symlink（若有建立）**：
+2. **一鍵移除全域軟連結**（保留 `~/.memefy/memes/` 個人梗圖不被誤刪）：
    ```bash
-   rm -f ~/.gemini/config/skills/memefy-agent ~/.agents/skills/memefy-agent ~/.codex/skills/memefy-agent
+   ./scripts/uninstall.sh
    ```
-3. **移除工作區探索（若不想在專案啟用）**：刪除 `.agents/skills.json`。
-4. **移除選配 BYO 本機梗包**：刪除你自行存放於本機的自訂 JSON 梗包即可（本專案無背景守護程序或系統常駐設定）。
+3. **移除工作區探索或個人資料夾（選配）**：刪除 `.agents/skills.json`，或手動執行 `rm -rf ~/.memefy`。
 
 ---
 

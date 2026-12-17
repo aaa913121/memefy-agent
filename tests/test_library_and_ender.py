@@ -265,6 +265,70 @@ class MemeEnderTests(unittest.TestCase):
             self.assertEqual(data["host"], "markdown")
             self.assertEqual(data["provider"], "local")
 
+    def test_cross_directory_symlink_wrappers_without_pythonpath(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            bin_dir = tmp_path / "bin"
+            work_dir = tmp_path / "other_project"
+            meme_root = _make_sample_meme_dir(tmp_path / "memes")
+            scratch = tmp_path / "scratch"
+            bin_dir.mkdir()
+            work_dir.mkdir()
+            scratch.mkdir()
+
+            ender_link = bin_dir / "memefy-ender"
+            fetch_link = bin_dir / "memefy-fetch"
+            ender_link.symlink_to(ROOT / "skills" / "memefy-agent" / "scripts" / "memefy-ender")
+            fetch_link.symlink_to(ROOT / "skills" / "memefy-agent" / "scripts" / "memefy-fetch")
+
+            clean_env = {k: v for k, v in os.environ.items() if k != "PYTHONPATH"}
+            clean_env["ORCA_CHAT_SCRATCH_DIR"] = str(scratch)
+
+            ender_proc = subprocess.run(
+                [
+                    str(ender_link),
+                    "--mood",
+                    "fixed",
+                    "--host",
+                    "orca",
+                    "--meme-dir",
+                    str(meme_root),
+                    "--format",
+                    "json",
+                ],
+                cwd=str(work_dir),
+                env=clean_env,
+                capture_output=True,
+                text=True,
+                check=True,
+            )
+            ender_data = json.loads(ender_proc.stdout)
+            self.assertTrue(ender_data["emitted"])
+            self.assertEqual(ender_data["provider"], "local")
+
+            img_src = tmp_path / "new_reaction.png"
+            img_src.write_bytes(PNG_SAMPLE)
+            fetch_dest = tmp_path / "user_memes"
+            fetch_proc = subprocess.run(
+                [
+                    str(fetch_link),
+                    "add",
+                    str(img_src),
+                    "--mood",
+                    "waiting",
+                    "--dest",
+                    str(fetch_dest),
+                ],
+                cwd=str(work_dir),
+                env=clean_env,
+                capture_output=True,
+                text=True,
+                check=True,
+            )
+            fetch_data = json.loads(fetch_proc.stdout)
+            self.assertTrue(fetch_data["ok"])
+            self.assertTrue(Path(fetch_data["saved_path"]).exists())
+
 
 if __name__ == "__main__":
     unittest.main()

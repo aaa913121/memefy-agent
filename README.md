@@ -2,7 +2,7 @@
 
 讓 AI 同事在回報工作時，偶爾講一句你會想截圖的話。
 
-**目前進度**　已移除早期 AI 生成圖片，全面轉向 **真實社群迷因圖／GIF 優先（文字人設選配）**：支援 Meta Muse／Grok Bot 策展匯入（`fetch.py`）、**KLIPY**（`KLIPY_API_KEY`）、**GIPHY**（`GIPHY_API_KEY`）、免 Key **`meme-api.com`**（Reddit `r/ProgrammerHumor`）與免設定本機資料夾（`~/.memefy/memes/`、`MEMEFY_MEME_DIR`），並在 Orca 直接內嵌顯示（`ender.py`）、保留 v0.2 多代理唯讀顯示層與 [MIT 授權](LICENSE)。
+**目前進度**　已支援一鍵全域安裝（`./scripts/install.sh` → `memefy-ender`／`memefy-fetch` 可於任意專案目錄執行）、Meta Muse／Grok Bot 策展匯入、**KLIPY**（`KLIPY_API_KEY`）、**GIPHY**（`GIPHY_API_KEY`）、免 Key **`meme-api.com`**（Reddit `r/ProgrammerHumor`）與免設定本機資料夾（`~/.memefy/memes/`、`MEMEFY_MEME_DIR`），並在 Orca 直接內嵌顯示、保留 v0.2 多代理唯讀顯示層與 [MIT 授權](LICENSE)。
 
 ## 回覆結尾長什麼樣子
 
@@ -19,7 +19,7 @@
 1. **請你自己的 Meta Muse／Grok Bot 找熱門真圖再匯入**（最貼近當下社群流行）：
    用 [`prompts/muse-grok-curator.md`](prompts/muse-grok-curator.md) 的提示詞讓 Muse／Grok 回傳直連網址 JSON，再一鍵收進本機：
    ```bash
-   PYTHONPATH=src python3 -m memefy_agent.fetch import muse-memes.json
+   memefy-fetch import muse-memes.json
    ```
 2. **直接丟進 `~/.memefy/memes/`（免設定）** 或單筆收圖：
    ```text
@@ -30,7 +30,7 @@
    └── <自訂名>/   # 任何自訂分類資料夾（支援 .gif / .jpg / .png / .webp）
    ```
    ```bash
-   PYTHONPATH=src python3 -m memefy_agent.fetch add --mood broken https://example.com/this-is-fine.gif
+   memefy-fetch add --mood broken https://example.com/this-is-fine.gif
    ```
 3. **接公開真實反應 GIF / 迷因 API（自動快取至 `~/.memefy/cache/`）**：
    - 有設 `KLIPY_API_KEY` → 優先走 **KLIPY** 反應 GIF 搜尋
@@ -45,11 +45,13 @@
 - 「先關掉 `memefy-agent`。」（持續關閉，直到明確重開）
 
 ```bash
+# 全域安裝（一次設定，所有專案目錄皆可直接用 memefy-ender / memefy-fetch 與全域 Skill）
+./scripts/install.sh
 # 本機無圖時允許向公開真實來源抓圖（Orca 自動顯示內嵌圖卡）
-PYTHONPATH=src python3 -m memefy_agent.ender --mood fixed --source auto --allow-online --format directive
+memefy-ender --mood fixed --source auto --allow-online --format directive
 # 離線同步幾張真實社群梗圖進本機庫，或清理過期快取
-PYTHONPATH=src python3 -m memefy_agent.fetch sync --mood broken --provider auto --count 3
-PYTHONPATH=src python3 -m memefy_agent.fetch prune --ttl-days 30 --max-mb 100
+memefy-fetch sync --mood broken --provider auto --count 3
+memefy-fetch prune --ttl-days 30 --max-mb 100
 # 多代理事件流（v0.2）
 PYTHONPATH=src python3 -m memefy_agent.cli --input examples/standalone_events.json --source standalone --enable --mode normal --persona 冷面笑匠
 ```
