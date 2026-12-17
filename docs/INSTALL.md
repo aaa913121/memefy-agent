@@ -32,16 +32,32 @@ ln -s /Users/apple/Documents/Projects/memefy-agent/skills/memefy-agent ~/.codex/
 ### C. 無 Skill 支援的聊天介面
 直接複製 [`prompts/standalone.md`](../prompts/standalone.md) 中的提示詞貼在對話開頭。
 
-### D. v0.2 顯示層與 v0.3 終端預覽（選配）
+### D. v0.2 顯示層、v0.3 降級預覽與真實迷因來源 CLI（選配）
 僅需 **Python 3.9+** 標準函式庫，免 `pip install`：
 
 ```bash
-# 多代理顯示層（v0.2）
-PYTHONPATH=src python3 -m memefy_agent.cli --input examples/standalone_events.json --source standalone --enable --mode normal --persona 冷面笑匠
+# 結尾自動貼迷因圖（僅讀本機；加 --source auto --allow-online 可向真實社群來源抓圖快取）
+PYTHONPATH=src python3 -m memefy_agent.ender --mood fixed --format directive
+PYTHONPATH=src python3 -m memefy_agent.ender --mood fixed --source auto --allow-online --format directive
 
-# 終端／圖片降級預覽（v0.3）
+# 從 Meta Muse / Grok Bot 清單匯入，或單筆收圖／離線同步／清理快取
+PYTHONPATH=src python3 -m memefy_agent.fetch import muse-memes.json
+PYTHONPATH=src python3 -m memefy_agent.fetch add --mood broken https://example.com/this-is-fine.gif
+PYTHONPATH=src python3 -m memefy_agent.fetch sync --mood fixed --provider auto --count 3
+PYTHONPATH=src python3 -m memefy_agent.fetch prune --ttl-days 30 --max-mb 100
+
+# 多代理顯示層（v0.2）與終端／圖片降級預覽（v0.3）
+PYTHONPATH=src python3 -m memefy_agent.cli --input examples/standalone_events.json --source standalone --enable --mode normal --persona 冷面笑匠
 PYTHONPATH=src python3 -m memefy_agent.preview --scenario fix_passed --env ssh --images
 ```
+
+### E. 串接真實社群迷因來源與本機資料夾
+1. **本機資料夾（免設定）**：把 `.png` / `.jpg` / `.gif` / `.webp` 放進 `~/.memefy/memes/<情境>/`（或設定 `MEMEFY_MEME_DIR`），支援 `fixed/`、`broken/`、`waiting/`、`claimed/` 與任何自訂分類資料夾。
+2. **Meta Muse / Grok Bot 策展匯入**：複製 [`prompts/muse-grok-curator.md`](../prompts/muse-grok-curator.md) 讓你的社群 Bot 找圖並回傳 JSON，再用 `memefy_agent.fetch import` 收進本機。
+3. **公開 API（選配）**：
+   - `export KLIPY_API_KEY=...`（於 KLIPY Developers 申請免費 key，優先作為真實反應 GIF 來源）
+   - `export GIPHY_API_KEY=...`（次順位反應 GIF 來源）
+   - 未設定以上金鑰時，開啟 `--allow-online` 會使用免 Key 的 `meme-api.com`（`r/ProgrammerHumor`，自動過濾 NSFW／spoiler）。注意 Google Tenor 外部 API 已於 2026-06-30 停用，請改用 KLIPY 或 GIPHY。
 
 ---
 

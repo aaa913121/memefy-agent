@@ -8,3 +8,5 @@
 - 2026-12-18 實作 v0.2 多代理唯讀顯示層（`src/memefy_agent/`）、Conclave 選配轉接器（`src/memefy_agent/adapters/conclave.py`）、合成測資（`examples/`）與自動化測試（`tests/test_multi_agent.py`）；補齊 v0.1 盲測包（`docs/BLIND_TEST.md`），並於 `docs/PLAN.md` 記錄 v0.3 BYO 離線社群熱梗策展界線。
 - 2026-12-18 實作 v0.3 原創 128×128 PNG 貼圖產生器與清單（`scripts/generate_assets.py`、`assets/stickers/*.png`、`assets/manifest.json`）、終端／SSH／tmux／窄螢幕／Conclave 降級預覽（`src/memefy_agent/media.py`、`preview.py`）、BYO 離線梗包 Schema 與載入器（`schemas/local_pack.schema.json`、`packs.py`）、自動化測試（`tests/test_media_and_packs.py`）與安裝相容性指南（`docs/INSTALL.md`）；尚待確認開源授權。
 - 2026-12-18 新增 MIT `LICENSE`，並將 `scripts/generate_assets.py` 與 `assets/manifest.json` 的素材授權同步更新為 `MIT`。
+- 2026-12-18 依使用者需求將產品主軸調整為 **Image-First（結尾自動貼迷因圖，文字人設改為選配）**：完成免設定本機梗圖掃描與挑圖器（`src/memefy_agent/library.py`）、Orca／Markdown／終端結尾貼圖 CLI（`src/memefy_agent/ender.py`），並同步更新 `SKILL.md`、`standalone.md`、`README.md`、`PLAN.md`、`INSTALL.md` 與 `TODO.md`。
+- 2026-12-18 移除早期 AI 生成迷因圖，改接真實社群迷因來源：新增 `src/memefy_agent/sources.py` 與 `fetch.py`（支援 Meta Muse／Grok Bot 策展提示與一鍵匯入 `prompts/muse-grok-curator.md`、KLIPY、GIPHY、免 Key `meme-api.com`、圖片檔頭檢驗、SHA-256 去重與快取清理）及離線單元測試 `tests/test_sources_and_fetch.py`。
