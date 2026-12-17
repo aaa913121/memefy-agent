@@ -1,0 +1,69 @@
+[
+  {
+    "seq": 1,
+    "from": "tester",
+    "to": ["implementer"],
+    "text": "@implementer 讀檔後金幣翻倍重現 3 次，請排查存檔反序列化。",
+    "at": 1765987200.0,
+    "done": false,
+    "delivery": {"implementer": "handed-to-terminal"},
+    "error_key": "coin-double-load"
+  },
+  {
+    "seq": 1,
+    "from": "tester",
+    "to": ["implementer"],
+    "text": "@implementer 讀檔後金幣翻倍重現 3 次，請排查存檔反序列化。",
+    "at": 1765987200.0,
+    "done": false,
+    "delivery": {"implementer": "handed-to-terminal"},
+    "error_key": "coin-double-load"
+  },
+  {
+    "seq": 2,
+    "from": "implementer",
+    "to": ["pm", "tester"],
+    "text": "@pm @tester [done] 已修復讀檔後金幣翻倍，回歸測試 8/8 通過，手機尚未測試。",
+    "at": 1765987260.0,
+    "done": true,
+    "delivery": {"pm": "no-terminal", "tester": "handed-to-terminal"}
+  },
+  {
+    "seq": 3,
+    "from": "implementer",
+    "to": ["backend-lead"],
+    "text": "@backend-lead [blocked] 第三方沙盒 API 回傳 503，等待對方恢復。",
+    "at": 1765987320.0,
+    "done": false,
+    "delivery": {"backend-lead": "handed-to-terminal"}
+  },
+  {
+    "key": "a1b2c3d4e5f60708",
+    "status": "delivered",
+    "target": "codex",
+    "via": "orca",
+    "delivery": "handed-to-terminal",
+    "at": 1765987380.0
+  },
+  {
+    "key": "a1b2c3d4e5f60708",
+    "status": "accepted",
+    "target": "codex",
+    "via": "orca",
+    "delivery": "handed-to-terminal",
+    "at": 1765987380.0,
+    "accepted_at": 1765987410.0
+  },
+  {
+    "key": "f0e1d2c3b4a59687",
+    "status": "unknown",
+    "target": "antigravity",
+    "via": "orca",
+    "at": 1765987440.0
+  },
+  {
+    "kind": "idle",
+    "event_id": "conclave:idle:1",
+    "role": "pm"
+  }
+]

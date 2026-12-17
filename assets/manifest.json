@@ -1,0 +1,77 @@
+{
+  "schema_version": "1.0",
+  "assets": [
+    {
+      "id": "fix_passed",
+      "file": "stickers/fix_passed.png",
+      "source": "original:generated-by-scripts/generate_assets.py",
+      "license": "MIT",
+      "alt": "[圖片：綠色通關徽章，標示修復與測試通過]",
+      "kaomoji_fallback": "(￣^￣)ゞ",
+      "scenarios": [
+        "fix_passed",
+        "done"
+      ],
+      "approved": true,
+      "width": 128,
+      "height": 128
+    },
+    {
+      "id": "test_failed",
+      "file": "stickers/test_failed.png",
+      "source": "original:generated-by-scripts/generate_assets.py",
+      "license": "MIT",
+      "alt": "[圖片：冷靜盯著小蟲的圖示，標示測試失敗待排查]",
+      "kaomoji_fallback": "(・_・)",
+      "scenarios": [
+        "test_failed"
+      ],
+      "approved": true,
+      "width": 128,
+      "height": 128
+    },
+    {
+      "id": "handoff_delivered",
+      "file": "stickers/handoff_delivered.png",
+      "source": "original:generated-by-scripts/generate_assets.py",
+      "license": "MIT",
+      "alt": "[圖片：已送達桌面的交接包裹圖示，等待對方領取]",
+      "kaomoji_fallback": "( ˘ω˘ )っ",
+      "scenarios": [
+        "handoff_delivered"
+      ],
+      "approved": true,
+      "width": 128,
+      "height": 128
+    },
+    {
+      "id": "handoff_claimed",
+      "file": "stickers/handoff_claimed.png",
+      "source": "original:generated-by-scripts/generate_assets.py",
+      "license": "MIT",
+      "alt": "[圖片：已領取接棒的雙環標記，標示對方已接手]",
+      "kaomoji_fallback": "(ง •̀_•́)ง",
+      "scenarios": [
+        "handoff_claimed"
+      ],
+      "approved": true,
+      "width": 128,
+      "height": 128
+    },
+    {
+      "id": "blocked",
+      "file": "stickers/blocked.png",
+      "source": "original:generated-by-scripts/generate_assets.py",
+      "license": "MIT",
+      "alt": "[圖片：橘紅色施工三角錐圖示，標示外部依賴受阻]",
+      "kaomoji_fallback": "(›´ω`‹ )",
+      "scenarios": [
+        "blocked",
+        "board_post"
+      ],
+      "approved": true,
+      "width": 128,
+      "height": 128
+    }
+  ]
+}

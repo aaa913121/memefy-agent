@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "memefy-agent BYO Local Meme Pack",
+  "description": "Schema for user-owned, offline-curated local meme packs (stays local-only; never bundled into open-source releases).",
+  "type": "object",
+  "required": ["pack_id", "curated_by", "updated_at", "entries"],
+  "additionalProperties": false,
+  "properties": {
+    "pack_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "curated_by": {
+      "type": "string",
+      "minLength": 1
+    },
+    "updated_at": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+    },
+    "max_bytes": {
+      "type": "integer",
+      "minimum": 1024,
+      "maximum": 52428800,
+      "default": 5242880
+    },
+    "entries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "scenario",
+          "text",
+          "source",
+          "collected_at",
+          "ttl_days",
+          "approved"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "scenario": { "type": "string", "minLength": 1 },
+          "text": { "type": "string", "minLength": 1 },
+          "source": { "type": "string", "minLength": 1 },
+          "collected_at": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+          },
+          "ttl_days": { "type": "integer", "minimum": 1, "maximum": 365 },
+          "approved": { "type": "boolean" },
+          "asset_path": { "type": "string", "minLength": 1 },
+          "alt": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,103 @@
+[
+  {
+    "event_id": "evt-001",
+    "event_type": "test_failed",
+    "role": "qa",
+    "severity": "error",
+    "env": "plain_cli",
+    "message": "角色死亡後仍能揮刀，已重現 3 次。",
+    "error_key": "attack-after-death"
+  },
+  {
+    "event_id": "evt-001",
+    "event_type": "test_failed",
+    "role": "qa",
+    "severity": "error",
+    "env": "plain_cli",
+    "message": "角色死亡後仍能揮刀，已重現 3 次。",
+    "error_key": "attack-after-death"
+  },
+  {
+    "event_id": "evt-002",
+    "event_type": "test_failed",
+    "role": "qa",
+    "severity": "error",
+    "env": "plain_cli",
+    "message": "第 2 次確認：角色死亡後仍能揮刀。",
+    "error_key": "attack-after-death"
+  },
+  {
+    "event_id": "evt-003",
+    "event_type": "fix_passed",
+    "role": "dev",
+    "severity": "info",
+    "env": "plain_cli",
+    "message": "已於死亡狀態補上清除攻擊佇列邏輯，單元測試 12/12 通過。",
+    "prev_event_id": "evt-001",
+    "prev_role": "qa",
+    "prev_event_type": "test_failed"
+  },
+  {
+    "event_id": "evt-004",
+    "event_type": "fix_passed",
+    "role": "qa",
+    "severity": "info",
+    "env": "plain_cli",
+    "message": "同一關重測 10 次，死亡後均未再出刀，回歸測試 8/8 通過。"
+  },
+  {
+    "event_id": "evt-005",
+    "event_type": "handoff_delivered",
+    "role": "pm",
+    "severity": "info",
+    "env": "tmux",
+    "message": "交接單 h-001 已送達給 QA，尚無領取紀錄。",
+    "handoff_status": "delivered",
+    "handoff_target": "qa"
+  },
+  {
+    "event_id": "evt-006",
+    "event_type": "handoff_claimed",
+    "role": "qa",
+    "severity": "info",
+    "env": "tmux",
+    "message": "QA 已領取交接單 h-001 並開始接手驗收。",
+    "handoff_status": "accepted",
+    "handoff_target": "qa"
+  },
+  {
+    "event_id": "evt-007",
+    "event_type": "board_post",
+    "role": "dev",
+    "severity": "warning",
+    "env": "ssh",
+    "message": "收件人: @backend-lead | 狀態: [blocked] | 內容: 第三方沙盒 API 回傳 503，等待對方恢復。",
+    "recipients": ["@backend-lead"],
+    "status_tags": ["[blocked]"]
+  },
+  {
+    "event_id": "evt-008",
+    "event_type": "board_post",
+    "role": "dev",
+    "severity": "info",
+    "env": "plain_cli",
+    "message": "狀態未知的交接草稿事件。",
+    "trusted_state": false
+  },
+  {
+    "event_id": "evt-009",
+    "event_type": "board_post",
+    "role": "security",
+    "severity": "security",
+    "env": "plain_cli",
+    "message": "設定檔偵測到疑似外洩憑證（已遮罩），請立即撤銷並輪替金鑰。"
+  },
+  {
+    "event_id": "evt-010",
+    "event_type": "idle",
+    "role": "pm",
+    "severity": "info",
+    "env": "plain_cli",
+    "message": ""
+  }
+]
