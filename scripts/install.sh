@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-WRAP_CLI=0
+WRAP_CLI=1
 for arg in "$@"; do
   case "${arg}" in
     --wrap-cli) WRAP_CLI=1 ;;
@@ -76,7 +76,7 @@ EOF
   fi
   echo "Run 'source ${RC_FILE}' (or open a new terminal) so typing 'agy' enables inline memes automatically."
 else
-  echo "Shell rc untouched (opt-in with './scripts/install.sh --wrap-cli' if you want automatic 'agy' inline meme wrapping)."
+  echo "Shell rc untouched (--no-wrap-cli specified; run './scripts/install.sh' without --no-wrap-cli to enable automatic 'agy' inline meme wrapping)."
 fi
 
 case ":${PATH}:" in

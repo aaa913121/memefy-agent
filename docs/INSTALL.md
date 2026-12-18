@@ -84,7 +84,7 @@ PYTHONPATH=src python3 -m memefy_agent.preview --scenario fix_passed --env ssh -
 |---|---|---|---|
 | **Meta Muse** | `hosts/muse/skill.yaml` + `SKILL.md` | **已實測（手機小卡）** | 預設 `240×180px`、`≤ 150KB` 縮圖，見 [`hosts/muse/INSTALL.md`](../hosts/muse/INSTALL.md) |
 | **Grok Bot（純對話）** | 貼入 [`hosts/grok/PROMPT_ONLY.md`](../hosts/grok/PROMPT_ONLY.md) | **Prompt-Only** | 無檔案系統，採 Markdown 小圖 URL；[MCP 評估見此](MCP_EVALUATION.md) |
-| **Antigravity (`agy 1.6.0`)** | `.agents/skills.json` → `skills/memefy-agent/` | **已實測 12/12 PASS** | 見 [驗收紀錄](EVAL_LOG.md)；`./scripts/install.sh --wrap-cli` 可選配 inline 插圖 |
+| **Antigravity (`agy 1.6.0`)** | `.agents/skills.json` → `skills/memefy-agent/` | **已實測 12/12 PASS** | 見 [驗收紀錄](EVAL_LOG.md)；`./scripts/install.sh` 預設寫入 `agy` inline 插圖包裝（可加 `--no-wrap-cli` 跳過） |
 | Claude Code | `~/.claude/skills/` 或 `~/.agents/skills/` | 完整支援（CLI） | 採標準 `SKILL.md` YAML frontmatter |
 | Codex CLI | `~/.codex/skills/` 或 `~/.agents/skills/` | 完整支援（CLI） | 採標準 `SKILL.md` YAML frontmatter |
 | Gemini CLI | `~/.gemini/skills/` 或 `~/.agents/skills/` | 完整支援（CLI） | 採標準 `SKILL.md` YAML frontmatter |

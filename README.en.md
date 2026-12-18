@@ -23,7 +23,7 @@ End your AI coding & chat replies with real community reaction memes & GIFs—ne
 | Host | Support Tier | Quick Install / Usage | Notes |
 |---|---|---|---|
 | **Meta Muse** | **Full (Mobile Card)** | Tell your Muse: `Install https://github.com/aaa913121/memefy-agent` | Uses built-in [`hosts/muse/`](hosts/muse/INSTALL.md) with workspace-local storage |
-| **Claude Code / Codex / Gemini / agy / Orca** | **Full (CLI + Skill)** | `pipx install .` or `./scripts/install.sh` (add `--wrap-cli` for opt-in `agy` inline wrapper) | Standard `SKILL.md`; shell rc untouched by default |
+| **Claude Code / Codex / Gemini / agy / Orca** | **Full (CLI + Skill)** | `pipx install .` or `./scripts/install.sh` (writes `agy` inline wrapper by default; pass `--no-wrap-cli` to skip) | Standard `SKILL.md`; `./scripts/install.sh` enables `agy` wrapper by default |
 | **Grok Bot (Chat-only)** | **Prompt-Only** | Paste [`hosts/grok/PROMPT_ONLY.md`](hosts/grok/PROMPT_ONLY.md) | No filesystem required |
 | **Generic Web Chat** | **Text / Curator** | Paste [`prompts/standalone.md`](prompts/standalone.md) | Zero local dependencies |
 

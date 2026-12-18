@@ -25,7 +25,7 @@
 | 宿主 | 支援等級 | 安裝／使用方式 | 備註 |
 |---|---|---|---|
 | **Meta Muse** | **完整支援（手機小卡）** | 一句話：`把 https://github.com/aaa913121/memefy-agent 交給你的 Muse，說：「安裝這個 skill」` | 使用 [`hosts/muse/`](hosts/muse/INSTALL.md)，圖池存於 workspace |
-| **Claude Code / Codex / Gemini / agy / Orca** | **完整支援（CLI + Skill）** | `pipx install .` 或 `./scripts/install.sh`（`agy` 自動插圖可加 `--wrap-cli`） | 採標準 `SKILL.md`；預設不動 shell rc |
+| **Claude Code / Codex / Gemini / agy / Orca** | **完整支援（CLI + Skill）** | `pipx install .` 或 `./scripts/install.sh`（預設自動寫入 `agy` inline wrapper，可加 `--no-wrap-cli` 跳過） | 採標準 `SKILL.md`；`./scripts/install.sh` 預設啟用 `agy` 包裝 |
 | **Grok Bot（純對話）** | **Prompt-Only** | 貼上 [`hosts/grok/PROMPT_ONLY.md`](hosts/grok/PROMPT_ONLY.md) | 無需檔案系統，採 Markdown 小圖 URL |
 | **一般網頁／聊天室** | **純文字／策展** | 貼上 [`prompts/standalone.md`](prompts/standalone.md) | 零環境依賴 |
 
