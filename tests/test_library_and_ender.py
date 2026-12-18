@@ -331,6 +331,60 @@ class MemeEnderTests(unittest.TestCase):
             self.assertTrue(fetch_data["ok"])
             self.assertTrue(Path(fetch_data["saved_path"]).exists())
 
+    def test_auto_host_silently_disables_in_plain_terminal(self) -> None:
+        from unittest.mock import patch
+        from memefy_agent.ender import is_supported_image_host_env
+
+        # Plain terminal without Orca / IDE / MEMEFY_WRAPPED / MEMEFY_HOST -> disabled.
+        self.assertEqual(
+            is_supported_image_host_env({"TERM_PROGRAM": "Apple_Terminal"}),
+            (False, "unsupported_terminal"),
+        )
+        self.assertEqual(
+            is_supported_image_host_env({"TERM_PROGRAM": "iTerm.app"}),
+            (False, "unsupported_terminal"),
+        )
+        # Supported environments -> enabled.
+        self.assertEqual(
+            is_supported_image_host_env({"ORCA_CHAT_SCRATCH_DIR": "/tmp/orca"}),
+            (True, "orca"),
+        )
+        self.assertEqual(
+            is_supported_image_host_env({"MEMEFY_WRAPPED": "1"}),
+            (True, "markdown"),
+        )
+        self.assertEqual(
+            is_supported_image_host_env({"TERM_PROGRAM": "vscode"}),
+            (True, "markdown"),
+        )
+        self.assertEqual(
+            is_supported_image_host_env({"MEMEFY_ALLOW_PLAIN_TERMINAL": "1"}),
+            (True, "markdown"),
+        )
+
+        with tempfile.TemporaryDirectory() as tmp:
+            meme_root = _make_sample_meme_dir(Path(tmp) / "memes")
+            with patch.dict(os.environ, {"TERM_PROGRAM": "Apple_Terminal"}, clear=True):
+                res = render_meme_ender(
+                    mood="fixed",
+                    host="auto",
+                    meme_dirs=[meme_root],
+                    allow_online=False,
+                )
+                self.assertFalse(res.emitted)
+                self.assertEqual(res.reason, "unsupported_terminal")
+                self.assertIsNone(res.directive)
+
+            with patch.dict(os.environ, {"MEMEFY_WRAPPED": "1"}, clear=True):
+                res_wrapped = render_meme_ender(
+                    mood="fixed",
+                    host="auto",
+                    meme_dirs=[meme_root],
+                    allow_online=False,
+                )
+                self.assertTrue(res_wrapped.emitted)
+                self.assertEqual(res_wrapped.host, "markdown")
+
 
 if __name__ == "__main__":
     unittest.main()

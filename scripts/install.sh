@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-WRAP_CLI=1
+WRAP_CLI=0
 PRELOAD_DOWNLOAD=0
 for arg in "$@"; do
   case "${arg}" in
@@ -66,7 +66,9 @@ if [ "${WRAP_CLI}" -eq 1 ]; then
 
 # >>> memefy-agent cli wrap >>>
 agy() {
-  if [ -t 0 ] && [ -t 1 ] && [ -z "${MEMEFY_WRAPPED:-}" ] && command -v memefy-wrap >/dev/null 2>&1; then
+  if [ -t 0 ] && [ -t 1 ] && [ -z "${MEMEFY_WRAPPED:-}" ] && [ -z "${TMUX:-}" ] \
+    && { [ "${TERM_PROGRAM:-}" = "iTerm.app" ] || [ -n "${KITTY_WINDOW_ID:-}" ] || [ -n "${WEZTERM_EXECUTABLE:-}" ]; } \
+    && command -v memefy-wrap >/dev/null 2>&1; then
     MEMEFY_WRAPPED=1 memefy-wrap -- agy "$@"
   else
     command agy "$@"
@@ -85,7 +87,7 @@ EOF
   fi
   echo "Run 'source ${RC_FILE}' (or open a new terminal) so typing 'agy' enables inline memes automatically."
 else
-  echo "Shell rc untouched (--no-wrap-cli specified; run './scripts/install.sh' without --no-wrap-cli to enable automatic 'agy' inline meme wrapping)."
+  echo "Shell rc untouched (default; pass '--wrap-cli' to opt into experimental 'agy' iTerm2/Kitty inline wrapping)."
 fi
 
 case ":${PATH}:" in

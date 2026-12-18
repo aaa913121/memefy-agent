@@ -315,13 +315,13 @@ class WrapTests(unittest.TestCase):
             install_sh = ROOT / "scripts" / "install.sh"
             uninstall_sh = ROOT / "scripts" / "uninstall.sh"
 
-            # Explicit --no-wrap-cli leaves shell rc untouched
-            subprocess.run(["bash", str(install_sh), "--no-wrap-cli"], env=env, check=True, capture_output=True)
+            # Default install leaves shell rc untouched (opt-in --wrap-cli)
+            subprocess.run(["bash", str(install_sh)], env=env, check=True, capture_output=True)
             self.assertNotIn("# >>> memefy-agent cli wrap >>>", zshrc.read_text(encoding="utf-8"))
 
-            # Default install writes wrapper idempotently
-            subprocess.run(["bash", str(install_sh)], env=env, check=True, capture_output=True)
-            subprocess.run(["bash", str(install_sh)], env=env, check=True, capture_output=True)
+            # Explicit --wrap-cli writes wrapper idempotently with terminal-protocol guard
+            subprocess.run(["bash", str(install_sh), "--wrap-cli"], env=env, check=True, capture_output=True)
+            subprocess.run(["bash", str(install_sh), "--wrap-cli"], env=env, check=True, capture_output=True)
 
             for name in (
                 "memefy-ender",

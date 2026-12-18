@@ -25,10 +25,10 @@ End your AI coding & chat replies with real community reaction memes & GIFs—ne
 
 | Host | Support Tier | Quick Install / Usage | Notes & Known Limits |
 |---|---|---|---|
-| **Orca Chat** | **Recommended · Full (Native Card)** | `./scripts/install.sh --no-wrap-cli` or `pipx install .` | Native `::orca-visual` card with full scrollback persistence |
+| **Orca Chat** | **Recommended · Full (Native Card)** | `./scripts/install.sh` or `pipx install .` | Native `::orca-visual` card with full scrollback persistence |
 | **Meta Muse** | **Recommended · Full (Mobile Card)** | Tell your Muse: `Install https://github.com/aaa913121/memefy-agent` | Uses built-in [`hosts/muse/`](hosts/muse/INSTALL.md) with workspace-local storage |
-| **Markdown-Image GUIs / IDEs** | **Recommended · Full** | `pipx install .` or `./scripts/install.sh --no-wrap-cli` | Standard `SKILL.md` emitting `![...](/path)` rendered natively by the host |
-| **Terminal TUI CLIs (`agy` / Claude Code / Codex / Gemini CLI + iTerm2)** | **Experimental (PTY Inline / HUD / Overlay)** | `./scripts/install.sh` (enables `agy` inline wrapper by default; pass `--no-wrap-cli` to skip) | Zero-tool-call `[memefy:<mood>]` renders in ~4ms inside the active viewport; **Known limit**: older turns scrolled above row 0 into scrollback may revert to `[memefy:...]` text. Use split-pane `memefy-hud` or `memefy-wrap --mode overlay` to avoid TUI scrollback limits |
+| **Markdown-Image GUIs / IDEs** | **Recommended · Full** | `pipx install .` or `./scripts/install.sh` | Standard `SKILL.md` emitting `![...](/path)` rendered natively by the host |
+| **Terminal TUI CLIs (`agy` / Claude Code / Codex / Gemini CLI + iTerm2)** | **Experimental (opt-in)** | `./scripts/install.sh --wrap-cli` (shell rc untouched by default; only activates in iTerm2 / Kitty / WezTerm outside `tmux`) | Zero-tool-call `[memefy:<mood>]` renders in ~4ms inside the active viewport; **Known limit**: older turns scrolled above row 0 into scrollback may revert to `[memefy:...]` text. Use split-pane `memefy-hud` or `memefy-wrap --mode overlay` to avoid TUI scrollback limits |
 | **Grok Bot (Chat-only)** | **Prompt-Only** | Paste [`hosts/grok/PROMPT_ONLY.md`](hosts/grok/PROMPT_ONLY.md) | No filesystem required |
 | **Generic Web Chat** | **Text / Curator** | Paste [`prompts/standalone.md`](prompts/standalone.md) | Zero local dependencies |
 
@@ -39,7 +39,10 @@ When using `memefy-agent` inside general terminal CLIs (`agy`, Claude Code, Code
 1. **Terminal Emulator Image Protocol Required**: Inline rendering requires a terminal that supports iTerm2 Inline Images (`OSC 1337`) or Kitty Graphics (e.g., iTerm2, WezTerm, Kitty). macOS `Terminal.app`, plain SSH sessions, or `tmux` without passthrough automatically degrade to plain text/path output.
 2. **Scrollback Rewriting Limit in Full-Viewport TUIs**: Ink-based TUIs (such as `agy`) only keep plain text in memory. When new turns push older replies above row 0 into terminal scrollback, VT100/iTerm2 provides no escape sequence to rewrite lines already in scrollback—so older scrolled-up memes may revert to `[memefy:...]` tag text (while memes inside the active viewport render normally).
 3. **Brief Flash on Full TUI Redraws**: Adding newlines, opening `/` slash menus, or resizing causes the host CLI to redraw raw tag text first, followed ~25ms later by `memefy-wrap` repainting the image.
-4. **Workarounds**: To avoid TUI redraw and scrollback limits inside a terminal, use split-pane `memefy-hud` or top-right `memefy-wrap --mode overlay`. For full inline scrollback persistence, use a native image host (**Orca, Meta Muse, or a Markdown-image IDE/App**).
+4. **Automatic Environment Guard (Safe Fallback in Plain Terminals)**:
+   - `memefy-ender --host auto` uses an environment allowlist: it only emits when running inside **Orca** (`ORCA_CHAT_SCRATCH_DIR`), a **native-image IDE/App** (`TERM_PROGRAM=vscode|cursor|windsurf`, `ANTIGRAVITY_IDE`/`ANTIGRAVITY_APP`), an explicit `MEMEFY_HOST`, or an active `memefy-wrap` session (`MEMEFY_WRAPPED=1`). In plain terminals, it silently returns `emitted: false` (`reason: unsupported_terminal`) with zero output. Override explicitly with `--host markdown` or `MEMEFY_ALLOW_PLAIN_TERMINAL=1`.
+   - `./scripts/install.sh` leaves shell rc untouched by default; even with `--wrap-cli`, the generated `agy()` wrapper automatically falls back to plain `command agy` in macOS `Terminal.app` or `tmux`.
+5. **Workarounds**: To avoid TUI redraw and scrollback limits inside a terminal, use split-pane `memefy-hud` or top-right `memefy-wrap --mode overlay`. For full inline scrollback persistence, use a native image host (**Orca, Meta Muse, or a Markdown-image IDE/App**).
 
 ## Quick Start
 

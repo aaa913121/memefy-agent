@@ -246,21 +246,50 @@ def build_orca_visual_html(
     )
 
 
+_NATIVE_IMAGE_TERM_PROGRAMS = frozenset({"vscode", "cursor", "windsurf"})
+
+
+def is_supported_image_host_env(
+    env: Mapping[str, str] | None = None,
+) -> tuple[bool, str]:
+    """Detect whether the current environment supports native or explicitly wrapped memes.
+
+    Returns (supported, host_or_reason). Plain terminals without Orca, a native-image
+    IDE/GUI, MEMEFY_WRAPPED=1, MEMEFY_HOST, or MEMEFY_ALLOW_PLAIN_TERMINAL=1 return
+    (False, "unsupported_terminal") so memefy-ender stays silent instead of emitting
+    broken/noisy markdown in plain terminals.
+    """
+    env_map = os.environ if env is None else env
+    if env_map.get("ORCA_CHAT_SCRATCH_DIR", "").strip():
+        return True, "orca"
+    env_host = env_map.get("MEMEFY_HOST", "").strip().lower()
+    if env_host in HOST_PROFILES:
+        return True, env_host
+    if env_map.get("MEMEFY_WRAPPED", "").strip() == "1":
+        return True, "markdown"
+    allow_plain = env_map.get("MEMEFY_ALLOW_PLAIN_TERMINAL", "").strip().lower()
+    if allow_plain in ("1", "true", "yes", "on"):
+        return True, "markdown"
+    term_prog = env_map.get("TERM_PROGRAM", "").strip().lower()
+    if (
+        term_prog in _NATIVE_IMAGE_TERM_PROGRAMS
+        or env_map.get("ANTIGRAVITY_IDE", "").strip()
+        or env_map.get("ANTIGRAVITY_APP", "").strip()
+    ):
+        return True, "markdown"
+    return False, "unsupported_terminal"
+
+
 def _resolve_host(host: str, scratch_dir: Path | str | None) -> str:
     mode = host.strip().lower()
     if mode in HOST_PROFILES:
         return mode
     if scratch_dir is not None or os.environ.get("ORCA_CHAT_SCRATCH_DIR", "").strip():
         return "orca"
-    env_host = os.environ.get("MEMEFY_HOST", "").strip().lower()
-    if env_host in HOST_PROFILES:
-        return env_host
-    if os.environ.get("MEMEFY_WRAPPED", "").strip() == "1":
-        return "markdown"
-    profile = detect_terminal_profile()
-    if profile.in_ssh or profile.in_tmux or profile.columns < 60:
-        return "terminal"
-    return "markdown"
+    supported, resolved = is_supported_image_host_env()
+    if supported:
+        return resolved
+    return "terminal"
 
 
 def _fetch_remote_within_budget(
@@ -591,6 +620,26 @@ def render_meme_ender(
             provider=None,
             **host_meta,
         )
+
+    # Auto host gate: stay completely silent in plain terminals that lack native image
+    # support and have not explicitly opted into memefy-wrap / MEMEFY_HOST / --host.
+    if host.strip().lower() == "auto" and scratch_dir is None:
+        supported_env, env_reason = is_supported_image_host_env()
+        if not supported_env:
+            return MemeEndResult(
+                emitted=False,
+                host="terminal",
+                mood=norm_mood,
+                meme_path=None,
+                alt=None,
+                directive=None,
+                html_file=None,
+                copied_image=None,
+                reason=env_reason,
+                contains_escape_codes=False,
+                provider=None,
+                **host_meta,
+            )
 
     spec = scenarios.get(norm_mood)
     if spec is not None and not spec.enabled:
