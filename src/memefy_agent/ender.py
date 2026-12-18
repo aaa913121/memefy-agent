@@ -24,7 +24,7 @@ from memefy_agent.media import (
 from memefy_agent.sources import DEFAULT_CACHE_DIR, HttpGetFn, fetch_remote_meme
 
 MAX_ORCA_HTML_BYTES = 512 * 1024
-REMOTE_PROVIDERS = frozenset({"klipy", "giphy", "meme-api"})
+REMOTE_PROVIDERS = frozenset({"classic", "klipy", "giphy", "meme-api"})
 
 
 @dataclass(frozen=True)
@@ -144,8 +144,10 @@ def _resolve_meme(
             norm_mood,
             provider=remote_provider,
             cache_dir=target_cache,
+            exclude_paths=exclude_paths,
             query=query,
             subreddit=subreddit,
+            seed=seed,
             http_get=http_get,
         )
         if fetched is not None:
@@ -346,7 +348,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument(
         "--source",
-        choices=("local", "auto", "klipy", "giphy", "meme-api"),
+        choices=("local", "auto", "classic", "klipy", "giphy", "meme-api"),
         default="local",
         help="Meme source priority (default: local).",
     )

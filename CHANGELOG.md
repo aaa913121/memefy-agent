@@ -11,3 +11,4 @@
 - 2026-12-18 依使用者需求將產品主軸調整為 **Image-First（結尾自動貼迷因圖，文字人設改為選配）**：完成免設定本機梗圖掃描與挑圖器（`src/memefy_agent/library.py`）、Orca／Markdown／終端結尾貼圖 CLI（`src/memefy_agent/ender.py`），並同步更新 `SKILL.md`、`standalone.md`、`README.md`、`PLAN.md`、`INSTALL.md` 與 `TODO.md`。
 - 2026-12-18 移除早期 AI 生成迷因圖，改接真實社群迷因來源：新增 `src/memefy_agent/sources.py` 與 `fetch.py`（支援 Meta Muse／Grok Bot 策展提示與一鍵匯入 `prompts/muse-grok-curator.md`、KLIPY、GIPHY、免 Key `meme-api.com`、圖片檔頭檢驗、SHA-256 去重與快取清理）及離線單元測試 `tests/test_sources_and_fetch.py`。
 - 2026-12-18 新增跨專案自定位包裝腳本（`skills/memefy-agent/scripts/memefy-ender`、`memefy-fetch`）與一鍵安裝／移除腳本（`scripts/install.sh`、`scripts/uninstall.sh`），並同步更新 `SKILL.md`、`README.md`、`docs/INSTALL.md` 及跨目錄單元測試。
+- 2026-12-18 新增免 Key `classic` 經典反應迷因來源（Imgflip + Memegen：Absolute Cinema、Leonardo Cheers、Stonks、This Is Fine、Hide the Pain Harold、Waiting Skeleton 等）並將其設為無金鑰預設線上備案（取代較冗長的 Reddit 貼文截圖）。

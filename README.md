@@ -2,7 +2,7 @@
 
 讓 AI 同事在回報工作時，偶爾講一句你會想截圖的話。
 
-**目前進度**　已支援一鍵全域安裝（`./scripts/install.sh` → `memefy-ender`／`memefy-fetch` 可於任意專案目錄執行）、Meta Muse／Grok Bot 策展匯入、**KLIPY**（`KLIPY_API_KEY`）、**GIPHY**（`GIPHY_API_KEY`）、免 Key **`meme-api.com`**（Reddit `r/ProgrammerHumor`）與免設定本機資料夾（`~/.memefy/memes/`、`MEMEFY_MEME_DIR`），並在 Orca 直接內嵌顯示、保留 v0.2 多代理唯讀顯示層與 [MIT 授權](LICENSE)。
+**目前進度**　已支援一鍵全域安裝（`./scripts/install.sh` → `memefy-ender`／`memefy-fetch` 可於任意專案目錄執行）、Meta Muse／Grok Bot 策展匯入、**KLIPY**（`KLIPY_API_KEY`）、**GIPHY**（`GIPHY_API_KEY`）、免 Key **`classic`** 經典一眼秒懂反應圖（Imgflip + Memegen：Absolute Cinema、This Is Fine、Waiting Skeleton、Stonks、Hide the Pain Harold 等）、選配 `meme-api.com` 與免設定本機資料夾（`~/.memefy/memes/`、`MEMEFY_MEME_DIR`），並在 Orca 直接內嵌顯示、保留 v0.2 多代理唯讀顯示層與 [MIT 授權](LICENSE)。
 
 ## 回覆結尾長什麼樣子
 
@@ -35,7 +35,7 @@
 3. **接公開真實反應 GIF / 迷因 API（自動快取至 `~/.memefy/cache/`）**：
    - 有設 `KLIPY_API_KEY` → 優先走 **KLIPY** 反應 GIF 搜尋
    - 有設 `GIPHY_API_KEY` → 走 **GIPHY** 反應 GIF 搜尋
-   - 兩者都沒設 → 走免 Key **`meme-api.com`**（`r/ProgrammerHumor`，自動過濾 NSFW 與 spoiler；只送抽象情境標籤，絕不外洩程式碼或對話）
+   - 兩者都沒設 → 走免 Key **`classic`**（Imgflip + Memegen 精選一眼秒懂反應圖，如 Absolute Cinema、Leonardo Cheers、Stonks、This Is Fine、Waiting Skeleton；想搜特定圖如 Giga Chad 可用 `memefy-fetch add` 存進 `~/.memefy/memes/` 或設定 `KLIPY_API_KEY`；亦可用 `--source meme-api` 顯式改抓 Reddit）
 
 ## 預期用法
 

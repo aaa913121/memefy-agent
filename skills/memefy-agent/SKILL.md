@@ -32,7 +32,7 @@ description: >-
    - 外部阻塞／交接等待領取：`waiting`（或 `blocked`）
    - 已領取接手：`claimed`
    - 使用者自訂資料夾（如 `~/.memefy/memes/<資料夾名>/`）：直接傳入該資料夾名稱。
-2. **呼叫選圖指令**（可於任意專案目錄執行；優先讀取本機 `MEMEFY_MEME_DIR` → `~/.memefy/memes/`，若本機沒圖且使用者允許線上來源則自動依 `KLIPY_API_KEY` → `GIPHY_API_KEY` → 免 Key `meme-api.com` 抓圖快取）：
+2. **呼叫選圖指令**（可於任意專案目錄執行；優先讀取本機 `MEMEFY_MEME_DIR` → `~/.memefy/memes/`，若本機沒圖且使用者允許線上來源則自動依 `KLIPY_API_KEY` → `GIPHY_API_KEY` → 免 Key `classic` 經典反應圖（Imgflip + Memegen）抓圖快取；若想改抓 Reddit 貼文圖可明確加 `--source meme-api`）：
    ```bash
    # 僅使用本機（預設最安全、零網路延遲）
    memefy-ender --mood <情境> --format directive

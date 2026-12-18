@@ -8,6 +8,7 @@ import ipaddress
 import json
 import os
 from pathlib import Path
+import random
 import secrets
 import time
 from typing import Any, Callable, Collection, Sequence
@@ -33,6 +34,46 @@ MOOD_SUBREDDITS: dict[str, str] = {
     "broken": "ProgrammerHumor",
     "waiting": "ProgrammerHumor",
     "claimed": "ProgrammerHumor",
+}
+
+CLASSIC_IMGFLIP_BY_MOOD: dict[str, tuple[str, ...]] = {
+    "fixed": (
+        "505705955",  # Absolute Cinema
+        "5496396",    # Leonardo Dicaprio Cheers
+        "259237855",  # Laughing Leo
+        "166969924",  # Flex Tape
+        "133946291",  # You know, I'm something of a scientist myself
+        "135256802",  # Epic Handshake
+    ),
+    "broken": (
+        "55311130",   # This Is Fine
+        "27813981",   # Hide the Pain Harold
+        "155067746",  # Surprised Pikachu
+        "148909805",  # Monkey Puppet
+        "97984",      # Disaster Girl
+        "61520",      # Futurama Fry
+    ),
+    "waiting": (
+        "4087833",    # Waiting Skeleton
+        "80707627",   # Sad Pablo Escobar
+        "67452763",   # Squidward window
+        "316466202",  # where monkey
+        "99683372",   # Sleeping Shaq
+    ),
+    "claimed": (
+        "29562797",   # I'm The Captain Now
+        "135256802",  # Epic Handshake
+        "505705955",  # Absolute Cinema
+        "342785297",  # Gus Fring we are not the same
+        "89370399",   # Roll Safe Think About It
+    ),
+}
+
+CLASSIC_MEMEGEN_BY_MOOD: dict[str, tuple[str, ...]] = {
+    "fixed": ("stonks", "success", "cheers", "saltbae", "feelsgood"),
+    "broken": ("fine", "harold", "pikachu", "cryingfloor", "grumpycat"),
+    "waiting": ("pablo", "squidward", "cat-inside"),
+    "claimed": ("captain", "bongo", "stonks"),
 }
 
 HttpGetFn = Callable[[str, int, float], bytes]
@@ -289,9 +330,131 @@ def parse_meme_api_response(payload: Any, mood: str) -> list[RemoteMeme]:
     return results
 
 
+def parse_imgflip_response(
+    payload: Any, mood: str, *, query: str | None = None
+) -> list[RemoteMeme]:
+    """Parse Imgflip get_memes catalog, matching curated mood IDs or custom query."""
+    if not isinstance(payload, dict):
+        return []
+    data = payload.get("data")
+    if not isinstance(data, dict) or not isinstance(data.get("memes"), list):
+        return []
+    norm = normalize_mood(mood)
+    needle = query.strip().lower() if isinstance(query, str) and query.strip() else None
+    curated_ids = set(CLASSIC_IMGFLIP_BY_MOOD.get(norm, ()))
+    results: list[RemoteMeme] = []
+    for item in data["memes"]:
+        if not isinstance(item, dict):
+            continue
+        item_id = str(item.get("id") or "").strip()
+        name = str(item.get("name") or "").strip()
+        url = item.get("url")
+        if not item_id or not isinstance(url, str) or not _is_safe_https_url(url):
+            continue
+        if needle is not None:
+            if needle not in name.lower():
+                continue
+        elif curated_ids:
+            if item_id not in curated_ids:
+                continue
+        elif norm not in name.lower():
+            continue
+        results.append(
+            RemoteMeme(
+                provider="classic",
+                url=url.strip(),
+                title=name or item_id,
+                mood=norm,
+                source_label="imgflip",
+            )
+        )
+    return results
+
+
+def parse_memegen_response(
+    payload: Any, mood: str, *, query: str | None = None
+) -> list[RemoteMeme]:
+    """Parse Memegen templates catalog, matching curated mood IDs or custom query."""
+    if not isinstance(payload, list):
+        return []
+    norm = normalize_mood(mood)
+    needle = query.strip().lower() if isinstance(query, str) and query.strip() else None
+    curated_ids = set(CLASSIC_MEMEGEN_BY_MOOD.get(norm, ()))
+    results: list[RemoteMeme] = []
+    for item in payload:
+        if not isinstance(item, dict):
+            continue
+        tpl_id = str(item.get("id") or "").strip().lower()
+        name = str(item.get("name") or tpl_id).strip()
+        url = item.get("blank")
+        if not tpl_id or not isinstance(url, str) or not _is_safe_https_url(url):
+            continue
+        if needle is not None:
+            if needle not in tpl_id and needle not in name.lower():
+                continue
+        elif curated_ids:
+            if tpl_id not in curated_ids:
+                continue
+        elif norm not in tpl_id and norm not in name.lower():
+            continue
+        results.append(
+            RemoteMeme(
+                provider="classic",
+                url=url.strip(),
+                title=name or tpl_id,
+                mood=norm,
+                source_label="memegen",
+            )
+        )
+    return results
+
+
 def _fetch_json(url: str, http_get: HttpGetFn) -> Any:
     raw = http_get(url, MAX_DOWNLOAD_BYTES, 10.0)
     return json.loads(raw.decode("utf-8"))
+
+
+def search_classic(
+    mood: str,
+    *,
+    query: str | None = None,
+    seed: int | None = None,
+    http_get: HttpGetFn | None = None,
+) -> list[RemoteMeme]:
+    """Fetch classic reaction memes from keyless Imgflip + Memegen endpoints."""
+    getter = http_get or default_http_get
+    norm = normalize_mood(mood)
+    combined: list[RemoteMeme] = []
+
+    for endpoint, parser in (
+        ("https://api.imgflip.com/get_memes", parse_imgflip_response),
+        ("https://api.memegen.link/templates", parse_memegen_response),
+    ):
+        try:
+            payload = _fetch_json(endpoint, getter)
+            combined.extend(parser(payload, norm, query=query))
+        except (
+            OSError,
+            ValueError,
+            UnicodeDecodeError,
+            json.JSONDecodeError,
+            urllib.error.URLError,
+        ):
+            continue
+
+    deduped: list[RemoteMeme] = []
+    seen_urls: set[str] = set()
+    for item in combined:
+        if item.url not in seen_urls:
+            seen_urls.add(item.url)
+            deduped.append(item)
+
+    if len(deduped) > 1:
+        if seed is not None:
+            random.Random(seed).shuffle(deduped)
+        else:
+            random.shuffle(deduped)
+    return deduped
 
 
 def search_klipy(
@@ -447,11 +610,13 @@ def fetch_remote_meme(
     provider: str = "auto",
     cache_dir: Path | None = None,
     exclude_urls: Collection[str] = (),
+    exclude_paths: Collection[str] = (),
     query: str | None = None,
     subreddit: str | None = None,
+    seed: int | None = None,
     http_get: HttpGetFn | None = None,
 ) -> tuple[MemeFile | None, str | None]:
-    """Fetch and locally cache one verified real meme from KLIPY, GIPHY, or meme-api."""
+    """Fetch and locally cache one verified real meme from KLIPY, GIPHY, classic, or meme-api."""
     norm = normalize_mood(mood)
     mode = provider.strip().lower()
     klipy_key = os.environ.get("KLIPY_API_KEY", "").strip()
@@ -463,7 +628,7 @@ def fetch_remote_meme(
         elif giphy_key:
             chosen = "giphy"
         else:
-            chosen = "meme-api"
+            chosen = "classic"
     else:
         chosen = mode
 
@@ -475,19 +640,31 @@ def fetch_remote_meme(
         if not giphy_key:
             return None, "missing_giphy_api_key"
         candidates = search_giphy(norm, giphy_key, query=query, http_get=http_get)
+    elif chosen == "classic":
+        candidates = search_classic(norm, query=query, seed=seed, http_get=http_get)
     elif chosen == "meme-api":
         candidates = search_meme_api(norm, subreddit=subreddit, http_get=http_get)
     else:
         return None, f"unknown_provider:{chosen}"
 
-    excluded = set(exclude_urls)
+    excluded_urls = set(exclude_urls)
+    excluded_files: set[str] = set()
+    for p in exclude_paths:
+        if isinstance(p, str) and p.strip():
+            excluded_files.add(p.strip())
+            try:
+                excluded_files.add(str(Path(p).expanduser().resolve()))
+            except OSError:
+                pass
+
     target_cache = (cache_dir or DEFAULT_CACHE_DIR) / chosen
     for candidate in candidates:
-        if candidate.url in excluded:
+        if candidate.url in excluded_urls:
             continue
         saved = download_and_save_meme(candidate, target_cache, http_get=http_get)
-        if saved is not None:
-            return saved, chosen
+        if saved is None or saved.path in excluded_files:
+            continue
+        return saved, chosen
 
     return None, f"no_valid_image_from_{chosen}"
 

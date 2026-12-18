@@ -53,7 +53,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_sync.add_argument("--mood", required=True, help="Mood tag to sync.")
     p_sync.add_argument(
         "--provider",
-        choices=("auto", "klipy", "giphy", "meme-api"),
+        choices=("auto", "classic", "klipy", "giphy", "meme-api"),
         default="auto",
         help="Remote provider (default: auto).",
     )
@@ -108,6 +108,7 @@ def main(argv: list[str] | None = None) -> int:
                 args.mood,
                 provider=args.provider,
                 cache_dir=dest,
+                exclude_paths=seen_paths,
                 query=args.query,
                 subreddit=args.subreddit,
             )

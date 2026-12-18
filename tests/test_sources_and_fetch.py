@@ -23,11 +23,14 @@ from memefy_agent import (
     detect_image_ext,
     import_memes,
     parse_giphy_response,
+    parse_imgflip_response,
     parse_import_payload,
     parse_klipy_response,
     parse_meme_api_response,
+    parse_memegen_response,
     prune_cache,
     render_meme_ender,
+    search_classic,
 )
 
 PNG_BYTES = b"\x89PNG\r\n\x1a\n" + b"pngdata" * 4
@@ -257,6 +260,31 @@ class RealMemeSourcesTests(unittest.TestCase):
                         },
                     }
                 ).encode("utf-8")
+            if "api.imgflip.com" in url:
+                return json.dumps(
+                    {
+                        "success": True,
+                        "data": {
+                            "memes": [
+                                {
+                                    "id": "505705955",
+                                    "name": "Absolute Cinema",
+                                    "url": "https://i.imgflip.com/8d317n.png",
+                                }
+                            ]
+                        },
+                    }
+                ).encode("utf-8")
+            if "api.memegen.link" in url:
+                return json.dumps(
+                    [
+                        {
+                            "id": "stonks",
+                            "name": "Stonks",
+                            "blank": "https://api.memegen.link/images/stonks.jpg",
+                        }
+                    ]
+                ).encode("utf-8")
             if "meme-api.com" in url:
                 return json.dumps(
                     {
@@ -275,6 +303,8 @@ class RealMemeSourcesTests(unittest.TestCase):
                 return GIF_BYTES
             if url.endswith(".png"):
                 return PNG_BYTES
+            if url.endswith(".jpg"):
+                return JPG_BYTES
             raise ValueError(f"Unexpected URL: {url}")
 
         with tempfile.TemporaryDirectory() as tmp:
@@ -320,11 +350,11 @@ class RealMemeSourcesTests(unittest.TestCase):
             self.assertTrue(Path(klipy_res.copied_image).exists())
             self.assertTrue(Path(klipy_res.html_file).exists())
 
-            # 3. No keys -> auto provider falls back to keyless meme-api
+            # 3. No keys -> auto provider falls back to keyless classic
             with patch.dict(
                 os.environ, {"KLIPY_API_KEY": "", "GIPHY_API_KEY": ""}, clear=False
             ):
-                reddit_res = render_meme_ender(
+                classic_res = render_meme_ender(
                     mood="fixed",
                     host="orca",
                     source="auto",
@@ -332,10 +362,79 @@ class RealMemeSourcesTests(unittest.TestCase):
                     meme_dirs=[empty_local],
                     cache_dir=cache,
                     scratch_dir=scratch,
+                    seed=1,
                     http_get=mock_http,
                 )
+            self.assertTrue(classic_res.emitted)
+            self.assertEqual(classic_res.provider, "classic")
+
+            # 4. Explicit meme-api still works when requested
+            reddit_res = render_meme_ender(
+                mood="fixed",
+                host="orca",
+                source="meme-api",
+                meme_dirs=[empty_local],
+                cache_dir=cache,
+                scratch_dir=scratch,
+                http_get=mock_http,
+            )
             self.assertTrue(reddit_res.emitted)
             self.assertEqual(reddit_res.provider, "meme-api")
+
+    def test_classic_parsers_query_and_partial_endpoint_resilience(self) -> None:
+        imgflip_payload = {
+            "data": {
+                "memes": [
+                    {
+                        "id": "505705955",
+                        "name": "Absolute Cinema",
+                        "url": "https://i.imgflip.com/8d317n.png",
+                    },
+                    {
+                        "id": "999999",
+                        "name": "Unrelated Template",
+                        "url": "https://i.imgflip.com/other.png",
+                    },
+                ]
+            }
+        }
+        memegen_payload = [
+            {
+                "id": "fine",
+                "name": "This is Fine",
+                "blank": "https://api.memegen.link/images/fine.jpg",
+            },
+            {
+                "id": "stonks",
+                "name": "Stonks",
+                "blank": "https://api.memegen.link/images/stonks.jpg",
+            },
+        ]
+        self.assertEqual(
+            [m.title for m in parse_imgflip_response(imgflip_payload, "fixed")],
+            ["Absolute Cinema"],
+        )
+        self.assertEqual(
+            [m.title for m in parse_imgflip_response(imgflip_payload, "broken", query="cinema")],
+            ["Absolute Cinema"],
+        )
+        self.assertEqual(
+            [m.title for m in parse_memegen_response(memegen_payload, "broken")],
+            ["This is Fine"],
+        )
+        self.assertEqual(
+            [m.title for m in parse_memegen_response(memegen_payload, "waiting", query="stonks")],
+            ["Stonks"],
+        )
+
+        def flaky_http(url: str, max_bytes: int, timeout: float) -> bytes:
+            if "api.imgflip.com" in url:
+                raise OSError("imgflip down")
+            return json.dumps(memegen_payload).encode("utf-8")
+
+        items = search_classic("broken", seed=3, http_get=flaky_http)
+        self.assertEqual(len(items), 1)
+        self.assertEqual(items[0].title, "This is Fine")
 
 
 class FetchCliTests(unittest.TestCase):
