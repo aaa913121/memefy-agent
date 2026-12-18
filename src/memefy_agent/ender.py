@@ -22,6 +22,7 @@ from memefy_agent.media import (
     encode_kitty_image,
 )
 from memefy_agent.sources import DEFAULT_CACHE_DIR, HttpGetFn, fetch_remote_meme
+from memefy_agent.watch import write_latest_meme
 
 MAX_ORCA_HTML_BYTES = 512 * 1024
 REMOTE_PROVIDERS = frozenset({"classic", "klipy", "giphy", "meme-api"})
@@ -265,7 +266,7 @@ def render_meme_ender(
             mood=norm_mood,
             meme_path=meme.path,
             alt=meme.alt,
-            directive=f"![{meme.alt}](file://{meme.path})",
+            directive=f"![{meme.alt}]({meme.path})",
             html_file=None,
             copied_image=None,
             reason="orca_scratch_unavailable",
@@ -320,7 +321,7 @@ def render_meme_ender(
         mood=norm_mood,
         meme_path=meme.path,
         alt=meme.alt,
-        directive=f"![{meme.alt}](file://{meme.path})",
+        directive=f"![{meme.alt}]({meme.path})",
         html_file=None,
         copied_image=None,
         reason=None,
@@ -416,6 +417,16 @@ def build_parser() -> argparse.ArgumentParser:
         default="directive",
         help="Output format (default: directive).",
     )
+    parser.add_argument(
+        "--state-file",
+        default=None,
+        help="Optional path to publish latest.json for memefy-watch / memefy-hud.",
+    )
+    parser.add_argument(
+        "--no-state",
+        action="store_true",
+        help="Do not update latest.json state file.",
+    )
     return parser
 
 
@@ -439,6 +450,13 @@ def main(argv: list[str] | None = None) -> int:
         query=args.query,
         subreddit=args.subreddit,
     )
+    if res.emitted and res.meme_path and not args.no_state:
+        write_latest_meme(
+            res.meme_path,
+            mood=res.mood,
+            alt=res.alt or "",
+            state_file=args.state_file,
+        )
     if args.format == "json":
         sys.stdout.write(json.dumps(res.to_dict(), ensure_ascii=False, indent=2) + "\n")
         return 0

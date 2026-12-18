@@ -7,6 +7,8 @@ from dataclasses import dataclass
 import json
 import os
 from pathlib import Path
+import shutil
+import subprocess
 from typing import Any, Mapping
 
 from memefy_agent.display import sanitize_commentary
@@ -499,3 +501,173 @@ def render_media_preview(
         markdown_snippet=None,
         contains_escape_codes=False,
     )
+
+
+_TERMINAL_IMAGE_TOOLS = ("chafa", "viu", "timg", "imgcat", "catimg")
+_BLOCK_CHARS = " ░▒▓█"
+_BRAILLE_BIT_MAP = (
+    (0, 0, 0x01),
+    (0, 1, 0x02),
+    (0, 2, 0x04),
+    (1, 0, 0x08),
+    (1, 1, 0x10),
+    (1, 2, 0x20),
+    (0, 3, 0x40),
+    (1, 3, 0x80),
+)
+
+
+def detect_terminal_image_tools() -> dict[str, str | None]:
+    """Detect installed external CLI tools capable of rendering images in a terminal."""
+    found: dict[str, str | None] = {}
+    for tool in _TERMINAL_IMAGE_TOOLS:
+        path = shutil.which(tool)
+        if not path:
+            hb_path = Path("/opt/homebrew/bin") / tool
+            if hb_path.is_file() and os.access(hb_path, os.X_OK):
+                path = str(hb_path)
+        found[tool] = path
+    return found
+
+
+def _open_rgb_image(
+    image_path: str | Path, bg: tuple[int, int, int] = (24, 24, 24)
+) -> Any | None:
+    """Open an image file with Pillow and flatten any alpha channel onto bg."""
+    path = Path(image_path)
+    if not path.is_file():
+        return None
+    try:
+        from PIL import Image
+    except ImportError:
+        return None
+    try:
+        with Image.open(path) as img:
+            if img.mode in ("RGBA", "LA") or (
+                img.mode == "P" and "transparency" in img.info
+            ):
+                rgba = img.convert("RGBA")
+                canvas = Image.new("RGBA", rgba.size, (*bg, 255))
+                canvas.alpha_composite(rgba)
+                return canvas.convert("RGB")
+            return img.convert("RGB")
+    except Exception:
+        return None
+
+
+def _scaled_size(src_w: int, src_h: int, width: int, aspect: float = 0.5) -> tuple[int, int]:
+    target_w = max(1, width)
+    target_h = max(1, round((src_h / max(1, src_w)) * target_w * aspect))
+    return target_w, target_h
+
+
+def render_unicode_blocks(image_path: str | Path, width: int = 32) -> str | None:
+    """Render an image as plain Unicode shade-block art (zero ANSI escape codes)."""
+    img = _open_rgb_image(image_path)
+    if img is None:
+        return None
+    target_w, target_h = _scaled_size(img.width, img.height, width, aspect=0.5)
+    gray = img.convert("L").resize((target_w, target_h))
+    pixels = list(gray.getdata())
+    levels = len(_BLOCK_CHARS) - 1
+    lines: list[str] = []
+    for y in range(target_h):
+        row = pixels[y * target_w : (y + 1) * target_w]
+        lines.append("".join(_BLOCK_CHARS[round((px / 255) * levels)] for px in row))
+    return "\n".join(lines)
+
+
+def render_unicode_braille(image_path: str | Path, width: int = 32) -> str | None:
+    """Render an image as plain Unicode Braille dot art (zero ANSI escape codes)."""
+    img = _open_rgb_image(image_path)
+    if img is None:
+        return None
+    char_w, char_h = _scaled_size(img.width, img.height, width, aspect=0.5)
+    px_w, px_h = char_w * 2, char_h * 4
+    gray = img.convert("L").resize((px_w, px_h))
+    pixels = list(gray.getdata())
+    if not pixels:
+        return None
+
+    corners = (
+        pixels[0],
+        pixels[px_w - 1],
+        pixels[(px_h - 1) * px_w],
+        pixels[px_h * px_w - 1],
+    )
+    bright_bg = (sum(corners) / 4) > 160
+    threshold = sum(pixels) / len(pixels)
+
+    lines: list[str] = []
+    for cy in range(char_h):
+        row_chars: list[str] = []
+        for cx in range(char_w):
+            bits = 0
+            bx, by = cx * 2, cy * 4
+            for dx, dy, mask in _BRAILLE_BIT_MAP:
+                lum = pixels[(by + dy) * px_w + (bx + dx)]
+                active = lum < threshold if bright_bg else lum > threshold
+                if active:
+                    bits |= mask
+            row_chars.append(chr(0x2800 + bits))
+        lines.append("".join(row_chars))
+    return "\n".join(lines)
+
+
+def render_ansi_halfblock(image_path: str | Path, width: int = 32) -> str | None:
+    """Render an image using 24-bit ANSI truecolor half-block characters (▀)."""
+    img = _open_rgb_image(image_path)
+    if img is None:
+        return None
+    target_w, row_h = _scaled_size(img.width, img.height, width, aspect=0.5)
+    px_h = row_h * 2
+    rgb = img.resize((target_w, px_h))
+    pixels = list(rgb.getdata())
+    lines: list[str] = []
+    for y in range(0, px_h, 2):
+        cells: list[str] = []
+        top_offset = y * target_w
+        bot_offset = (y + 1) * target_w
+        for x in range(target_w):
+            r1, g1, b1 = pixels[top_offset + x]
+            r2, g2, b2 = pixels[bot_offset + x]
+            cells.append(f"\x1b[38;2;{r1};{g1};{b1}m\x1b[48;2;{r2};{g2};{b2}m▀")
+        lines.append("".join(cells) + "\x1b[0m")
+    return "\n".join(lines)
+
+
+def render_external_tool(
+    image_path: str | Path, tool: str, width: int = 32
+) -> str | None:
+    """Invoke an installed external terminal image renderer safely, or return None."""
+    tool_key = tool.strip().lower()
+    tool_path = detect_terminal_image_tools().get(tool_key)
+    path = Path(image_path)
+    if not tool_path or not path.is_file():
+        return None
+
+    w = max(1, int(width))
+    arg_map: dict[str, list[str]] = {
+        "chafa": [tool_path, "--size", f"{w}x", str(path)],
+        "viu": [tool_path, "-w", str(w), str(path)],
+        "timg": [tool_path, f"-g{w}x{w}", str(path)],
+        "imgcat": [tool_path, str(path)],
+        "catimg": [tool_path, "-w", str(w), str(path)],
+    }
+    cmd = arg_map.get(tool_key)
+    if cmd is None:
+        return None
+
+    try:
+        proc = subprocess.run(
+            cmd,
+            capture_output=True,
+            text=True,
+            timeout=5,
+            check=False,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return None
+    if proc.returncode != 0 or not proc.stdout.strip():
+        return None
+    return proc.stdout.rstrip("\n")

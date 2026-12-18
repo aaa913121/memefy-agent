@@ -23,7 +23,14 @@ from memefy_agent import (
     load_local_pack,
     render_media_preview,
 )
-from memefy_agent.media import PNG_MAGIC
+from memefy_agent.media import (
+    PNG_MAGIC,
+    detect_terminal_image_tools,
+    render_ansi_halfblock,
+    render_external_tool,
+    render_unicode_blocks,
+    render_unicode_braille,
+)
 
 
 class OriginalAssetsAndMediaTests(unittest.TestCase):
@@ -403,6 +410,46 @@ class PreviewCliTests(unittest.TestCase):
         self.assertEqual(parsed["render_mode"], "iterm2_preview")
         self.assertTrue(parsed["contains_escape_codes"])
         self.assertTrue(parsed["protocol_payload"].startswith("\x1b]1337;File="))
+
+
+class TerminalImageRenderersTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.sample_png = ROOT / "assets" / "stickers" / "fix_passed.png"
+
+    def test_detect_terminal_image_tools_keys(self) -> None:
+        tools = detect_terminal_image_tools()
+        self.assertEqual(
+            set(tools.keys()),
+            {"chafa", "viu", "timg", "imgcat", "catimg"},
+        )
+
+    def test_unicode_blocks_and_braille_and_ansi_halfblock(self) -> None:
+        blocks = render_unicode_blocks(self.sample_png, width=24)
+        self.assertIsNotNone(blocks)
+        assert blocks is not None
+        self.assertIn("\n", blocks)
+        self.assertNotIn("\x1b", blocks)
+
+        braille = render_unicode_braille(self.sample_png, width=24)
+        self.assertIsNotNone(braille)
+        assert braille is not None
+        self.assertIn("\n", braille)
+        self.assertNotIn("\x1b", braille)
+        self.assertTrue(any("\u2800" <= ch <= "\u28ff" for ch in braille))
+
+        ansi = render_ansi_halfblock(self.sample_png, width=16)
+        self.assertIsNotNone(ansi)
+        assert ansi is not None
+        self.assertIn("\x1b[38;2;", ansi)
+        self.assertIn("▀", ansi)
+
+    def test_missing_image_and_missing_external_tool_return_none(self) -> None:
+        missing = ROOT / "assets" / "stickers" / "does_not_exist.png"
+        self.assertIsNone(render_unicode_blocks(missing))
+        self.assertIsNone(render_unicode_braille(missing))
+        self.assertIsNone(render_ansi_halfblock(missing))
+        self.assertIsNone(render_external_tool(self.sample_png, "nonexistent_tool"))
+        self.assertIsNone(render_external_tool(missing, "viu"))
 
 
 if __name__ == "__main__":

@@ -1,12 +1,14 @@
 ---
 name: memefy-agent
 description: >-
-  Explicit opt-in only. Ends work replies with a real meme image or GIF from
-  a local meme folder or real community meme provider (with optional brief
-  Traditional Chinese commentary when requested). Activate ONLY when the user
-  explicitly asks to enable, switch, or turn off memefy-agent (e.g., "開 memefy-agent",
-  "memefy-agent 換圖", "memefy-agent 加冷面笑匠", "關掉 memefy-agent"). NEVER
-  activate on normal conversations or unprompted tasks.
+  Enabled by default once installed (Image-First). Ends work replies (fixes,
+  test results, errors, blockers, handoffs, completed tasks) with a real meme
+  image or GIF from a local meme folder or real community meme provider (with
+  optional brief Traditional Chinese commentary only when requested). Stay
+  silent on pure greetings/small talk, hard silent gates (pure structured/code
+  outputs, security/high-risk events, permission/release boundaries, repeated
+  same error), or when the user disables it (e.g., "關掉 memefy-agent",
+  "這次不要貼圖").
 ---
 
 # memefy-agent（真實社群迷因圖優先，文字人設選配）
@@ -15,8 +17,7 @@ description: >-
 
 ## 1. 啟動與會話狀態（僅當前可見對話有效）
 
-- **預設關閉**：`mode: off`。新對話不繼承、不寫入全域設定、不假設跨對話記憶。
-- **預設開啟參數（Image-First）**：使用者明確開啟但未額外指定文字風格時，設為 **`images: on`、`text_persona: off`**（維持正常、清楚的技術回覆，只在結尾貼 1 張真實迷因圖）。
+- **預設開啟（Image-First）**：安裝後新對話預設 **`mode: on`、`images: on`、`text_persona: off`**（維持正常、清楚的技術回覆，在工作回覆結尾貼 1 張真實迷因圖；純打招呼／閒聊或觸發第 3 節硬性靜默閘門時不貼圖）。對話內的關閉或切換僅影響當前可見對話，不寫入全域設定。
 - **文字人設為選配**：僅當使用者明確要求加文字吐槽或指定人設（`冷面笑匠`｜`熱血隊友`｜`厭世社畜`）與文字強度（`light`｜`normal`｜`chaos`）時才開啟文字短評；參考 [references/voices.md](./references/voices.md)。
 - **持續關閉 vs 單次嚴肅**：
   - 持續關閉：「關掉」「先關掉」「停用」「先認真，接下來只給我技術結論」→ 設 `mode = off`，**停用貼圖與文字人設**，直到明確重開。
@@ -43,7 +44,7 @@ description: >-
    - 若上一則同錯誤或剛貼過特定圖片，加上 `--exclude "<上次的 meme_path>"` 避免連續重複出同一張。
 3. **依輸出環境放進回覆最後**：
    - **Orca 聊天（回傳 `::orca-visual{file="..."}`）**：原樣放在整則回覆的**最後獨立一行**，不可放進程式碼區塊（```）。
-   - **Markdown 介面（回傳 `![...](file://...)`）**：放在整則回覆的最尾端。
+   - **Markdown 介面（回傳 `![...](/絕對路徑)`）**：放在整則回覆的最尾端。
    - **純終端／SSH／tmux**：由工具自動降級為純文字或替代文字，不可輸出終端控制碼。
    - **找不到對應圖片或指令無輸出**：靜默略過即可，絕不偽造假圖、不假裝找到圖片、不阻塞主工作。
 

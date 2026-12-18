@@ -1,6 +1,17 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+WRAP_CLI=1
+for arg in "$@"; do
+  case "${arg}" in
+    --no-wrap-cli) WRAP_CLI=0 ;;
+    *)
+      echo "Unknown option: ${arg}" >&2
+      exit 2
+      ;;
+  esac
+done
+
 SCRIPT_PATH="$(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' "$0")"
 REPO_ROOT="$(cd "$(dirname "$SCRIPT_PATH")/.." && pwd)"
 
@@ -13,13 +24,51 @@ mkdir -p "${BIN_DIR}" "${SKILLS_DIR}" \
 
 ln -sfn "${REPO_ROOT}/skills/memefy-agent/scripts/memefy-ender" "${BIN_DIR}/memefy-ender"
 ln -sfn "${REPO_ROOT}/skills/memefy-agent/scripts/memefy-fetch" "${BIN_DIR}/memefy-fetch"
+ln -sfn "${REPO_ROOT}/skills/memefy-agent/scripts/memefy-watch" "${BIN_DIR}/memefy-watch"
+ln -sfn "${REPO_ROOT}/skills/memefy-agent/scripts/memefy-hud" "${BIN_DIR}/memefy-hud"
+ln -sfn "${REPO_ROOT}/skills/memefy-agent/scripts/memefy-wrap" "${BIN_DIR}/memefy-wrap"
 ln -sfn "${REPO_ROOT}/skills/memefy-agent" "${SKILLS_DIR}/memefy-agent"
 
 echo "Installed memefy-agent globally:"
 echo "  - ${BIN_DIR}/memefy-ender -> ${REPO_ROOT}/skills/memefy-agent/scripts/memefy-ender"
 echo "  - ${BIN_DIR}/memefy-fetch -> ${REPO_ROOT}/skills/memefy-agent/scripts/memefy-fetch"
+echo "  - ${BIN_DIR}/memefy-watch -> ${REPO_ROOT}/skills/memefy-agent/scripts/memefy-watch"
+echo "  - ${BIN_DIR}/memefy-hud -> ${REPO_ROOT}/skills/memefy-agent/scripts/memefy-hud"
+echo "  - ${BIN_DIR}/memefy-wrap -> ${REPO_ROOT}/skills/memefy-agent/scripts/memefy-wrap"
 echo "  - ${SKILLS_DIR}/memefy-agent -> ${REPO_ROOT}/skills/memefy-agent"
 echo "  - ${MEME_BASE}/{fixed,broken,waiting,claimed}"
+
+if [ "${WRAP_CLI}" -eq 1 ]; then
+  ZSHRC="${ZDOTDIR:-$HOME}/.zshrc"
+  BASHRC="${HOME}/.bashrc"
+  if [[ "${SHELL:-}" == */zsh ]] || [ -f "${ZSHRC}" ]; then
+    RC_FILE="${ZSHRC}"
+  else
+    RC_FILE="${BASHRC}"
+  fi
+  mkdir -p "$(dirname "${RC_FILE}")"
+  touch "${RC_FILE}"
+
+  MARKER="# >>> memefy-agent cli wrap >>>"
+  if ! grep -Fq "${MARKER}" "${RC_FILE}"; then
+    cat >> "${RC_FILE}" <<'EOF'
+
+# >>> memefy-agent cli wrap >>>
+agy() {
+  if [ -t 0 ] && [ -t 1 ] && [ -z "${MEMEFY_WRAPPED:-}" ] && command -v memefy-wrap >/dev/null 2>&1; then
+    MEMEFY_WRAPPED=1 memefy-wrap -- agy "$@"
+  else
+    command agy "$@"
+  fi
+}
+# <<< memefy-agent cli wrap <<<
+EOF
+    echo "Added transparent 'agy' wrapper to ${RC_FILE}"
+  else
+    echo "Transparent 'agy' wrapper already present in ${RC_FILE}"
+  fi
+  echo "Run 'source ${RC_FILE}' (or open a new terminal) so typing 'agy' enables inline memes automatically."
+fi
 
 case ":${PATH}:" in
   *":${BIN_DIR}:"*) ;;

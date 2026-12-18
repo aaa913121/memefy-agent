@@ -31,7 +31,7 @@ mkdir -p ~/.codex/skills
 ln -sfn "$(pwd)/skills/memefy-agent" ~/.codex/skills/memefy-agent
 ```
 
-> 建議只在明確開啟時使用（例如：「這個對話開 `memefy-agent`，走冷面笑匠路線。」）。
+> 安裝後即預設開啟（Image-First，工作回覆結尾自動貼 1 張迷因圖並遵守硬性靜默閘門）；想加文字吐槽可說「`memefy-agent` 加冷面笑匠」，想暫停可說「先關掉 `memefy-agent`」。
 
 ### C. 無 Skill 支援的聊天介面
 直接複製 [`prompts/standalone.md`](../prompts/standalone.md) 中的提示詞貼在對話開頭。

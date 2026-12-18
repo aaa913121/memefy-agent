@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+SCRIPT_PATH="$(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' "$0")"
+REPO_ROOT="$(cd "$(dirname "$SCRIPT_PATH")/../../.." && pwd)"
+HUD_DIR="${REPO_ROOT}/tools/memefy-hud"
+HUD_BIN="${HUD_DIR}/memefy-hud"
+HUD_SRC="${HUD_DIR}/main.swift"
+
+if [[ ! -x "${HUD_BIN}" || "${HUD_SRC}" -nt "${HUD_BIN}" ]]; then
+  swiftc -O -module-cache-path /tmp/swift-module-cache -framework AppKit "${HUD_SRC}" -o "${HUD_BIN}"
+fi
+
+exec "${HUD_BIN}" "$@"

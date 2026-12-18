@@ -10,7 +10,7 @@
 
 原規劃先驗證純文字人設（v0.1）再加入圖片（v0.3）。經首輪討論與實測確認使用者真正期待的是「代理回完正事後，結尾丟一張**大家真的在用的社群迷因圖／GIF**」，不想要 AI 生成感太重的圖片，因此將產品重心調整為：
 1. **真實社群迷因多來源**：優先讀取本機 `~/.memefy/memes/`（包含用 [`prompts/muse-grok-curator.md`](../prompts/muse-grok-curator.md) ＋ `memefy_agent.fetch` 從 Meta Muse／Grok Bot 匯入的真實梗圖）；若允許線上來源，依序支援 **KLIPY**（`KLIPY_API_KEY`）、**GIPHY**（`GIPHY_API_KEY`）與免 Key **`meme-api.com`**（只傳抽象情境關鍵字並快取至 `~/.memefy/cache/`，嚴格檢驗圖片檔頭並過濾 NSFW/spoiler）。
-2. **結尾出圖優先**：啟用 `memefy-agent` 時預設維持清楚正常的技術回覆，僅於回覆最尾端附圖（Orca 自動產生 `::orca-visual{file="..."}`、Markdown 介面附 `file://` 連結、純終端／SSH／tmux 安全降級為替代文字或顏文字）。
+2. **結尾出圖優先**：啟用 `memefy-agent` 時預設維持清楚正常的技術回覆，僅於回覆最尾端附圖（Orca 自動產生 `::orca-visual{file="..."}`、Markdown 介面附本地絕對路徑圖片語法、純終端／SSH／tmux 安全降級為替代文字或顏文字）。
 3. **文字人設選配**：`冷面笑匠`／`熱血隊友`／`厭世社畜` 保留為選配開關，使用者明確點名才加短評。
 
 ## v0.1　基礎核心與安全閘門（已驗證）

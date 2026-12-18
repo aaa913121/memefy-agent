@@ -9,6 +9,9 @@ removed=0
 for target in \
   "${BIN_DIR}/memefy-ender" \
   "${BIN_DIR}/memefy-fetch" \
+  "${BIN_DIR}/memefy-watch" \
+  "${BIN_DIR}/memefy-hud" \
+  "${BIN_DIR}/memefy-wrap" \
   "${SKILLS_DIR}/memefy-agent"
 do
   if [ -L "${target}" ]; then
@@ -17,6 +20,28 @@ do
     removed=$((removed + 1))
   elif [ -e "${target}" ]; then
     echo "Skipped non-symlink path (remove manually if desired): ${target}" >&2
+  fi
+done
+
+for rc in "${ZDOTDIR:-$HOME}/.zshrc" "${HOME}/.bashrc"; do
+  if [ -f "${rc}" ] && grep -Fq "# >>> memefy-agent cli wrap >>>" "${rc}"; then
+    python3 -c '
+from pathlib import Path
+import re
+import sys
+
+p = Path(sys.argv[1])
+text = p.read_text(encoding="utf-8")
+cleaned = re.sub(
+    r"\n?# >>> memefy-agent cli wrap >>>.*?# <<< memefy-agent cli wrap <<<\n?",
+    "\n",
+    text,
+    flags=re.DOTALL,
+)
+p.write_text(cleaned.lstrip("\n") if not text.startswith("\n") else cleaned, encoding="utf-8")
+' "${rc}"
+    echo "Removed 'agy' wrapper block from ${rc}"
+    removed=$((removed + 1))
   fi
 done
 

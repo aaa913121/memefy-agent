@@ -154,7 +154,9 @@ class MemeEnderTests(unittest.TestCase):
             self.assertEqual(md_res.host, "markdown")
             assert md_res.directive is not None
             self.assertTrue(md_res.directive.startswith("!["))
-            self.assertIn("file://", md_res.directive)
+            self.assertNotIn("file://", md_res.directive)
+            assert md_res.meme_path is not None
+            self.assertEqual(md_res.directive, f"![{md_res.alt}]({md_res.meme_path})")
 
             with patch.dict(
                 os.environ,
