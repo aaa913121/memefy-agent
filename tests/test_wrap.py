@@ -18,6 +18,7 @@ if str(SRC) not in sys.path:
 from memefy_agent.wrap import (
     InlineImageStreamFilter,
     TerminalScreen,
+    _compensate_cuu_chunk,
     _effective_overlay_width,
     _write_all,
     build_image_injection,
@@ -564,11 +565,33 @@ class WrapTests(unittest.TestCase):
         self.assertIn("height=5;preserveAspectRatio=1:", decoded)
         self.assertNotIn("height=8;preserveAspectRatio=1:", decoded)
 
-    def test_terminal_screen_locks_height_to_marker_rows_by_default(self) -> None:
+    def test_terminal_screen_uses_full_height_by_default_and_supports_lock_height(self) -> None:
         full_path = str(self.sample_png)
         mid = len(full_path) // 2
 
-        # 3-row wrapped marker above prompt -> locked to height=3, zero cur_row drift.
+        # Default (lock_height=False): 1-row marker on wide terminal expands to full height=8
+        # and preserves leading spaces indent.
+        screen_default = TerminalScreen(rows=24, cols=140)
+        screen_default.feed(
+            (
+                "  Reply\r\n"
+                f"  🖼 Image: [迷因圖：sample (chat)] → {full_path}\r\n"
+                "> "
+            ).encode("utf-8")
+        )
+        self.assertEqual(screen_default.cur_row, 2)
+        patch_default = build_screen_inline_replacement(
+            screen_default, renderer="iterm2", width_cells=18, height_cells=8
+        )
+        self.assertIsNotNone(patch_default)
+        assert patch_default is not None
+        decoded_default = patch_default.decode("utf-8")
+        self.assertIn("height=8;preserveAspectRatio=1:", decoded_default)
+        self.assertIn("\x1b[0m  \x1b]1337;File=", decoded_default)
+        self.assertEqual(screen_default.cur_row, 9)
+        self.assertEqual(screen_default.cur_col, 2)
+
+        # Explicit lock_height=True: 3-row wrapped marker -> locked to height=3, zero cur_row drift.
         screen3 = TerminalScreen(rows=24, cols=80)
         screen3.feed(
             (
@@ -581,7 +604,7 @@ class WrapTests(unittest.TestCase):
         )
         self.assertEqual(screen3.cur_row, 4)
         patch3 = build_screen_inline_replacement(
-            screen3, renderer="iterm2", width_cells=18, height_cells=8
+            screen3, renderer="iterm2", width_cells=18, height_cells=8, lock_height=True
         )
         self.assertIsNotNone(patch3)
         assert patch3 is not None
@@ -589,7 +612,7 @@ class WrapTests(unittest.TestCase):
         self.assertEqual(screen3.cur_row, 4)
         self.assertEqual(screen3.cur_col, 2)
 
-        # 1-row marker on wide terminal -> locked to height=1, zero cur_row drift.
+        # Explicit lock_height=True: 1-row marker on wide terminal -> locked to height=1.
         screen1 = TerminalScreen(rows=24, cols=140)
         screen1.feed(
             (
@@ -600,13 +623,19 @@ class WrapTests(unittest.TestCase):
         )
         self.assertEqual(screen1.cur_row, 2)
         patch1 = build_screen_inline_replacement(
-            screen1, renderer="iterm2", width_cells=18, height_cells=8
+            screen1, renderer="iterm2", width_cells=18, height_cells=8, lock_height=True
         )
         self.assertIsNotNone(patch1)
         assert patch1 is not None
         self.assertIn("height=1;preserveAspectRatio=1:", patch1.decode("utf-8"))
         self.assertEqual(screen1.cur_row, 2)
         self.assertEqual(screen1.cur_col, 2)
+
+        # CLI parser accepts --lock-height and defaults to False.
+        args_default = build_parser().parse_args(["agy"])
+        self.assertFalse(args_default.lock_height)
+        args_locked = build_parser().parse_args(["--lock-height", "agy"])
+        self.assertTrue(args_locked.lock_height)
 
     def test_terminal_screen_repaints_marker_after_ink_newline_redraw(self) -> None:
         full_path = str(self.sample_png)
@@ -652,6 +681,309 @@ class WrapTests(unittest.TestCase):
         assert patch2 is not None
         self.assertIn("\x1b]1337;File=", patch2.decode("utf-8"))
         self.assertEqual(screen.cur_row, 5)
+        self.assertEqual(screen.cur_col, 2)
+
+    def test_pty_proxy_tty_replaces_without_starving_on_periodic_tui_ticks(self) -> None:
+        import fcntl as fcntl_mod
+        import pty as pty_mod
+        import select as select_mod
+        import struct as struct_mod
+        import termios as termios_mod
+        import time as time_mod
+
+        env = {**os.environ, "PYTHONPATH": str(SRC)}
+        with tempfile.TemporaryDirectory() as tmp:
+            state_file = Path(tmp) / "latest.json"
+            master_fd, slave_fd = pty_mod.openpty()
+            fcntl_mod.ioctl(
+                slave_fd, termios_mod.TIOCSWINSZ, struct_mod.pack("HHHH", 24, 120, 0, 0)
+            )
+            child_code = (
+                "import sys, time\n"
+                f"sys.stdout.write('  Reply\\r\\n  🖼 Image: [demo] → {self.sample_png}\\r\\n> ')\n"
+                "sys.stdout.flush()\n"
+                "end = time.monotonic() + 0.7\n"
+                "while time.monotonic() < end:\n"
+                "    time.sleep(0.05)\n"
+                "    sys.stdout.write('\\x1b[?25h')\n"
+                "    sys.stdout.flush()\n"
+            )
+            proc = subprocess.Popen(
+                [
+                    sys.executable,
+                    "-m",
+                    "memefy_agent.wrap",
+                    "--renderer",
+                    "iterm2",
+                    "--mode",
+                    "inline",
+                    "--state-file",
+                    str(state_file),
+                    "--",
+                    sys.executable,
+                    "-c",
+                    child_code,
+                ],
+                cwd=str(ROOT),
+                env=env,
+                stdin=slave_fd,
+                stdout=slave_fd,
+                stderr=slave_fd,
+                close_fds=True,
+            )
+            os.close(slave_fd)
+            buf = bytearray()
+            replaced_before_exit = False
+            try:
+                deadline = time_mod.monotonic() + 4.0
+                while time_mod.monotonic() < deadline:
+                    r, _, _ = select_mod.select([master_fd], [], [], 0.05)
+                    if r:
+                        try:
+                            chunk = os.read(master_fd, 8192)
+                        except OSError:
+                            break
+                        if not chunk:
+                            break
+                        buf.extend(chunk)
+                        if b"\x1b]1337;File=" in buf and proc.poll() is None:
+                            replaced_before_exit = True
+                    elif proc.poll() is not None:
+                        break
+                proc.wait(timeout=3)
+            finally:
+                os.close(master_fd)
+
+            rendered = buf.decode("utf-8", errors="ignore")
+            self.assertEqual(proc.returncode, 0)
+            self.assertTrue(replaced_before_exit)
+            self.assertIn("height=8;preserveAspectRatio=1:", rendered)
+            self.assertIn("\x1b[0m  \x1b]1337;File=", rendered)
+
+    def test_terminal_screen_respects_decawm_nowrap_mode(self) -> None:
+        full_path = str(self.sample_png)
+        mid = len(full_path) // 2
+        screen = TerminalScreen(rows=24, cols=100)
+        # With ?7l active, writing past column 100 must clamp on the same row instead of
+        # wrapping and drifting cur_row by +1.
+        screen.feed(
+            (
+                "\x1b[?7l"
+                + ("x" * 105)
+                + "\x1b[?7h\r\n"
+                + f"  🖼 Image: demo → {full_path[:mid]}\r\n"
+                + f"  {full_path[mid:]}\r\n"
+                + "> "
+            ).encode("utf-8")
+        )
+        self.assertEqual(screen.cur_row, 3)
+        self.assertEqual(screen.find_image_block(), (1, 2, full_path))
+
+    def test_terminal_screen_frame_emoji_width_survives_ink_col_diff(self) -> None:
+        full_path = str(self.sample_png)
+        screen = TerminalScreen(rows=32, cols=143)
+        # Initial full line emitted by agy uses U+1F5BC (without \ufe0f) which has width 1.
+        initial = (
+            f"  \U0001f5bc Image: [迷因圖：demo (laugh)] → {full_path}\r\n"
+            "  Source: Imgflip\r\n"
+            "\r\n"
+            "───\r\n"
+            "> "
+        ).encode("utf-8")
+        screen.feed(initial)
+        self.assertEqual(screen.cur_row, 4)
+        self.assertEqual(screen.cur_col, 2)
+        self.assertEqual(screen.find_image_block(), (0, 0, full_path))
+
+        # Incremental Ink diff moves up 4 rows and right 9 cols (2 + 9 = 11, right at '[').
+        diff_update = (
+            f"\x1b[?25l\x1b[?7l\x1b[4A\x1b[9C"
+            f"[迷因圖：demo (laugh)] → {full_path}"
+            f"\x1b[?7h\r\n\n\n\n\x1b[?25h"
+        ).encode("utf-8")
+        screen.feed(diff_update)
+        # Must not shift left by 1 cell and leave a duplicated trailing extension char (.pngg).
+        self.assertEqual(screen.find_image_block(), (0, 0, full_path))
+
+    def test_terminal_screen_tracks_in_escape_sequence_across_chunks(self) -> None:
+        screen = TerminalScreen(rows=24, cols=80)
+        self.assertFalse(screen.in_escape_sequence)
+        self.assertFalse(screen.has_pending_utf8)
+        self.assertFalse(screen.is_mid_sequence)
+        screen.feed(b"hello \x1b[38;2;158")
+        self.assertTrue(screen.in_escape_sequence)
+        self.assertTrue(screen.is_mid_sequence)
+        screen.feed(b";175;104;1mworld\x1b[0m")
+        self.assertFalse(screen.in_escape_sequence)
+        self.assertFalse(screen.is_mid_sequence)
+        # Split 3-byte UTF-8 box-drawing character '─' (\xe2\x94\x80) across chunks.
+        screen.feed(b"\xe2")
+        self.assertTrue(screen.has_pending_utf8)
+        self.assertTrue(screen.is_mid_sequence)
+        screen.feed(b"\x94\x80")
+        self.assertFalse(screen.has_pending_utf8)
+        self.assertFalse(screen.is_mid_sequence)
+
+    def test_terminal_screen_find_image_block_prefer_top_preserves_order(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            other_png = Path(tmp) / "sample2.png"
+            other_png.write_bytes(self.sample_png.read_bytes())
+            screen = TerminalScreen(rows=32, cols=120)
+            screen.feed(
+                (
+                    f"  \U0001f5bc Image: [first] → {self.sample_png}\r\n"
+                    "  between\r\n"
+                    f"  \U0001f5bc Image: [second] → {other_png}\r\n"
+                    "> "
+                ).encode("utf-8")
+            )
+            self.assertEqual(
+                screen.find_image_block(prefer_top=True), (0, 0, str(self.sample_png))
+            )
+            self.assertEqual(
+                screen.find_image_block(prefer_top=False), (2, 2, str(other_png))
+            )
+
+    def test_compensate_cuu_chunk_rewrites_crossing_redraws(self) -> None:
+        # Small cursor-up below image (2 < min_up=4) is untouched.
+        small, consumed = _compensate_cuu_chunk(b"\x1b[2A\x1b[K> ", delta=7, min_up=4)
+        self.assertEqual(small, b"\x1b[2A\x1b[K> ")
+        self.assertFalse(consumed)
+
+        # Full-frame cursor-up crossing expanded image (21 >= 4) is expanded by +7 -> 28A.
+        full, consumed = _compensate_cuu_chunk(
+            b"\x1b[?25l\r\x1b[21A\x1b[K\r\nhello", delta=7, min_up=4
+        )
+        self.assertEqual(full, b"\x1b[?25l\r\x1b[28A\x1b[K\r\nhello")
+        self.assertTrue(consumed)
+
+        # Full-screen clear consumes pending delta without rewriting.
+        reset, consumed = _compensate_cuu_chunk(b"\x1b[2J\x1b[Hhello", delta=7, min_up=4)
+        self.assertEqual(reset, b"\x1b[2J\x1b[Hhello")
+        self.assertTrue(consumed)
+
+    def test_terminal_screen_resolves_standalone_mood_tag_only(self) -> None:
+        screen = TerminalScreen(rows=24, cols=100)
+        # Prose mentioning [memefy:laugh] inline must NOT match.
+        screen.feed("Use [memefy:laugh] at the end.\r\n> ".encode("utf-8"))
+        self.assertIsNone(
+            screen.find_image_block(tag_resolver=lambda mood: str(self.sample_png))
+        )
+
+        # Standalone [memefy:laugh] line MUST match and replace in-place.
+        screen2 = TerminalScreen(rows=24, cols=100)
+        screen2.feed("All tests passed!\r\n\r\n  [memefy:fixed]\r\n> ".encode("utf-8"))
+        seen_moods: list[str] = []
+
+        def _resolver(mood: str) -> str:
+            seen_moods.append(mood)
+            return str(self.sample_png)
+
+        self.assertEqual(
+            screen2.find_image_block(tag_resolver=_resolver),
+            (2, 2, str(self.sample_png)),
+        )
+        self.assertEqual(seen_moods, ["fixed"])
+        patch = build_screen_inline_replacement(
+            screen2, renderer="iterm2", tag_resolver=_resolver
+        )
+        self.assertIsNotNone(patch)
+        assert patch is not None
+        self.assertIn(b"\x1b]1337;File=", patch)
+
+    def test_inline_replacement_keeps_readable_min_height_near_bottom(
+        self,
+    ) -> None:
+        # 20-row screen, marker at row 13, 3 prompt rows below (rows 14..16):
+        # available_rows = 4, but readable floor keeps height at 5 instead of 1-row postage stamp.
+        screen = TerminalScreen(rows=20, cols=100)
+        lines = ["TOP-HEADER"] + [f"line {i}" for i in range(1, 13)]
+        lines.append(f"  \U0001f5bc Image: [demo] → {self.sample_png}")
+        lines.extend(["───", "> ", "───"])
+        screen.feed("\r\n".join(lines).encode("utf-8"))
+        self.assertEqual(screen.cur_row, 16)
+        patch = build_screen_inline_replacement(
+            screen, renderer="iterm2", width_cells=18, height_cells=8, lock_height=False
+        )
+        self.assertIsNotNone(patch)
+        assert patch is not None
+        self.assertIn(b"height=5;preserveAspectRatio=1:", patch)
+
+    def test_terminal_screen_mood_tag_passes_distinct_anchor_per_message(
+        self,
+    ) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            p1 = Path(tmp) / "m1.png"
+            p2 = Path(tmp) / "m2.png"
+            p1.write_bytes(self.sample_png.read_bytes())
+            p2.write_bytes(self.sample_png.read_bytes())
+            screen = TerminalScreen(rows=24, cols=100)
+            screen.feed(
+                (
+                    "拿去！\r\n"
+                    "[memefy:laugh]\r\n"
+                    "\r\n"
+                    "再來一張！\r\n"
+                    "[memefy:laugh]\r\n"
+                    "> "
+                ).encode("utf-8")
+            )
+            mapping = {
+                ("laugh", "拿去！"): str(p1),
+                ("laugh", "再來一張！"): str(p2),
+            }
+            self.assertEqual(
+                screen.find_image_block(
+                    prefer_top=True,
+                    tag_resolver=lambda mood, anchor: mapping.get((mood, anchor)),
+                ),
+                (1, 1, str(p1)),
+            )
+            self.assertEqual(
+                screen.find_image_block(
+                    prefer_top=False,
+                    tag_resolver=lambda mood, anchor: mapping.get((mood, anchor)),
+                ),
+                (4, 4, str(p2)),
+            )
+
+    def test_terminal_screen_mood_tag_absorbs_braille_spacers_for_zero_delta(
+        self,
+    ) -> None:
+        screen = TerminalScreen(rows=24, cols=100)
+        screen.feed(
+            (
+                "來了：\r\n"
+                "[memefy:laugh]\r\n"
+                "\r\n"
+                "\u2800\r\n"
+                "\r\n"
+                "\u2800\r\n"
+                "\r\n"
+                "\u2800\r\n"
+                "\r\n"
+                "───\r\n"
+                "> "
+            ).encode("utf-8")
+        )
+        self.assertEqual(screen.cur_row, 10)
+        self.assertEqual(
+            screen.find_image_block(tag_resolver=lambda mood, anchor="": str(self.sample_png)),
+            (1, 7, str(self.sample_png)),
+        )
+        patch = build_screen_inline_replacement(
+            screen,
+            renderer="iterm2",
+            width_cells=18,
+            height_cells=8,
+            lock_height=False,
+            tag_resolver=lambda mood, anchor="": str(self.sample_png),
+        )
+        self.assertIsNotNone(patch)
+        assert patch is not None
+        # 7 reserved rows -> height=7, exact zero cursor shift (cur_row stays 10).
+        self.assertIn(b"height=7;preserveAspectRatio=1:", patch)
+        self.assertEqual(screen.cur_row, 10)
         self.assertEqual(screen.cur_col, 2)
 
 

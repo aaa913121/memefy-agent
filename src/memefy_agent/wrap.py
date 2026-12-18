@@ -19,7 +19,7 @@ import sys
 import termios
 import time
 import tty
-from typing import Any
+from typing import Any, Callable
 import unicodedata
 
 from memefy_agent.media import (
@@ -43,10 +43,47 @@ _IMAGE_LINE_RE = re.compile(
     re.IGNORECASE,
 )
 _IMAGE_PREFIX_RE = re.compile(r"🖼\ufe0f?\s*Image:", re.IGNORECASE)
+_MOOD_TAG_RE = re.compile(
+    r"(?:^|\n)[ \t]*\[memefy:([A-Za-z0-9_\u4e00-\u9fff-]{1,40})\][ \t]*(?=\n|$)",
+    re.IGNORECASE,
+)
+_MOOD_TAG_BYTES = b"[memefy:"
 _BLANK_LINE_RE = re.compile(r"\n[ \t]*\r?\n")
 _FRAME_EMOJI_BYTES = "🖼".encode("utf-8")
-DEFAULT_INLINE_IDLE_SEC = 0.55
+_CUU_BYTES_RE = re.compile(rb"\x1b\[(\d*)A")
+_FULL_RESET_BYTES_RE = re.compile(rb"\x1b\[(?:2J|1;1H|H)")
+DEFAULT_INLINE_IDLE_SEC = 0.08
+DEFAULT_INLINE_MAX_WAIT_SEC = 0.18
+DEFAULT_INLINE_REAPPEAR_DEBOUNCE_SEC = 0.025
 DEFAULT_INLINE_REPAINT_COOLDOWN_SEC = 0.8
+
+
+def _compensate_cuu_chunk(
+    chunk: bytes, delta: int, min_up: int
+) -> tuple[bytes, bool]:
+    """Adjust the first cursor-up (CSI n A) that crosses an expanded inline image.
+
+    When inline replacement expands a 1-2 row marker into an 8-row image without
+    scrolling, the child TUI (e.g. Ink) still thinks the cursor is `delta` rows
+    higher. Adding `delta` to the next full-frame cursor-up keeps the TUI's
+    redraw aligned to row 0 so it doesn't slice the image into scrollback.
+    """
+    if delta <= 0 or b"\x1b[" not in chunk:
+        return chunk, False
+    reset_match = _FULL_RESET_BYTES_RE.search(chunk)
+    threshold = max(1, int(min_up))
+    for match in _CUU_BYTES_RE.finditer(chunk):
+        if reset_match is not None and reset_match.start() < match.start():
+            return chunk, True
+        raw_n = match.group(1)
+        n = int(raw_n) if raw_n else 1
+        if n >= threshold:
+            new_seq = f"\x1b[{n + delta}A".encode("ascii")
+            rewritten = chunk[: match.start()] + new_seq + chunk[match.end() :]
+            return rewritten, True
+    if reset_match is not None:
+        return chunk, True
+    return chunk, False
 
 
 def _resolve_inline_idle_sec() -> float:
@@ -57,7 +94,7 @@ def _resolve_inline_idle_sec() -> float:
         ms = float(raw)
     except ValueError:
         return DEFAULT_INLINE_IDLE_SEC
-    return max(0.1, min(5.0, ms / 1000.0))
+    return max(0.05, min(5.0, ms / 1000.0))
 
 
 def strip_ansi(text: str) -> str:
@@ -375,9 +412,6 @@ def _char_display_width(ch: str) -> int:
         return 0
     if unicodedata.category(ch) in ("Mn", "Mc", "Me"):
         return 0
-    code = ord(ch)
-    if 0x1F300 <= code <= 0x1FAFF:
-        return 2
     if unicodedata.east_asian_width(ch) in ("W", "F"):
         return 2
     return 1
@@ -392,6 +426,7 @@ class TerminalScreen:
         self.cur_row = 0
         self.cur_col = 0
         self.in_sync_update = False
+        self._auto_wrap = True
         self._cur_sgr = ""
         self._saved_cursor = (0, 0)
         self._decoder = codecs.getincrementaldecoder("utf-8")(errors="replace")
@@ -401,6 +436,21 @@ class TerminalScreen:
         self._chars: list[list[str]] = []
         self._sgrs: list[list[str]] = []
         self._reset_grid()
+
+    @property
+    def in_escape_sequence(self) -> bool:
+        """Return True when the parser is mid-escape sequence across PTY chunks."""
+        return self._state != "normal"
+
+    @property
+    def has_pending_utf8(self) -> bool:
+        """Return True when a multi-byte UTF-8 character is split across PTY chunks."""
+        return bool(self._decoder.getstate()[0])
+
+    @property
+    def is_mid_sequence(self) -> bool:
+        """Return True when injecting bytes would split an in-flight escape or UTF-8 sequence."""
+        return self.in_escape_sequence or self.has_pending_utf8
 
     def _reset_grid(self) -> None:
         self._chars = [[" "] * self.cols for _ in range(self.rows)]
@@ -462,15 +512,32 @@ class TerminalScreen:
             col = self.cur_col - 1
             row = self.cur_row
             if col >= 0:
-                if self._chars[row][col] == "" and col - 1 >= 0:
+                was_wide = self._chars[row][col] == ""
+                if was_wide and col - 1 >= 0:
                     col -= 1
                 if self._chars[row][col] != " ":
                     self._chars[row][col] += ch
+                    # Emoji presentation selector (\ufe0f) widens text-presentation symbols to 2 cells.
+                    if (
+                        ch == "\ufe0f"
+                        and not was_wide
+                        and col + 1 < self.cols
+                        and ord(self._chars[row][col][0]) >= 0x2600
+                    ):
+                        if col + 2 < self.cols and self._chars[row][col + 2] == "":
+                            self._chars[row][col + 2] = " "
+                            self._sgrs[row][col + 2] = ""
+                        self._chars[row][col + 1] = ""
+                        self._sgrs[row][col + 1] = self._sgrs[row][col]
+                        self.cur_col = min(self.cols, col + 2)
             return
 
         if self.cur_col + w > self.cols:
-            self.cur_col = 0
-            self._newline()
+            if self._auto_wrap:
+                self.cur_col = 0
+                self._newline()
+            else:
+                self.cur_col = max(0, self.cols - w)
 
         row = self.cur_row
         col = self.cur_col
@@ -505,15 +572,21 @@ class TerminalScreen:
 
     def _handle_csi(self, raw_seq: str, final: str) -> None:
         if raw_seq.startswith("?"):
-            if raw_seq == "?2026":
-                if final == "h":
-                    self.in_sync_update = True
-                elif final == "l":
-                    self.in_sync_update = False
-            elif raw_seq in ("?1049", "?1047", "?47") and final in ("h", "l"):
-                self._reset_grid()
-                self.cur_row = 0
-                self.cur_col = 0
+            for mode in raw_seq[1:].split(";"):
+                if mode == "2026":
+                    if final == "h":
+                        self.in_sync_update = True
+                    elif final == "l":
+                        self.in_sync_update = False
+                elif mode == "7":
+                    if final == "h":
+                        self._auto_wrap = True
+                    elif final == "l":
+                        self._auto_wrap = False
+                elif mode in ("1049", "1047", "47") and final in ("h", "l"):
+                    self._reset_grid()
+                    self.cur_row = 0
+                    self.cur_col = 0
             return
 
         if final == "m":
@@ -687,9 +760,13 @@ class TerminalScreen:
         return paths
 
     def find_image_block(
-        self, exclude_paths: set[str] | None = None
+        self,
+        exclude_paths: set[str] | None = None,
+        *,
+        prefer_top: bool = False,
+        tag_resolver: Callable[[str], str | None] | None = None,
     ) -> tuple[int, int, str] | None:
-        """Find the bottom-most visible '🖼 Image: ... → /path' block as (start_row, end_row, path)."""
+        """Find a visible '🖼 Image: ... → /path' or standalone '[memefy:<mood>]' block."""
         screen_text, row_offsets = self._screen_text_with_offsets()
 
         def _row_at(offset: int) -> int:
@@ -698,15 +775,57 @@ class TerminalScreen:
                     return r
             return 0
 
-        matches = list(_IMAGE_LINE_RE.finditer(screen_text))
-        for match in reversed(matches):
+        candidates: list[tuple[int, int, str]] = []
+        for match in _IMAGE_LINE_RE.finditer(screen_text):
             resolved = _resolve_candidate_path(match.group(1))
             if resolved is None:
                 continue
-            if exclude_paths and resolved in exclude_paths:
-                continue
             start_row = _row_at(match.start())
             end_row = _row_at(max(match.start(), match.end() - 1))
+            candidates.append((start_row, end_row, resolved))
+
+        if tag_resolver is not None:
+            for match in _MOOD_TAG_RE.finditer(screen_text):
+                mood = match.group(1).strip()
+                if not mood:
+                    continue
+                tag_start = match.start() + (
+                    1 if screen_text[match.start() : match.start() + 1] == "\n" else 0
+                )
+                row = _row_at(tag_start)
+                anchor = ""
+                for prev_r in range(row - 1, max(-1, row - 7), -1):
+                    prev_line = "".join(self._chars[prev_r]).strip()
+                    if prev_line and not _MOOD_TAG_RE.fullmatch(prev_line):
+                        anchor = prev_line[:80]
+                        break
+                try:
+                    resolved = tag_resolver(mood, anchor)  # type: ignore[call-arg]
+                except TypeError:
+                    resolved = tag_resolver(mood)
+                if not resolved:
+                    continue
+                # Absorb reserved Braille-blank (\u2800) spacer rows below the tag so
+                # the inline image fits in the exact row count the TUI reserved (delta=0).
+                end_row = row
+                scan_r = row + 1
+                while scan_r < self.rows and scan_r <= row + 12:
+                    raw_line = "".join(self._chars[scan_r]).strip()
+                    if not raw_line:
+                        scan_r += 1
+                        continue
+                    if set(raw_line) <= {"\u2800", " ", "\t"}:
+                        end_row = scan_r
+                        scan_r += 1
+                        continue
+                    break
+                candidates.append((row, end_row, resolved))
+
+        candidates.sort(key=lambda item: (item[0], item[1]))
+        ordered = candidates if prefer_top else list(reversed(candidates))
+        for start_row, end_row, resolved in ordered:
+            if exclude_paths and resolved in exclude_paths:
+                continue
             return start_row, end_row, resolved
         return None
 
@@ -715,6 +834,17 @@ class TerminalScreen:
             if any(c not in (" ", "") for c in self._chars[r]):
                 return r
         return 0
+
+    def row_leading_spaces(self, row: int) -> int:
+        if not (0 <= row < self.rows):
+            return 0
+        count = 0
+        for ch in self._chars[row]:
+            if ch == " ":
+                count += 1
+            else:
+                break
+        return 0 if count >= self.cols else count
 
     def render_rows(self, start_row: int, end_row: int) -> list[str]:
         """Render rows [start_row..end_row] with preserved SGR colors."""
@@ -795,29 +925,43 @@ def _build_screen_inline_replacement_entry(
     width_cells: int = 18,
     height_cells: int = 8,
     exclude_paths: set[str] | None = None,
-    lock_height: bool = True,
+    lock_height: bool = False,
+    prefer_top: bool = False,
+    tag_resolver: Callable[[str], str | None] | None = None,
 ) -> tuple[bytes, str] | None:
-    """Replace the visible '🖼 Image: ... → /path' marker in-place and return (patch, path)."""
-    found = screen.find_image_block(exclude_paths=exclude_paths)
+    """Replace a visible '🖼 Image: ... → /path' or '[memefy:<mood>]' marker in-place."""
+    found = screen.find_image_block(
+        exclude_paths=exclude_paths,
+        prefer_top=prefer_top,
+        tag_resolver=tag_resolver,
+    )
     if found is None:
         return None
     start_row, end_row, img_path = found
     block_rows = max(1, end_row - start_row + 1)
+    indent_cols = screen.row_leading_spaces(start_row)
     last_non_empty = screen.last_non_empty_row()
     has_below = last_non_empty > end_row or screen.cur_row > end_row
     bottom_row = max(last_non_empty, screen.cur_row) if has_below else end_row
     prompt_rows = screen.render_rows(end_row + 1, bottom_row) if has_below else []
+    effective_width = max(2, min(int(width_cells), max(2, screen.cols - indent_cols)))
     effective_height = max(1, int(height_cells))
     if has_below:
-        if lock_height:
+        if lock_height or block_rows >= 4:
             effective_height = min(effective_height, block_rows)
         else:
-            effective_height = min(effective_height, max(2, screen.rows - len(prompt_rows) - 1))
+            available_rows = screen.rows - start_row - len(prompt_rows)
+            min_readable = min(effective_height, max(block_rows, 5))
+            effective_height = min(
+                effective_height,
+                max(min_readable, available_rows),
+                max(2, screen.rows - len(prompt_rows) - 1),
+            )
 
     kind, payload = _encode_payload(
         img_path,
         renderer=renderer,
-        width_cells=width_cells,
+        width_cells=effective_width,
         height_cells=effective_height,
     )
     if not payload:
@@ -826,6 +970,13 @@ def _build_screen_inline_replacement_entry(
     image_rows = (
         max(1, payload.count("\n") + 1) if kind == "ansi" else effective_height
     )
+    indent_prefix = " " * indent_cols if indent_cols > 0 else ""
+    if kind == "ansi" and indent_prefix:
+        rendered_payload = "\r\n".join(
+            f"{indent_prefix}{line}" for line in payload.splitlines()
+        )
+    else:
+        rendered_payload = f"{indent_prefix}{payload}"
 
     up = screen.cur_row - start_row
     seq: list[str] = ["\x1b[?2026h"]
@@ -836,7 +987,7 @@ def _build_screen_inline_replacement_entry(
     else:
         seq.append("\r")
     seq.append("\x1b[J")
-    seq.append(f"\x1b[0m{payload}\x1b[0m\r\n")
+    seq.append(f"\x1b[0m{rendered_payload}\x1b[0m\r\n")
 
     target_offset: int | None = None
     if prompt_rows:
@@ -868,9 +1019,10 @@ def build_screen_inline_replacement(
     width_cells: int = 18,
     height_cells: int = 8,
     exclude_paths: set[str] | None = None,
-    lock_height: bool = True,
+    lock_height: bool = False,
+    tag_resolver: Callable[[str], str | None] | None = None,
 ) -> bytes | None:
-    """Replace the visible '🖼 Image: ... → /path' marker in-place while preserving any prompt below."""
+    """Replace a visible '🖼 Image: ... → /path' or '[memefy:<mood>]' marker in-place."""
     entry = _build_screen_inline_replacement_entry(
         screen,
         renderer=renderer,
@@ -878,6 +1030,7 @@ def build_screen_inline_replacement(
         height_cells=height_cells,
         exclude_paths=exclude_paths,
         lock_height=lock_height,
+        tag_resolver=tag_resolver,
     )
     return entry[0] if entry is not None else None
 
@@ -947,7 +1100,7 @@ def run_pty_proxy(
     row: int = 2,
     state_file: Path | None = None,
     stream_detect: bool = True,
-    lock_height: bool = True,
+    lock_height: bool = False,
 ) -> int:
     """Run cmd inside a transparent PTY and inject meme images on trigger."""
     target_state = state_file or default_state_file()
@@ -1007,9 +1160,102 @@ def run_pty_proxy(
     signal.signal(signal.SIGWINCH, _on_sigwinch)
 
     replaced_at: dict[str, float] = {}
+    tag_cache: dict[tuple[str, str], str] = {}
+    tag_history: list[str] = []
     repaint_retry_at = 0.0
+    first_seen_at = 0.0
+    reappear_due_at = 0.0
     inline_idle_sec = _resolve_inline_idle_sec()
+    inline_max_wait_sec = max(inline_idle_sec, DEFAULT_INLINE_MAX_WAIT_SEC)
     debug_log_path = os.environ.get("MEMEFY_WRAP_DEBUG_LOG", "").strip()
+    debug_saw_marker = False
+    debug_sync_blocked_logged = False
+
+    def _resolve_mood_tag(mood: str, anchor: str = "") -> str | None:
+        key = mood.strip().lower()
+        if not key:
+            return None
+        clean_anchor = anchor.strip()
+        cache_key = (key, clean_anchor)
+        cached = tag_cache.get(cache_key)
+        if cached and Path(cached).is_file():
+            return cached
+        # If the tag's anchor line already scrolled above row 0, reuse the earliest
+        # cached meme for this mood instead of picking a brand new image.
+        if not clean_anchor:
+            for (cached_mood, _), cached_path in tag_cache.items():
+                if cached_mood == key and Path(cached_path).is_file():
+                    return cached_path
+        try:
+            from memefy_agent.ender import render_meme_ender
+
+            res = render_meme_ender(
+                mood=key,
+                host="markdown",
+                source="local",
+                allow_online=False,
+                exclude_paths=tag_history[-8:],
+                use_history=True,
+            )
+        except Exception:
+            return None
+        if not res.emitted or not res.meme_path:
+            return None
+        candidate = str(res.meme_path)
+        if not Path(candidate).is_file():
+            return None
+        tag_cache[cache_key] = candidate
+        if len(tag_cache) > 64:
+            oldest = next(iter(tag_cache))
+            tag_cache.pop(oldest, None)
+        tag_history.append(candidate)
+        if len(tag_history) > 24:
+            del tag_history[:-24]
+        return candidate
+
+    def _debug_log(event: str, **fields: Any) -> None:
+        if not debug_log_path:
+            return
+        try:
+            record: dict[str, Any] = {
+                "ts": round(time.monotonic(), 4),
+                "event": event,
+                **fields,
+            }
+            with Path(debug_log_path).expanduser().open("a", encoding="utf-8") as fh:
+                fh.write(json.dumps(record, ensure_ascii=False) + "\n")
+        except OSError:
+            pass
+
+    def _debug_screen_excerpt() -> list[dict[str, Any]]:
+        if screen is None:
+            return []
+        lines: list[dict[str, Any]] = []
+        for r in range(screen.rows):
+            text = "".join(screen._chars[r]).rstrip()
+            if not text:
+                continue
+            if "Image:" in text or "🖼" in text or "→" in text:
+                lines.append({"row": r, "text": text[:200]})
+        if not lines:
+            for r in range(max(0, screen.rows - 8), screen.rows):
+                text = "".join(screen._chars[r]).rstrip()
+                if text:
+                    lines.append({"row": r, "text": text[:200]})
+        return lines[-6:]
+
+    _debug_log(
+        "start",
+        rows=rows,
+        cols=cols,
+        mode=mode,
+        renderer=renderer,
+        lock_height=lock_height,
+        inline_idle_sec=inline_idle_sec,
+        inline_max_wait_sec=inline_max_wait_sec,
+        use_inline_screen=use_inline_screen,
+        use_inline_filter=use_inline_filter,
+    )
 
     def _paint_overlay(img_path: str) -> None:
         data = build_image_injection(
@@ -1044,9 +1290,34 @@ def run_pty_proxy(
             last_injected_at = now
 
     def _maybe_replace_screen_inline(
-        now: float | None = None, *, bypass_cooldown: bool = False
+        now: float | None = None,
+        *,
+        bypass_cooldown: bool = False,
+        trigger: str = "idle",
     ) -> bool:
-        if screen is None or screen.in_sync_update:
+        if screen is None or screen.in_sync_update or screen.is_mid_sequence:
+            if screen is not None and (
+                screen.in_sync_update or screen.is_mid_sequence
+            ):
+                reason = (
+                    "in_sync_update"
+                    if screen.in_sync_update
+                    else (
+                        "in_escape_sequence"
+                        if screen.in_escape_sequence
+                        else "pending_utf8"
+                    )
+                )
+                _debug_log(
+                    "replace_skipped",
+                    reason=reason,
+                    trigger=trigger,
+                    cur_row=screen.cur_row,
+                    cur_col=screen.cur_col,
+                    visible_block=screen.find_image_block(
+                        tag_resolver=_resolve_mood_tag
+                    ),
+                )
             return True
         ts = time.monotonic() if now is None else now
         cooldown_paths = (
@@ -1058,41 +1329,70 @@ def run_pty_proxy(
                 if (ts - t) < DEFAULT_INLINE_REPAINT_COOLDOWN_SEC
             }
         )
-        pre_block = (
-            screen.find_image_block(exclude_paths=cooldown_paths)
-            if debug_log_path
-            else None
-        )
-        entry = _build_screen_inline_replacement_entry(
-            screen,
-            renderer=renderer,
-            width_cells=width,
-            height_cells=height,
-            exclude_paths=cooldown_paths,
-            lock_height=lock_height,
-        )
-        if entry is not None:
+        replaced_any = False
+        first_pre_block: tuple[int, int, str] | None = None
+        for _ in range(4):
+            pre_block = screen.find_image_block(
+                exclude_paths=cooldown_paths,
+                prefer_top=True,
+                tag_resolver=_resolve_mood_tag,
+            )
+            if first_pre_block is None:
+                first_pre_block = pre_block
+            pre_cur_row = screen.cur_row
+            pre_cur_col = screen.cur_col
+            entry = _build_screen_inline_replacement_entry(
+                screen,
+                renderer=renderer,
+                width_cells=width,
+                height_cells=height,
+                exclude_paths=cooldown_paths,
+                lock_height=lock_height,
+                prefer_top=True,
+                tag_resolver=_resolve_mood_tag,
+            )
+            if entry is None:
+                break
             patch, img_path = entry
             _write_all(stdout_fd, patch)
             replaced_at[img_path] = ts
+            replaced_any = True
             if debug_log_path and pre_block is not None:
-                try:
-                    record = {
-                        "path": img_path,
-                        "start_row": pre_block[0],
-                        "end_row": pre_block[1],
-                        "cur_row_after": screen.cur_row,
-                        "rows": screen.rows,
-                        "cols": screen.cols,
-                    }
-                    with Path(debug_log_path).expanduser().open(
-                        "a", encoding="utf-8"
-                    ) as fh:
-                        fh.write(json.dumps(record, ensure_ascii=False) + "\n")
-                except OSError:
-                    pass
+                _debug_log(
+                    "replaced",
+                    trigger=trigger,
+                    bypass_cooldown=bypass_cooldown,
+                    path=img_path,
+                    start_row=pre_block[0],
+                    end_row=pre_block[1],
+                    cur_row_before=pre_cur_row,
+                    cur_col_before=pre_cur_col,
+                    cur_row_after=screen.cur_row,
+                    cur_col_after=screen.cur_col,
+                    rows=screen.rows,
+                    cols=screen.cols,
+                )
+        if replaced_any:
             return True
-        return not (cooldown_paths and screen.find_image_block() is not None)
+        unfiltered = screen.find_image_block(tag_resolver=_resolve_mood_tag)
+        if debug_log_path and (unfiltered is not None or debug_saw_marker):
+            reason = (
+                "cooldown"
+                if (cooldown_paths and unfiltered is not None)
+                else ("encode_failed" if first_pre_block is not None else "no_match")
+            )
+            _debug_log(
+                "replace_skipped",
+                reason=reason,
+                trigger=trigger,
+                bypass_cooldown=bypass_cooldown,
+                cur_row=screen.cur_row,
+                cur_col=screen.cur_col,
+                visible_block=unfiltered,
+                cooldown_paths=sorted(cooldown_paths),
+                excerpt=_debug_screen_excerpt() if unfiltered is None else [],
+            )
+        return not (cooldown_paths and unfiltered is not None)
 
     rolling_text = ""
     try:
@@ -1102,11 +1402,19 @@ def run_pty_proxy(
         watch_fds = [master_fd, stdin_fd] if is_tty else [master_fd]
         while True:
             idle_pending = (
-                (screen is not None and (last_output_at > 0.0 or repaint_retry_at > 0.0))
+                (
+                    screen is not None
+                    and (
+                        last_output_at > 0.0
+                        or first_seen_at > 0.0
+                        or reappear_due_at > 0.0
+                        or repaint_retry_at > 0.0
+                    )
+                )
                 or (stream_filter is not None and stream_filter.is_buffering)
                 or (use_overlay_pin and overlay_dirty and active_overlay_path is not None)
             )
-            timeout = 0.05 if idle_pending else 0.2
+            timeout = 0.02 if idle_pending else 0.2
             try:
                 ready, _, _ = select.select(watch_fds, [], [], timeout)
             except InterruptedError:
@@ -1126,21 +1434,78 @@ def run_pty_proxy(
                 else:
                     _write_all(stdout_fd, chunk)
                     if screen is not None:
-                        screen.feed(chunk)
-                        reappeared = (
-                            screen.find_image_block()
-                            if not screen.in_sync_update
+                        prev_raw_block = (
+                            screen.find_image_block(tag_resolver=_resolve_mood_tag)
+                            if debug_log_path
                             else None
                         )
-                        if reappeared is not None and reappeared[2] in replaced_at:
-                            _maybe_replace_screen_inline(
-                                time.monotonic(), bypass_cooldown=True
+                        prev_cur_row = screen.cur_row
+                        prev_cur_col = screen.cur_col
+                        screen.feed(chunk)
+                        now_chunk = time.monotonic()
+                        debug_sync_blocked_logged = False
+                        reappeared = (
+                            screen.find_image_block(tag_resolver=_resolve_mood_tag)
+                            if not screen.in_sync_update
+                            and not screen.is_mid_sequence
+                            else None
+                        )
+                        if debug_log_path:
+                            cur_raw_block = screen.find_image_block(
+                                tag_resolver=_resolve_mood_tag
                             )
-                            last_output_at = 0.0
-                            repaint_retry_at = 0.0
-                        else:
-                            last_output_at = time.monotonic()
-                            repaint_retry_at = 0.0
+                            if prev_raw_block is not None and cur_raw_block is None:
+                                _debug_log(
+                                    "marker_lost",
+                                    prev_block=prev_raw_block,
+                                    cur_row_before=prev_cur_row,
+                                    cur_col_before=prev_cur_col,
+                                    cur_row_after=screen.cur_row,
+                                    cur_col_after=screen.cur_col,
+                                    chunk_len=len(chunk),
+                                    chunk_repr=repr(chunk[:2000]),
+                                    excerpt=_debug_screen_excerpt(),
+                                )
+                            has_marker_bytes = (
+                                _FRAME_EMOJI_BYTES in chunk
+                                or b"Image:" in chunk
+                                or _MOOD_TAG_BYTES in chunk
+                            )
+                            if has_marker_bytes:
+                                debug_saw_marker = True
+                            if has_marker_bytes or reappeared is not None:
+                                _debug_log(
+                                    "chunk_marker",
+                                    chunk_len=len(chunk),
+                                    has_marker_bytes=has_marker_bytes,
+                                    has_sync_start=b"\x1b[?2026h" in chunk,
+                                    has_sync_end=b"\x1b[?2026l" in chunk,
+                                    in_sync_update=screen.in_sync_update,
+                                    cur_row=screen.cur_row,
+                                    cur_col=screen.cur_col,
+                                    reappeared=reappeared,
+                                    raw_block=cur_raw_block,
+                                    in_replaced_at=bool(
+                                        reappeared and reappeared[2] in replaced_at
+                                    ),
+                                    first_seen_at=round(first_seen_at, 4),
+                                    tail_preview=repr(chunk[-240:])
+                                    if has_marker_bytes
+                                    else "",
+                                )
+                        last_output_at = now_chunk
+                        repaint_retry_at = 0.0
+                        if not screen.in_sync_update and not screen.is_mid_sequence:
+                            if reappeared is not None:
+                                if first_seen_at == 0.0:
+                                    first_seen_at = now_chunk
+                                if reappeared[2] in replaced_at:
+                                    reappear_due_at = (
+                                        now_chunk + DEFAULT_INLINE_REAPPEAR_DEBOUNCE_SEC
+                                    )
+                            else:
+                                first_seen_at = 0.0
+                                reappear_due_at = 0.0
                     elif use_overlay_pin:
                         last_output_at = time.monotonic()
                         if active_overlay_path is not None:
@@ -1169,24 +1534,63 @@ def run_pty_proxy(
                     _write_all(stdout_fd, flushed)
 
             now = time.monotonic()
+            reappear_ready = reappear_due_at > 0.0 and now >= reappear_due_at
+            idle_ready = (
+                last_output_at > 0.0 and (now - last_output_at) >= inline_idle_sec
+            )
+            max_wait_ready = (
+                first_seen_at > 0.0 and (now - first_seen_at) >= inline_max_wait_sec
+            )
+            if (
+                debug_log_path
+                and screen is not None
+                and (reappear_ready or idle_ready or max_wait_ready)
+                and screen.in_sync_update
+                and not debug_sync_blocked_logged
+            ):
+                debug_sync_blocked_logged = True
+                _debug_log(
+                    "sync_blocked_idle",
+                    idle_ready=idle_ready,
+                    max_wait_ready=max_wait_ready,
+                    cur_row=screen.cur_row,
+                    cur_col=screen.cur_col,
+                    raw_block=screen.find_image_block(),
+                )
             if (
                 screen is not None
-                and last_output_at > 0.0
-                and (now - last_output_at) >= inline_idle_sec
+                and (reappear_ready or idle_ready or max_wait_ready)
                 and not screen.in_sync_update
+                and not screen.is_mid_sequence
             ):
-                done = _maybe_replace_screen_inline(now)
+                trigger_name = (
+                    "reappeared"
+                    if reappear_ready
+                    else ("max_wait" if max_wait_ready and not idle_ready else "idle")
+                )
+                done = _maybe_replace_screen_inline(
+                    now,
+                    bypass_cooldown=reappear_ready,
+                    trigger=trigger_name,
+                )
                 last_output_at = 0.0
+                first_seen_at = 0.0
+                reappear_due_at = 0.0
                 repaint_retry_at = 0.0 if done else now + 0.15
+                if done:
+                    debug_saw_marker = False
 
             if (
                 screen is not None
                 and repaint_retry_at > 0.0
                 and now >= repaint_retry_at
                 and not screen.in_sync_update
+                and not screen.is_mid_sequence
             ):
-                done = _maybe_replace_screen_inline(now)
+                done = _maybe_replace_screen_inline(now, trigger="retry")
                 repaint_retry_at = 0.0 if done else now + 0.15
+                if done:
+                    debug_saw_marker = False
 
             if (
                 use_overlay_pin
@@ -1205,8 +1609,26 @@ def run_pty_proxy(
                     break
                 if not user_bytes:
                     break
-                if screen is not None and (b"\r" in user_bytes or b"\n" in user_bytes):
-                    replaced_at.clear()
+                if screen is not None:
+                    is_enter = b"\r" in user_bytes or b"\n" in user_bytes
+                    if debug_log_path:
+                        _debug_log(
+                            "stdin_key",
+                            byte_len=len(user_bytes),
+                            is_enter=is_enter,
+                            is_slash=user_bytes == b"/",
+                            in_sync_update=screen.in_sync_update,
+                            raw_block=screen.find_image_block(),
+                            last_output_age=round(now - last_output_at, 4)
+                            if last_output_at > 0.0
+                            else None,
+                            first_seen_age=round(now - first_seen_at, 4)
+                            if first_seen_at > 0.0
+                            else None,
+                            replaced_count=len(replaced_at),
+                        )
+                    if is_enter:
+                        replaced_at.clear()
                 _write_all(master_fd, user_bytes)
 
             if not use_inline_filter:
@@ -1300,9 +1722,14 @@ def build_parser() -> argparse.ArgumentParser:
         help="Disable detecting '🖼 Image: ... → /path' from wrapped stdout.",
     )
     parser.add_argument(
+        "--lock-height",
+        action="store_true",
+        help="Clamp inline image height to the replaced text row count (for strict fixed-row TUIs).",
+    )
+    parser.add_argument(
         "--no-lock-height",
         action="store_true",
-        help="Allow inline images to expand taller than the replaced text rows (may shift TUI layouts).",
+        help="Allow inline images to use the full --height (default).",
     )
     parser.add_argument(
         "command",
@@ -1327,7 +1754,12 @@ def main(argv: list[str] | None = None) -> int:
         Path(args.state_file).expanduser() if args.state_file else default_state_file()
     )
     env_lock = os.environ.get("MEMEFY_INLINE_LOCK_HEIGHT", "").strip().lower()
-    lock_height = (not args.no_lock_height) and (env_lock not in ("0", "false", "no", "off"))
+    if args.lock_height:
+        lock_height = True
+    elif args.no_lock_height:
+        lock_height = False
+    else:
+        lock_height = env_lock in ("1", "true", "yes", "on")
     return run_pty_proxy(
         cmd,
         renderer=args.renderer,

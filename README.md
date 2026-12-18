@@ -16,18 +16,32 @@
 >       已補上清除邏輯，回歸測試 8/8 通過，手機尚未測試。
 ```
 
-- **桌面（Orca / Markdown / iTerm2）**：結尾直接內嵌 340px 反應 GIF／梗圖卡片，不遮擋主回覆與指令複製。
-- **手機聊天（Muse / Grok）**：自動偏好橫式並裁成 `4:3`、`≤ 240×180px` 小卡（縮圖 `≤ 150KB`），點擊再看大圖，不撐滿整個對話泡泡。
+- **原生圖片桌面／GUI 宿主（Orca / IDE / Antigravity App，推薦）**：結尾直接原生內嵌反應 GIF／梗圖卡片，捲動歷史完整保留、不遮擋主回覆與指令複製。
+- **手機聊天（Meta Muse / Grok）**：自動偏好橫式並裁成 `4:3`、`≤ 240×180px` 小卡（縮圖 `≤ 150KB`），點擊再看大圖，不撐滿整個對話泡泡。
+- **終端機 CLI（`agy` / iTerm2，實驗性）**：透過 `memefy-wrap` 與 `[memefy:<情境>]` 7 行預留區塊，在**當前可見畫面內**近零延遲（~4ms）inline 顯示圖片；但被 TUI 推入終端機歷史捲動區（scrollback）的較舊回合可能退回顯示為標籤文字（見下方適用場景與已知限制）。
 - 拿掉圖片後，工作資訊、數字與未測項目仍然完整。
 
-## 宿主安裝矩陣
+## 適用場景與宿主支援矩陣
 
-| 宿主 | 支援等級 | 安裝／使用方式 | 備註 |
+> **建議優先使用原生支援圖片渲染的宿主**（Orca、Meta Muse、Antigravity App／IDE 聊天面板）。全畫面重繪型終端機 TUI（如 `agy` 的 Ink 介面）受限於 VT100／iTerm2 無法回頭修改已捲入 scrollback 的舊行，終端 `inline` 模式定位為**實驗性體驗**。
+
+| 宿主 | 支援等級 | 安裝／使用方式 | 適用說明與已知限制 |
 |---|---|---|---|
-| **Meta Muse** | **完整支援（手機小卡）** | 一句話：`把 https://github.com/aaa913121/memefy-agent 交給你的 Muse，說：「安裝這個 skill」` | 使用 [`hosts/muse/`](hosts/muse/INSTALL.md)，圖池存於 workspace |
-| **Claude Code / Codex / Gemini / agy / Orca** | **完整支援（CLI + Skill）** | `pipx install .` 或 `./scripts/install.sh`（預設自動寫入 `agy` inline wrapper，可加 `--no-wrap-cli` 跳過） | 採標準 `SKILL.md`；`./scripts/install.sh` 預設啟用 `agy` 包裝 |
+| **Orca 聊天介面** | **推薦・完整支援（原生圖卡）** | `./scripts/install.sh --no-wrap-cli` 或 `pipx install .` | 原生 `::orca-visual` 內嵌圖卡，捲動歷史完整保留 |
+| **Meta Muse** | **推薦・完整支援（手機小卡）** | 一句話：`把 https://github.com/aaa913121/memefy-agent 交給你的 Muse，說：「安裝這個 skill」` | 使用 [`hosts/muse/`](hosts/muse/INSTALL.md)，workspace 本機圖池 + 手機小卡 |
+| **支援 Markdown 圖片的 GUI / IDE** | **推薦・完整支援** | `pipx install .` 或 `./scripts/install.sh --no-wrap-cli` | 採標準 `SKILL.md` 輸出 `![...](/路徑)`，由宿主原生渲染 |
+| **終端機 TUI CLI（`agy` / Claude Code / Codex / Gemini CLI + iTerm2）** | **實驗性（PTY Inline / HUD / Overlay）** | `./scripts/install.sh`（預設啟用 `agy` inline wrapper，可加 `--no-wrap-cli` 跳過） | 可見畫面內透過 `[memefy:<情境>]` 零工具延遲（~4ms）顯示；**限制**：捲入終端機 scrollback 的較舊回合會退回 `[memefy:...]` 文字。若要避免可改用分屏 `memefy-hud` 或 `memefy-wrap --mode overlay` |
 | **Grok Bot（純對話）** | **Prompt-Only** | 貼上 [`hosts/grok/PROMPT_ONLY.md`](hosts/grok/PROMPT_ONLY.md) | 無需檔案系統，採 Markdown 小圖 URL |
 | **一般網頁／聊天室** | **純文字／策展** | 貼上 [`prompts/standalone.md`](prompts/standalone.md) | 零環境依賴 |
+
+### 終端機 CLI 常見問題與已知限制
+
+在一般終端機 CLI（例如 `agy`、Claude Code、Codex、Gemini CLI）中使用時，會遇到以下終端機協定本身的限制：
+
+1. **終端機模擬器必須支援圖片協定**：`inline` 圖片需要支援 iTerm2 Inline Images（`OSC 1337`）或 Kitty Graphics 協定的終端機（如 iTerm2、WezTerm、Kitty）。macOS 內建 `Terminal.app`、一般 SSH、或未開啟 passthrough 的 `tmux` 會自動降級為純文字／路徑提示，無法顯示圖片。
+2. **全畫面重繪型 TUI 的歷史捲動（scrollback）限制**：像 `agy` 這類 Ink TUI 內部只保存純文字；當新訊息把較舊的回合推離第 0 行進入終端機 scrollback 後，VT100／iTerm2 協定無法回頭改寫 scrollback 內的舊行，因此往上滑時較舊的圖片可能退回顯示為 `[memefy:...]` 標籤文字（當前可見畫面內的最新圖片則正常顯示）。
+3. **重繪時的短暫閃爍**：每當輸入框換行、開啟 `/` 選單或 TUI 觸發全畫面重繪時，宿主 CLI 會先畫出原始標籤文字，再由 `memefy-wrap` 於 ~25ms 後補畫回圖片，視覺上可能出現極短暫的閃動。
+4. **避免方式**：若希望終端機內圖片完全不受 TUI 重繪與 scrollback 影響，可改用分屏小窗 `memefy-hud` 或右上角 `memefy-wrap --mode overlay`；若要最完整的對話內嵌與捲動體驗，建議在 **Orca、Meta Muse 或支援 Markdown 圖片的 IDE / App** 中使用。
 
 ## 真實迷因的 3 種取得方式（無 AI 生成圖）
 

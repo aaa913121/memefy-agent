@@ -14,18 +14,32 @@ End your AI coding & chat replies with real community reaction memes & GIFs—ne
 >       queue was still running. Patched & regression tests 8/8 passing. Mobile untested.
 ```
 
-- **Desktop (Orca / Markdown / iTerm2)**: Appends an inline 340px reaction meme/GIF card cleanly below the reply.
-- **Mobile Chat (Muse / Grok)**: Automatically prefers landscape, crops to `4:3`, caps display size at `240×180px`, and generates `≤ 150KB` thumbnails while keeping originals intact.
+- **Native Image GUI / Desktop Hosts (Orca / IDE / Antigravity App — Recommended)**: Renders reaction memes/GIFs natively below the reply with full scrollback persistence and zero interference with commands.
+- **Mobile Chat (Meta Muse / Grok)**: Automatically prefers landscape, crops to `4:3`, caps display size at `240×180px`, and generates `≤ 150KB` thumbnails while keeping originals intact.
+- **Terminal TUI CLIs (`agy` / iTerm2 — Experimental)**: Uses `memefy-wrap` with a 7-row zero-tool-call `[memefy:<mood>]` placeholder (~4ms local lookup) to render inline images cleanly inside the active viewport; older turns pushed into terminal scrollback may revert to tag text (see known limits below).
 - **Strict Fact Fidelity**: Removing the meme leaves all technical facts, metrics, and next steps 100% intact.
 
-## Host Support Matrix
+## Applicable Scenarios & Host Support Matrix
 
-| Host | Support Tier | Quick Install / Usage | Notes |
+> **Best used in hosts with native image rendering** (Orca, Meta Muse, Antigravity App / IDE chat panels). Full-viewport redrawing terminal TUIs (such as Ink-based `agy`) only store plain text internally, and VT100/iTerm2 cannot rewrite lines already pushed into scrollback—so terminal `inline` mode is **Experimental**.
+
+| Host | Support Tier | Quick Install / Usage | Notes & Known Limits |
 |---|---|---|---|
-| **Meta Muse** | **Full (Mobile Card)** | Tell your Muse: `Install https://github.com/aaa913121/memefy-agent` | Uses built-in [`hosts/muse/`](hosts/muse/INSTALL.md) with workspace-local storage |
-| **Claude Code / Codex / Gemini / agy / Orca** | **Full (CLI + Skill)** | `pipx install .` or `./scripts/install.sh` (writes `agy` inline wrapper by default; pass `--no-wrap-cli` to skip) | Standard `SKILL.md`; `./scripts/install.sh` enables `agy` wrapper by default |
+| **Orca Chat** | **Recommended · Full (Native Card)** | `./scripts/install.sh --no-wrap-cli` or `pipx install .` | Native `::orca-visual` card with full scrollback persistence |
+| **Meta Muse** | **Recommended · Full (Mobile Card)** | Tell your Muse: `Install https://github.com/aaa913121/memefy-agent` | Uses built-in [`hosts/muse/`](hosts/muse/INSTALL.md) with workspace-local storage |
+| **Markdown-Image GUIs / IDEs** | **Recommended · Full** | `pipx install .` or `./scripts/install.sh --no-wrap-cli` | Standard `SKILL.md` emitting `![...](/path)` rendered natively by the host |
+| **Terminal TUI CLIs (`agy` / Claude Code / Codex / Gemini CLI + iTerm2)** | **Experimental (PTY Inline / HUD / Overlay)** | `./scripts/install.sh` (enables `agy` inline wrapper by default; pass `--no-wrap-cli` to skip) | Zero-tool-call `[memefy:<mood>]` renders in ~4ms inside the active viewport; **Known limit**: older turns scrolled above row 0 into scrollback may revert to `[memefy:...]` text. Use split-pane `memefy-hud` or `memefy-wrap --mode overlay` to avoid TUI scrollback limits |
 | **Grok Bot (Chat-only)** | **Prompt-Only** | Paste [`hosts/grok/PROMPT_ONLY.md`](hosts/grok/PROMPT_ONLY.md) | No filesystem required |
 | **Generic Web Chat** | **Text / Curator** | Paste [`prompts/standalone.md`](prompts/standalone.md) | Zero local dependencies |
+
+### Terminal CLI Known Limitations
+
+When using `memefy-agent` inside general terminal CLIs (`agy`, Claude Code, Codex, Gemini CLI), terminal protocols impose the following inherent limitations:
+
+1. **Terminal Emulator Image Protocol Required**: Inline rendering requires a terminal that supports iTerm2 Inline Images (`OSC 1337`) or Kitty Graphics (e.g., iTerm2, WezTerm, Kitty). macOS `Terminal.app`, plain SSH sessions, or `tmux` without passthrough automatically degrade to plain text/path output.
+2. **Scrollback Rewriting Limit in Full-Viewport TUIs**: Ink-based TUIs (such as `agy`) only keep plain text in memory. When new turns push older replies above row 0 into terminal scrollback, VT100/iTerm2 provides no escape sequence to rewrite lines already in scrollback—so older scrolled-up memes may revert to `[memefy:...]` tag text (while memes inside the active viewport render normally).
+3. **Brief Flash on Full TUI Redraws**: Adding newlines, opening `/` slash menus, or resizing causes the host CLI to redraw raw tag text first, followed ~25ms later by `memefy-wrap` repainting the image.
+4. **Workarounds**: To avoid TUI redraw and scrollback limits inside a terminal, use split-pane `memefy-hud` or top-right `memefy-wrap --mode overlay`. For full inline scrollback persistence, use a native image host (**Orca, Meta Muse, or a Markdown-image IDE/App**).
 
 ## Quick Start
 

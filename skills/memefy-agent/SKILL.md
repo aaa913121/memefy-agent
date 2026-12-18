@@ -51,16 +51,29 @@ description: >-
        memefy-fetch scenarios remove coffee_break
        ```
      - 亦支援本機自訂資料夾 `~/.memefy/memes/<場景或資料夾名>/`，直接傳入 `--mood <名稱>`。
-2. **呼叫選圖指令**（可於任意專案目錄執行；優先讀取本機 `MEMEFY_MEME_DIR` → `~/.memefy/memes/` → `~/.memefy/cache/` → 內建 **340+ 高熱度網址清單（含版權與來源出處，出圖時自動顯示來源）**；也可選用 `memefy-fetch preload --download --all --background` 預先下載進本機加速；若本機沒圖且使用者允許線上來源則自動依 `KLIPY_API_KEY` → `GIPHY_API_KEY` → 免 Key `classic` 抓圖快取，並依設定每 24 小時或池快見底時背景自動補新圖；若想改抓 Reddit 貼文圖可明確加 `--source meme-api`）：
+2. **零延遲出圖（`agy` CLI／所有 `memefy-wrap` 終端介面預設首選，零工具呼叫、零額外等待、零破圖）**：
+   - 在終端機 CLI（如 `agy`）中，**不要呼叫任何 shell 指令或 `memefy-ender`**（避免多跑一輪工具往返多等 5–15 秒）。
+   - 寫完正經工作結論後，直接於整則回覆**最尾端**輸出以下 7 行預留區塊（不可放進程式碼區塊；把 `<情境>` 換成 `fixed`、`laugh`、`chat`、`greeting`、`broken` 等標籤，下方 3 行 `⠀` 為盲文空白佔位符，讓終端機預留剛好 7 行高度、不破壞捲動歷史）：
+     ```text
+     [memefy:<情境>]
+
+     ⠀
+
+     ⠀
+
+     ⠀
+     ```
+     外層 `memefy-wrap` 會在 5ms 內把這 7 行原位換成剛好 7 行高的不重複本機迷因圖，完全不位移游標、不破圖、不重複捲動。
+3. **完整指令路徑（僅在 Orca 聊天介面需要 `::orca-visual`、非終端環境、或使用者明確要求抓線上新圖／給實體檔案路徑時才執行）**：
    ```bash
    # 僅使用本機（預設最安全、零網路延遲）
-   memefy-ender --mood <情境> --format directive
+   ~/.local/bin/memefy-ender --mood <情境> --format directive
    # 本機尚無圖且使用者允許線上來源時，依情境關鍵字從真實社群補抓並快取
-   memefy-ender --mood <情境> --source auto --allow-online --format directive
+   ~/.local/bin/memefy-ender --mood <情境> --source auto --allow-online --format directive
    ```
-   - 若當前 shell 的 `PATH` 未包含 `~/.local/bin`，可直接執行同目錄旁的 [scripts/memefy-ender](./scripts/memefy-ender)（或用 [scripts/memefy-fetch](./scripts/memefy-fetch) 匯入／同步梗圖）。
+   - 一律優先呼叫 `~/.local/bin/memefy-ender`，**不要**執行 `~/.agents/skills/.../scripts/memefy-ender`（沙盒無權限）；拿到回傳行後直接原樣貼在回覆尾端，不需額外 `ls` 或重跑。
    - 若上一則同錯誤或剛貼過特定圖片，加上 `--exclude "<上次的 meme_path>"` 避免連續重複出同一張。
-3. **依輸出環境放進回覆最後**：
+4. **依輸出環境放進回覆最後**：
    - **Orca 聊天（回傳 `::orca-visual{file="..."}`）**：原樣放在整則回覆的**最後獨立一行**，不可放進程式碼區塊（```）。
    - **Markdown 介面（回傳 `![...](/絕對路徑)`）**：放在整則回覆的最尾端。在支援 Markdown 的聊天／CLI 宿主（例如透過 SSH 執行的 `agy` CLI）中，若 `--host auto` 降級為純文字，請明確傳入 `--host markdown`。
    - **純終端／SSH／tmux**：由工具自動降級為純文字或替代文字，不可輸出終端控制碼。
