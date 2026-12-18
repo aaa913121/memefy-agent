@@ -29,7 +29,7 @@
    PYTHONPATH=./memefy-agent/src python3 -m memefy_agent.ender \
      --mood greeting \
      --host muse \
-     --meme-dir ./memefy-agent/memes \
+     --meme-dir ./.memefy/memes \
      --cache-dir ./.memefy/cache \
      --thumb-dir ./.memefy/thumbs \
      --no-state \

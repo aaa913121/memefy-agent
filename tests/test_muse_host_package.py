@@ -53,8 +53,10 @@ class MuseHostPackageTests(unittest.TestCase):
             cache_dir.mkdir(parents=True)
             thumb_dir.mkdir(parents=True)
 
-            sample = ROOT / "memes" / "classic" / "greeting"
-            real_imgs = sorted(sample.glob("*.jpg"))
+            # Use a committed original sticker: memes/ is gitignored, so a
+            # fresh clone has no classic sample images to copy from.
+            sample = ROOT / "assets" / "stickers"
+            real_imgs = sorted(sample.glob("fix_passed.png"))
             self.assertGreater(len(real_imgs), 0)
             shutil.copy2(real_imgs[0], meme_dir / real_imgs[0].name)
 
