@@ -1043,15 +1043,21 @@ def run_pty_proxy(
             last_injected_path = img_path
             last_injected_at = now
 
-    def _maybe_replace_screen_inline(now: float | None = None) -> bool:
+    def _maybe_replace_screen_inline(
+        now: float | None = None, *, bypass_cooldown: bool = False
+    ) -> bool:
         if screen is None or screen.in_sync_update:
             return True
         ts = time.monotonic() if now is None else now
-        cooldown_paths = {
-            p
-            for p, t in replaced_at.items()
-            if (ts - t) < DEFAULT_INLINE_REPAINT_COOLDOWN_SEC
-        }
+        cooldown_paths = (
+            set()
+            if bypass_cooldown
+            else {
+                p
+                for p, t in replaced_at.items()
+                if (ts - t) < DEFAULT_INLINE_REPAINT_COOLDOWN_SEC
+            }
+        )
         pre_block = (
             screen.find_image_block(exclude_paths=cooldown_paths)
             if debug_log_path
@@ -1121,8 +1127,20 @@ def run_pty_proxy(
                     _write_all(stdout_fd, chunk)
                     if screen is not None:
                         screen.feed(chunk)
-                        last_output_at = time.monotonic()
-                        repaint_retry_at = 0.0
+                        reappeared = (
+                            screen.find_image_block()
+                            if not screen.in_sync_update
+                            else None
+                        )
+                        if reappeared is not None and reappeared[2] in replaced_at:
+                            _maybe_replace_screen_inline(
+                                time.monotonic(), bypass_cooldown=True
+                            )
+                            last_output_at = 0.0
+                            repaint_retry_at = 0.0
+                        else:
+                            last_output_at = time.monotonic()
+                            repaint_retry_at = 0.0
                     elif use_overlay_pin:
                         last_output_at = time.monotonic()
                         if active_overlay_path is not None:

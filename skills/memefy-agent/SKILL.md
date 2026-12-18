@@ -51,7 +51,7 @@ description: >-
        memefy-fetch scenarios remove coffee_break
        ```
      - 亦支援本機自訂資料夾 `~/.memefy/memes/<場景或資料夾名>/`，直接傳入 `--mood <名稱>`。
-2. **呼叫選圖指令**（可於任意專案目錄執行；優先讀取本機 `MEMEFY_MEME_DIR` → `~/.memefy/memes/`，若本機沒圖且使用者允許線上來源則自動依 `KLIPY_API_KEY` → `GIPHY_API_KEY` → 免 Key `classic` 經典反應圖（Imgflip + Memegen）抓圖快取；若想改抓 Reddit 貼文圖可明確加 `--source meme-api`）：
+2. **呼叫選圖指令**（可於任意專案目錄執行；優先讀取本機 `MEMEFY_MEME_DIR` → `~/.memefy/memes/` → `~/.memefy/cache/` → 內建 **340+ 高熱度網址清單（含版權與來源出處，出圖時自動顯示來源）**；也可選用 `memefy-fetch preload --download --all --background` 預先下載進本機加速；若本機沒圖且使用者允許線上來源則自動依 `KLIPY_API_KEY` → `GIPHY_API_KEY` → 免 Key `classic` 抓圖快取，並依設定每 24 小時或池快見底時背景自動補新圖；若想改抓 Reddit 貼文圖可明確加 `--source meme-api`）：
    ```bash
    # 僅使用本機（預設最安全、零網路延遲）
    memefy-ender --mood <情境> --format directive

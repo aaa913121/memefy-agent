@@ -40,6 +40,14 @@ class UserConfig:
     language: str = "zh-Hant"
     rare_cooldown_sec: int = 300
     rare_probability: float = 0.25
+    preload_catalog: bool = True
+    preload_download: bool = False
+    show_attribution: bool = True
+    auto_refresh: bool = True
+    refresh_interval_hours: float = 24.0
+    refresh_count: int = 2
+    refresh_low_pool_threshold: int = 2
+    max_cache_mb: float = 100.0
 
 
 def default_config_file() -> Path:
@@ -71,9 +79,9 @@ def _fallback_parse_toml(raw: str) -> dict[str, Any]:
 def load_user_config(path: Path | str | None = None) -> UserConfig:
     """Load user config from TOML, falling back to safe defaults if missing/corrupt."""
     target = Path(path).expanduser() if path is not None else default_config_file()
-    if not target.is_file():
-        return UserConfig()
     try:
+        if not target.is_file():
+            return UserConfig()
         raw_bytes = target.read_bytes()
         if tomllib is not None:
             parsed = tomllib.loads(raw_bytes.decode("utf-8"))
@@ -104,6 +112,36 @@ def load_user_config(path: Path | str | None = None) -> UserConfig:
         prob = min(1.0, max(0.0, float(parsed.get("rare_probability", 0.25))))
     except (TypeError, ValueError):
         prob = 0.25
+
+    def _bool_val(key: str, default: bool) -> bool:
+        val = parsed.get(key, default)
+        if isinstance(val, bool):
+            return val
+        if isinstance(val, str):
+            low = val.strip().lower()
+            if low in ("true", "1", "yes", "on"):
+                return True
+            if low in ("false", "0", "no", "off"):
+                return False
+        return default
+
+    try:
+        refresh_interval = max(0.5, float(parsed.get("refresh_interval_hours", 24.0)))
+    except (TypeError, ValueError):
+        refresh_interval = 24.0
+    try:
+        refresh_count = min(10, max(1, int(parsed.get("refresh_count", 2))))
+    except (TypeError, ValueError):
+        refresh_count = 2
+    try:
+        low_thresh = max(0, int(parsed.get("refresh_low_pool_threshold", 2)))
+    except (TypeError, ValueError):
+        low_thresh = 2
+    try:
+        max_cache_mb = max(5.0, float(parsed.get("max_cache_mb", 100.0)))
+    except (TypeError, ValueError):
+        max_cache_mb = 100.0
+
     return UserConfig(
         frequency=freq,
         size=size,
@@ -112,6 +150,14 @@ def load_user_config(path: Path | str | None = None) -> UserConfig:
         language=language,
         rare_cooldown_sec=cooldown,
         rare_probability=prob,
+        preload_catalog=_bool_val("preload_catalog", True),
+        preload_download=_bool_val("preload_download", False),
+        show_attribution=_bool_val("show_attribution", True),
+        auto_refresh=_bool_val("auto_refresh", True),
+        refresh_interval_hours=refresh_interval,
+        refresh_count=refresh_count,
+        refresh_low_pool_threshold=low_thresh,
+        max_cache_mb=max_cache_mb,
     )
 
 
@@ -132,6 +178,14 @@ def write_default_config(
         'language = "zh-Hant"         # zh-Hant | en\n'
         "rare_cooldown_sec = 300\n"
         "rare_probability = 0.25\n"
+        "preload_catalog = true       # Use built-in 300+ verified high-popularity URLs\n"
+        "preload_download = false     # true = optionally pre-download catalog images locally\n"
+        "show_attribution = true      # Always display source attribution on emitted memes\n"
+        "auto_refresh = true          # Periodically fetch new memes in background\n"
+        "refresh_interval_hours = 24.0\n"
+        "refresh_count = 2\n"
+        "refresh_low_pool_threshold = 2\n"
+        "max_cache_mb = 100.0\n"
     )
     tmp = target.parent / f".tmp-{secrets.token_hex(4)}.toml"
     tmp.write_text(content, encoding="utf-8")

@@ -71,9 +71,14 @@ memefy-ender --mood fixed --source auto --allow-online --format directive
 # 離線同步幾張真實社群梗圖進本機庫，或清理過期快取
 memefy-fetch sync --mood broken --provider auto --count 3
 memefy-fetch prune --ttl-days 30 --max-mb 100
+# 檢查內建 340+ 高熱度迷因網址目錄與下載狀態（可選預先下載進本機加速）
+memefy-fetch preload --status
+memefy-fetch preload --download --all --count 2 --background
 # 多代理事件流（v0.2）
 PYTHONPATH=src python3 -m memefy_agent.cli --input examples/standalone_events.json --source standalone --enable --mode normal --persona 冷面笑匠
 ```
+
+- **預載網址庫＋版權標示＋自動背景補新圖**：內建 340+ 高熱度經典反應圖網址（涵蓋全部 15 個情境），可直接使用或自選預先下載進本機快取加速；每次發出皆自動附上原始來源與出處標示（`show_attribution = true`）。開啟線上模式時，超過 `refresh_interval_hours = 24.0` 或該情境快輪完（`refresh_low_pool_threshold = 2`）時會在背景非同步補抓 1～2 張新圖並自動清理過期快取。
 
 ## Muse 一句話安裝
 

@@ -1024,6 +1024,9 @@ def prune_cache(
         if ttl_days >= 0 and st.st_mtime < cutoff:
             try:
                 path.unlink()
+                meta_sidecar = Path(f"{path}.meta.json")
+                if meta_sidecar.is_file():
+                    meta_sidecar.unlink()
                 removed_files += 1
                 freed_bytes += st.st_size
             except OSError:
@@ -1039,6 +1042,9 @@ def prune_cache(
                 break
             try:
                 path.unlink()
+                meta_sidecar = Path(f"{path}.meta.json")
+                if meta_sidecar.is_file():
+                    meta_sidecar.unlink()
                 total_bytes -= size
                 removed_files += 1
                 freed_bytes += size

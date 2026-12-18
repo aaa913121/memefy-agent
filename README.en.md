@@ -37,7 +37,9 @@ pipx install .
 # 2. Initialize ~/.memefy/config.toml (default frequency = "notable")
 memefy-fetch config init
 
-# 3. Background warm-up across all 15 built-in scenarios
+# 3. Optional: pre-download from the built-in 340+ popular URL catalog, or warm up trending memes
+memefy-fetch preload --status
+memefy-fetch preload --download --all --count 2 --background
 memefy-fetch sync --all --count 3 --background
 
 # 4. Pick a meme (cache-first, < 150ms, 800ms online latency budget)
@@ -49,6 +51,8 @@ memefy-ender --mood fixed --host muse --format json
 - **15 Built-in Scenarios**: 6 daily chat (`greeting`, `chat`, `thinking`, `thanks`, `laugh`, `farewell`) + 9 engineering work (`fixed`, `broken`, `waiting`, `claimed`, `shipped`, `merge_conflict`, `flaky_test`, `docs_done`, `refactor_done`).
 - **Frequency Control (`~/.memefy/config.toml`)**: `notable` (public default—only key events), `always`, or `rare` (cooldown + probability).
 - **Persistent Rotation & Feedback**: Never repeats a meme in the same mood until the entire pool is cycled; supports `memefy-fetch feedback like|dislike <path>`.
+- **Preloaded Popular URL Catalog & Optional Local Pre-download**: Ships with 340+ verified high-popularity meme URLs across all 15 scenarios (`preload_catalog = true`), usable directly or pre-downloaded locally (`memefy-fetch preload --download --all --background`), always displaying visible source attribution (`show_attribution = true`).
+- **Periodic Background Refresh**: When online sources are enabled, automatically refreshes 1–2 new memes in a detached background process when 24h has elapsed (`refresh_interval_hours = 24.0`) or the mood pool is running low (`refresh_low_pool_threshold = 2`).
 - **Safe Curator Import**: `title + query + post_url` resolution via KLIPY / GIPHY / keyless `classic` (Imgflip + Memegen), SSRF-safe HTTPS redirect validation, max 4096px dimension checks, and `*.meta.json` attribution sidecars.
 
 ## Copyright & Attribution

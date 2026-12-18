@@ -15,15 +15,21 @@ def default_history_file() -> Path:
 
 
 def _empty_history() -> dict[str, Any]:
-    return {"used_by_mood": {}, "feedback": {}, "last_emitted_at": 0.0}
+    return {
+        "used_by_mood": {},
+        "feedback": {},
+        "last_emitted_at": 0.0,
+        "last_refresh_by_mood": {},
+        "last_refresh_at": 0.0,
+    }
 
 
 def load_history(path: Path | str | None = None) -> dict[str, Any]:
     """Load rotation history & feedback JSON, degrading safely if missing/corrupt."""
     target = Path(path).expanduser() if path is not None else default_history_file()
-    if not target.is_file():
-        return _empty_history()
     try:
+        if not target.is_file():
+            return _empty_history()
         data = json.loads(target.read_text(encoding="utf-8"))
     except (OSError, UnicodeDecodeError, json.JSONDecodeError):
         return _empty_history()
@@ -32,10 +38,18 @@ def load_history(path: Path | str | None = None) -> dict[str, Any]:
     used = data.get("used_by_mood")
     fb = data.get("feedback")
     last_ts = data.get("last_emitted_at", 0.0)
+    last_refresh_by_mood = data.get("last_refresh_by_mood")
+    last_refresh_at = data.get("last_refresh_at", 0.0)
     return {
         "used_by_mood": used if isinstance(used, dict) else {},
         "feedback": fb if isinstance(fb, dict) else {},
         "last_emitted_at": float(last_ts) if isinstance(last_ts, (int, float)) else 0.0,
+        "last_refresh_by_mood": (
+            last_refresh_by_mood if isinstance(last_refresh_by_mood, dict) else {}
+        ),
+        "last_refresh_at": (
+            float(last_refresh_at) if isinstance(last_refresh_at, (int, float)) else 0.0
+        ),
     }
 
 
@@ -118,3 +132,63 @@ def get_feedback_weights(history_file: Path | str | None = None) -> dict[str, st
         for k, v in fb.items()
         if isinstance(k, str) and v in ("like", "dislike")
     }
+
+
+def should_trigger_background_refresh(
+    mood: str,
+    *,
+    remaining_unused: int,
+    interval_hours: float = 24.0,
+    low_pool_threshold: int = 2,
+    history_file: Path | str | None = None,
+    now: float | None = None,
+    min_debounce_sec: float = 60.0,
+    low_pool_cooldown_sec: float = 3600.0,
+) -> tuple[bool, str | None]:
+    """Return (should_refresh, reason) when 24h interval elapsed or pool is running low."""
+    norm = mood.strip().lower()
+    if not norm:
+        return False, None
+    current = time.time() if now is None else float(now)
+    data = load_history(history_file)
+    last_global = float(data.get("last_refresh_at", 0.0) or 0.0)
+    if last_global > 0 and (current - last_global) < max(0.0, float(min_debounce_sec)):
+        return False, "debounced"
+
+    by_mood = data.get("last_refresh_by_mood", {})
+    raw_mood_ts = by_mood.get(norm, 0.0) if isinstance(by_mood, dict) else 0.0
+    try:
+        last_mood_ts = float(raw_mood_ts or 0.0)
+    except (TypeError, ValueError):
+        last_mood_ts = 0.0
+
+    interval_sec = max(0.0, float(interval_hours) * 3600.0)
+    if last_mood_ts <= 0.0 or (current - last_mood_ts) >= interval_sec:
+        return True, "interval_elapsed"
+
+    if remaining_unused <= max(0, int(low_pool_threshold)):
+        if (current - last_mood_ts) >= max(0.0, float(low_pool_cooldown_sec)):
+            return True, "pool_low"
+
+    return False, None
+
+
+def record_refresh_trigger(
+    mood: str,
+    *,
+    history_file: Path | str | None = None,
+    now: float | None = None,
+) -> None:
+    """Record timestamp of a background refresh trigger for mood and globally."""
+    norm = mood.strip().lower()
+    if not norm:
+        return
+    current = time.time() if now is None else float(now)
+    data = load_history(history_file)
+    by_mood = data.get("last_refresh_by_mood")
+    if not isinstance(by_mood, dict):
+        by_mood = {}
+    by_mood[norm] = current
+    data["last_refresh_by_mood"] = by_mood
+    data["last_refresh_at"] = current
+    _save_history(data, history_file)

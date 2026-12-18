@@ -10,10 +10,19 @@ import os
 from pathlib import Path
 import secrets
 import shutil
+import subprocess
 import sys
 import threading
-from typing import Any, Collection, Sequence
+from typing import Any, Callable, Collection, Mapping, Sequence
 
+from memefy_agent.catalog import (
+    CatalogEntry,
+    catalog_entry_to_meme_file,
+    download_catalog_entry,
+    find_cached_for_catalog_entry,
+    load_preloaded_catalog,
+    pick_catalog_entry,
+)
 from memefy_agent.config import (
     ALLOWED_FREQUENCIES,
     load_user_config,
@@ -25,6 +34,8 @@ from memefy_agent.history import (
     get_rotation_excludes,
     load_history,
     record_emission,
+    record_refresh_trigger,
+    should_trigger_background_refresh,
 )
 from memefy_agent.hosts import (
     ALLOWED_HOSTS,
@@ -45,6 +56,7 @@ from memefy_agent.scenarios import load_scenarios
 from memefy_agent.sources import (
     DEFAULT_CACHE_DIR,
     HttpGetFn,
+    _is_safe_https_url,
     fetch_remote_meme,
     read_meme_metadata,
 )
@@ -84,6 +96,9 @@ class MemeEndResult:
     thumbnail_path: str | None = None
     thumbnail_bytes: int | None = None
     attribution: dict[str, Any] | None = None
+    attribution_text: str | None = None
+    background_refresh_triggered: bool = False
+    background_refresh_reason: str | None = None
 
     def to_dict(self) -> dict[str, Any]:
         """Serialize result into a JSON-compatible dictionary."""
@@ -108,7 +123,50 @@ class MemeEndResult:
             "thumbnail_path": self.thumbnail_path,
             "thumbnail_bytes": self.thumbnail_bytes,
             "attribution": self.attribution,
+            "attribution_text": self.attribution_text,
+            "background_refresh_triggered": self.background_refresh_triggered,
+            "background_refresh_reason": self.background_refresh_reason,
         }
+
+
+def _attribution_link(attribution: Mapping[str, Any] | None) -> tuple[str | None, str | None]:
+    if not isinstance(attribution, Mapping):
+        return None, None
+    label = str(
+        attribution.get("attribution")
+        or attribution.get("source_label")
+        or attribution.get("provider")
+        or ""
+    ).strip()
+    if not label:
+        return None, None
+    url: str | None = None
+    for key in ("post_url", "source_url"):
+        candidate = attribution.get(key)
+        if isinstance(candidate, str) and _is_safe_https_url(candidate):
+            url = candidate.strip()
+            break
+    return label, url
+
+
+def format_attribution_markdown(attribution: Mapping[str, Any] | None) -> str | None:
+    """Format mandatory source attribution as a compact Markdown footer line."""
+    label, url = _attribution_link(attribution)
+    if not label:
+        return None
+    if url:
+        return f"<sub>{label} ([source]({url}))</sub>"
+    return f"<sub>{label}</sub>"
+
+
+def format_attribution_plain(attribution: Mapping[str, Any] | None) -> str | None:
+    """Format mandatory source attribution as plain text."""
+    label, url = _attribution_link(attribution)
+    if not label:
+        return None
+    if url:
+        return f"{label} ({url})"
+    return label
 
 
 def build_orca_visual_html(
@@ -118,14 +176,27 @@ def build_orca_visual_html(
     *,
     max_width: int = 340,
     max_height: int | None = None,
+    attribution_text: str | None = None,
+    attribution_url: str | None = None,
 ) -> str:
-    """Build a self-contained Orca inline-visual HTML card referencing a local image."""
+    """Build a self-contained Orca inline-visual HTML card referencing a local image or HTTPS URL."""
     safe_src = html.escape(image_filename, quote=True)
     safe_alt = html.escape(alt, quote=True)
     caption_block = ""
     if isinstance(caption, str) and caption.strip():
         safe_cap = html.escape(caption.strip())
         caption_block = f'\n  <p class="memefy-cap">{safe_cap}</p>'
+    attr_block = ""
+    if isinstance(attribution_text, str) and attribution_text.strip():
+        safe_attr = html.escape(attribution_text.strip())
+        if isinstance(attribution_url, str) and _is_safe_https_url(attribution_url):
+            safe_url = html.escape(attribution_url.strip(), quote=True)
+            attr_block = (
+                f'\n  <p class="memefy-attr">{safe_attr} '
+                f'(<a href="{safe_url}" target="_blank" rel="noopener noreferrer">source</a>)</p>'
+            )
+        else:
+            attr_block = f'\n  <p class="memefy-attr">{safe_attr}</p>'
     max_h_rule = (
         f"\n    max-height: {int(max_height)}px;\n    object-fit: cover;"
         if max_height is not None and max_height > 0
@@ -156,11 +227,20 @@ def build_orca_visual_html(
         "    line-height: 1.4;\n"
         "    color: var(--muted-foreground, #666666);\n"
         "  }\n"
+        "  .memefy-attr {\n"
+        "    margin: 4px 0 0 0;\n"
+        "    font-family: var(--font-sans, system-ui, -apple-system, sans-serif);\n"
+        "    font-size: 11px;\n"
+        "    line-height: 1.3;\n"
+        "    color: var(--muted-foreground, #888888);\n"
+        "  }\n"
+        "  .memefy-attr a { color: inherit; }\n"
         "</style>\n"
         "</head>\n"
         "<body>\n"
         f'  <img class="memefy-img" src="{safe_src}" alt="{safe_alt}">'
-        f"{caption_block}\n"
+        f"{caption_block}"
+        f"{attr_block}\n"
         "</body>\n"
         "</html>\n"
     )
@@ -259,21 +339,47 @@ def _resolve_meme(
     feedback_map: dict[str, str] | None = None,
     history_file: Path | str | None = None,
     use_history: bool = False,
-) -> tuple[MemeFile | None, str | None, str | None]:
+    use_catalog: bool = True,
+    catalog_file: Path | str | None = None,
+    preload_download: bool = False,
+) -> tuple[MemeFile | None, str | None, str | None, dict[str, Any] | None, int]:
     src = source.strip().lower()
     local_memes: list[MemeFile] = []
     cached_memes: list[MemeFile] = []
+    catalog_entries: list[CatalogEntry] = []
     effective_excludes = list(exclude_paths)
+
+    catalog_allowed = use_catalog and (
+        catalog_file is not None or (http_get is None and (allow_online or src == "auto"))
+    )
 
     if src in ("local", "auto"):
         local_memes = scan_meme_dirs(meme_dirs)
-        if use_history:
-            matching_local = [
-                m.path for m in local_memes if norm_mood in m.tags
-            ]
+        cache_scan_dirs: list[Path | str] = []
+        if cache_dir is not None:
+            cache_scan_dirs = [Path(cache_dir).expanduser()]
+        elif meme_dirs is None:
+            cache_scan_dirs = [DEFAULT_CACHE_DIR]
+        if cache_scan_dirs:
+            cached_memes = scan_meme_dirs(cache_scan_dirs)
+        if catalog_allowed:
+            catalog_entries = load_preloaded_catalog(catalog_file)
+
+        combined_pool = [
+            m.path for m in local_memes if norm_mood in m.tags
+        ] + [
+            m.path for m in cached_memes if norm_mood in m.tags
+        ] + [
+            e.url for e in catalog_entries if norm_mood in e.moods
+        ]
+
+        if use_history and combined_pool:
             effective_excludes.extend(
-                get_rotation_excludes(norm_mood, matching_local, history_file=history_file)
+                get_rotation_excludes(norm_mood, combined_pool, history_file=history_file)
             )
+        excluded_set = set(effective_excludes)
+        remaining_unused = sum(1 for p in combined_pool if p not in excluded_set)
+
         picked = pick_meme(
             local_memes,
             norm_mood,
@@ -283,15 +389,9 @@ def _resolve_meme(
             feedback_map=feedback_map,
         )
         if picked is not None:
-            return picked, "local", None
+            return picked, "local", None, None, max(0, remaining_unused - 1)
 
-        cache_scan_dirs: list[Path | str] = []
-        if cache_dir is not None:
-            cache_scan_dirs = [Path(cache_dir).expanduser()]
-        elif meme_dirs is None:
-            cache_scan_dirs = [DEFAULT_CACHE_DIR]
-        if cache_scan_dirs:
-            cached_memes = scan_meme_dirs(cache_scan_dirs)
+        if cached_memes:
             picked_cache = pick_meme(
                 cached_memes,
                 norm_mood,
@@ -301,7 +401,58 @@ def _resolve_meme(
                 feedback_map=feedback_map,
             )
             if picked_cache is not None:
-                return picked_cache, "cache", None
+                return picked_cache, "cache", None, None, max(0, remaining_unused - 1)
+
+        if catalog_entries:
+            entry = pick_catalog_entry(
+                catalog_entries,
+                norm_mood,
+                exclude_urls=effective_excludes,
+                seed=seed,
+                feedback_map=feedback_map,
+            )
+            if entry is not None:
+                target_cache = (
+                    Path(cache_dir).expanduser() if cache_dir is not None else DEFAULT_CACHE_DIR
+                )
+                cached_cat = find_cached_for_catalog_entry(entry, target_cache)
+                if cached_cat is not None:
+                    return (
+                        cached_cat,
+                        "catalog-cache",
+                        None,
+                        entry.to_attribution_dict(),
+                        max(0, remaining_unused - 1),
+                    )
+                if preload_download and allow_online:
+                    dl_outcome: dict[str, MemeFile | None] = {}
+                    budget_sec = max(0.05, (latency_budget_ms or DEFAULT_LATENCY_BUDGET_MS) / 1000.0)
+
+                    def _dl_worker() -> None:
+                        dl_outcome["saved"] = download_catalog_entry(
+                            entry, norm_mood, target_cache, http_get=http_get, timeout=budget_sec
+                        )
+
+                    dl_thread = threading.Thread(target=_dl_worker, daemon=True)
+                    dl_thread.start()
+                    dl_thread.join(timeout=budget_sec)
+                    if not dl_thread.is_alive() and dl_outcome.get("saved") is not None:
+                        return (
+                            dl_outcome["saved"],
+                            "catalog-cache",
+                            None,
+                            entry.to_attribution_dict(),
+                            max(0, remaining_unused - 1),
+                        )
+                return (
+                    catalog_entry_to_meme_file(entry, norm_mood),
+                    "catalog-url",
+                    None,
+                    entry.to_attribution_dict(),
+                    max(0, remaining_unused - 1),
+                )
+    else:
+        remaining_unused = 0
 
     miss_reason: str | None = None
     if allow_online or src in REMOTE_PROVIDERS:
@@ -319,7 +470,7 @@ def _resolve_meme(
             latency_budget_ms=latency_budget_ms,
         )
         if fetched is not None:
-            return fetched, used, None
+            return fetched, used, None, None, remaining_unused
 
     if src in ("local", "auto"):
         if local_memes:
@@ -332,7 +483,7 @@ def _resolve_meme(
                 prefer_landscape=prefer_landscape,
             )
             if repeat_local is not None:
-                return repeat_local, "local", None
+                return repeat_local, "local", None, None, 0
         if cached_memes:
             repeat_cache = pick_meme(
                 cached_memes,
@@ -343,9 +494,26 @@ def _resolve_meme(
                 prefer_landscape=prefer_landscape,
             )
             if repeat_cache is not None:
-                return repeat_cache, "cache", None
+                return repeat_cache, "cache", None, None, 0
+        if catalog_entries:
+            repeat_entry = pick_catalog_entry(
+                catalog_entries,
+                norm_mood,
+                exclude_urls=exclude_paths,
+                seed=seed,
+                allow_repeat=True,
+                feedback_map=feedback_map,
+            )
+            if repeat_entry is not None:
+                return (
+                    catalog_entry_to_meme_file(repeat_entry, norm_mood),
+                    "catalog-url",
+                    None,
+                    repeat_entry.to_attribution_dict(),
+                    0,
+                )
 
-    return None, None, miss_reason or "no_matching_meme"
+    return None, None, miss_reason or "no_matching_meme", None, 0
 
 
 def render_meme_ender(
@@ -375,6 +543,12 @@ def render_meme_ender(
     config_file: Path | str | None = None,
     history_file: Path | str | None = None,
     use_history: bool = False,
+    use_catalog: bool | None = None,
+    catalog_file: Path | str | None = None,
+    preload_download: bool | None = None,
+    show_attribution: bool | None = None,
+    auto_refresh: bool | None = None,
+    refresh_runner: Callable[[str, int, Path, float], None] | None = None,
 ) -> MemeEndResult:
     """Pick a fitting local or remote real meme and emit host-appropriate ending directive."""
     cfg = load_user_config(config_file)
@@ -384,6 +558,10 @@ def render_meme_ender(
         if frequency is not None
         else (cfg.frequency if config_file is not None else None)
     )
+    eff_use_catalog = cfg.preload_catalog if use_catalog is None else use_catalog
+    eff_preload_download = cfg.preload_download if preload_download is None else preload_download
+    eff_show_attribution = cfg.show_attribution if show_attribution is None else show_attribution
+    eff_auto_refresh = cfg.auto_refresh if auto_refresh is None else auto_refresh
     scenarios = load_scenarios(scenarios_file)
     norm_mood = normalize_mood(mood, scenarios=scenarios)
     resolved_host = _resolve_host(host, scratch_dir)
@@ -484,7 +662,7 @@ def render_meme_ender(
         if (use_history or history_file is not None)
         else None
     )
-    meme, provider_used, miss_reason = _resolve_meme(
+    meme, provider_used, miss_reason, catalog_attr, remaining_unused = _resolve_meme(
         norm_mood=norm_mood,
         source=source,
         allow_online=allow_online,
@@ -500,6 +678,9 @@ def render_meme_ender(
         feedback_map=feedback_map,
         history_file=history_file,
         use_history=use_history,
+        use_catalog=eff_use_catalog,
+        catalog_file=catalog_file,
+        preload_download=eff_preload_download,
     )
     if meme is None:
         return MemeEndResult(
@@ -519,13 +700,77 @@ def render_meme_ender(
 
     emitted_path = meme.path
     original_path = meme.path
-    attribution = read_meme_metadata(original_path)
+    is_remote_url = original_path.startswith("https://")
+    attribution = catalog_attr if catalog_attr is not None else (
+        None if is_remote_url else read_meme_metadata(original_path)
+    )
+    attr_md = format_attribution_markdown(attribution) if eff_show_attribution else None
+    attr_plain = format_attribution_plain(attribution) if eff_show_attribution else None
+    attr_label, attr_url = _attribution_link(attribution) if eff_show_attribution else (None, None)
+
     if use_history:
         record_emission(norm_mood, original_path, history_file=history_file)
+
+    bg_triggered = False
+    bg_reason: str | None = None
+    src_mode = source.strip().lower()
+    online_refresh_allowed = (
+        eff_auto_refresh
+        and (allow_online or src_mode in ("auto", *REMOTE_PROVIDERS))
+        and (http_get is None or refresh_runner is not None)
+    )
+    if online_refresh_allowed:
+        should_ref, ref_reason = should_trigger_background_refresh(
+            norm_mood,
+            remaining_unused=remaining_unused,
+            interval_hours=cfg.refresh_interval_hours,
+            low_pool_threshold=cfg.refresh_low_pool_threshold,
+            history_file=history_file,
+        )
+        if should_ref:
+            target_cache = (
+                Path(cache_dir).expanduser() if cache_dir is not None else DEFAULT_CACHE_DIR
+            )
+            record_refresh_trigger(norm_mood, history_file=history_file)
+            if refresh_runner is not None:
+                refresh_runner(norm_mood, cfg.refresh_count, target_cache, cfg.max_cache_mb)
+                bg_triggered = True
+                bg_reason = ref_reason
+            else:
+                try:
+                    subprocess.Popen(
+                        [
+                            sys.executable,
+                            "-m",
+                            "memefy_agent.fetch",
+                            "sync",
+                            "--mood",
+                            norm_mood,
+                            "--count",
+                            str(cfg.refresh_count),
+                            "--refresh",
+                            "--max-mb",
+                            str(cfg.max_cache_mb),
+                            "--dest",
+                            str(target_cache),
+                        ],
+                        start_new_session=True,
+                        stdin=subprocess.DEVNULL,
+                        stdout=subprocess.DEVNULL,
+                        stderr=subprocess.DEVNULL,
+                    )
+                    bg_triggered = True
+                    bg_reason = ref_reason
+                except OSError:
+                    bg_triggered = False
+                    bg_reason = None
+
     thumbnail_path: str | None = None
     thumbnail_bytes: int | None = None
 
-    if host_prof.mobile_friendly:
+    if is_remote_url:
+        img_width, img_height = None, None
+    elif host_prof.mobile_friendly:
         thumb_max_w = min(
             DEFAULT_THUMB_MAX_WIDTH, max(240, (eff_max_w or 240) * 2)
         )
@@ -557,17 +802,25 @@ def render_meme_ender(
             try:
                 raw_scratch.mkdir(parents=True, exist_ok=True)
                 hex_id = secrets.token_hex(4)
-                img_name = f"memefy-img-{hex_id}{meme.ext}"
                 html_name = f"memefy-card-{hex_id}.html"
-                img_dest = raw_scratch / img_name
                 html_dest = raw_scratch / html_name
-                shutil.copyfile(emitted_path, img_dest)
+                if is_remote_url:
+                    img_src = emitted_path
+                    copied_img_str: str | None = None
+                else:
+                    img_name = f"memefy-img-{hex_id}{meme.ext}"
+                    img_dest = raw_scratch / img_name
+                    shutil.copyfile(emitted_path, img_dest)
+                    img_src = img_name
+                    copied_img_str = str(img_dest)
                 html_text = build_orca_visual_html(
-                    img_name,
+                    img_src,
                     meme.alt,
                     caption=caption,
                     max_width=eff_max_w or 340,
                     max_height=eff_max_h if (size or max_width) else None,
+                    attribution_text=attr_label,
+                    attribution_url=attr_url,
                 )
                 if len(html_text.encode("utf-8")) >= MAX_ORCA_HTML_BYTES:
                     raise ValueError("Orca visual HTML exceeds 512 KB limit")
@@ -580,7 +833,7 @@ def render_meme_ender(
                     alt=meme.alt,
                     directive=f'::orca-visual{{file="{html_name}"}}',
                     html_file=str(html_dest),
-                    copied_image=str(img_dest),
+                    copied_image=copied_img_str,
                     reason=None,
                     contains_escape_codes=False,
                     provider=provider_used,
@@ -590,18 +843,24 @@ def render_meme_ender(
                     thumbnail_path=thumbnail_path,
                     thumbnail_bytes=thumbnail_bytes,
                     attribution=attribution,
+                    attribution_text=attr_plain,
+                    background_refresh_triggered=bg_triggered,
+                    background_refresh_reason=bg_reason,
                     **host_meta,
                 )
             except (OSError, ValueError):
                 pass
         md_prof = get_host_profile("markdown")
+        md_directive = f"![{meme.alt}]({emitted_path})"
+        if attr_md:
+            md_directive = f"{md_directive}\n{attr_md}"
         return MemeEndResult(
             emitted=True,
             host="markdown",
             mood=norm_mood,
             meme_path=emitted_path,
             alt=meme.alt,
-            directive=f"![{meme.alt}]({emitted_path})",
+            directive=md_directive,
             html_file=None,
             copied_image=None,
             reason="orca_scratch_unavailable",
@@ -616,12 +875,16 @@ def render_meme_ender(
             thumbnail_path=thumbnail_path,
             thumbnail_bytes=thumbnail_bytes,
             attribution=attribution,
+            attribution_text=attr_plain,
+            background_refresh_triggered=bg_triggered,
+            background_refresh_reason=bg_reason,
         )
 
     if resolved_host == "terminal":
         profile = detect_terminal_profile()
         if (
             emit_protocol
+            and not is_remote_url
             and (profile.supports_iterm2 or profile.supports_kitty)
             and meme.ext == ".png"
         ):
@@ -650,15 +913,19 @@ def render_meme_ender(
                     thumbnail_path=thumbnail_path,
                     thumbnail_bytes=thumbnail_bytes,
                     attribution=attribution,
+                    attribution_text=attr_plain,
+                    background_refresh_triggered=bg_triggered,
+                    background_refresh_reason=bg_reason,
                     **host_meta,
                 )
+        term_directive = f"{meme.alt} — {attr_plain}" if attr_plain else meme.alt
         return MemeEndResult(
             emitted=True,
             host="terminal",
             mood=norm_mood,
             meme_path=emitted_path,
             alt=meme.alt,
-            directive=meme.alt,
+            directive=term_directive,
             html_file=None,
             copied_image=None,
             reason="terminal_alt_fallback",
@@ -670,16 +937,22 @@ def render_meme_ender(
             thumbnail_path=thumbnail_path,
             thumbnail_bytes=thumbnail_bytes,
             attribution=attribution,
+            attribution_text=attr_plain,
+            background_refresh_triggered=bg_triggered,
+            background_refresh_reason=bg_reason,
             **host_meta,
         )
 
+    final_directive = f"![{meme.alt}]({emitted_path})"
+    if attr_md:
+        final_directive = f"{final_directive}\n{attr_md}"
     return MemeEndResult(
         emitted=True,
         host=resolved_host,
         mood=norm_mood,
         meme_path=emitted_path,
         alt=meme.alt,
-        directive=f"![{meme.alt}]({emitted_path})",
+        directive=final_directive,
         html_file=None,
         copied_image=None,
         reason=None,
@@ -691,6 +964,9 @@ def render_meme_ender(
         thumbnail_path=thumbnail_path,
         thumbnail_bytes=thumbnail_bytes,
         attribution=attribution,
+        attribution_text=attr_plain,
+        background_refresh_triggered=bg_triggered,
+        background_refresh_reason=bg_reason,
         **host_meta,
     )
 
@@ -846,6 +1122,31 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Disable persistent rotation history tracking.",
     )
+    parser.add_argument(
+        "--no-catalog",
+        action="store_true",
+        help="Disable built-in preloaded meme URL catalog.",
+    )
+    parser.add_argument(
+        "--catalog-file",
+        default=None,
+        help="Optional path to custom preloaded catalog.json.",
+    )
+    parser.add_argument(
+        "--preload-download",
+        action="store_true",
+        help="Download selected catalog image locally for offline acceleration.",
+    )
+    parser.add_argument(
+        "--no-attribution",
+        action="store_true",
+        help="Suppress visible source attribution footer.",
+    )
+    parser.add_argument(
+        "--no-auto-refresh",
+        action="store_true",
+        help="Disable periodic background refresh of new memes.",
+    )
     return parser
 
 
@@ -891,6 +1192,11 @@ def main(argv: list[str] | None = None) -> int:
         config_file=args.config,
         history_file=args.history_file,
         use_history=not args.no_history,
+        use_catalog=False if args.no_catalog else None,
+        catalog_file=args.catalog_file,
+        preload_download=True if args.preload_download else None,
+        show_attribution=False if args.no_attribution else None,
+        auto_refresh=False if args.no_auto_refresh else None,
     )
     if res.emitted and res.meme_path and not args.no_state:
         write_latest_meme(

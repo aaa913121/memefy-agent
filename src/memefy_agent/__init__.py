@@ -2,6 +2,19 @@
 
 from __future__ import annotations
 
+from memefy_agent.catalog import (
+    CATALOG_SCHEMA_VERSION,
+    CatalogEntry,
+    build_catalog_from_apis,
+    catalog_entry_to_meme_file,
+    default_builtin_catalog_path,
+    default_user_catalog_path,
+    download_catalog_entries,
+    download_catalog_entry,
+    find_cached_for_catalog_entry,
+    load_preloaded_catalog,
+    pick_catalog_entry,
+)
 from memefy_agent.config import (
     ALLOWED_FREQUENCIES,
     NOTABLE_MOODS,
@@ -31,6 +44,8 @@ from memefy_agent.history import (
     get_rotation_excludes,
     record_emission,
     record_feedback,
+    record_refresh_trigger,
+    should_trigger_background_refresh,
 )
 from memefy_agent.hosts import (
     ALLOWED_HOSTS,
@@ -107,7 +122,15 @@ from memefy_agent.thumbnails import (
 )
 
 # Lazy-load CLI modules (like ender) on attribute access to avoid Python runpy warnings.
-_LAZY_ENDER = frozenset({"MemeEndResult", "build_orca_visual_html", "render_meme_ender"})
+_LAZY_ENDER = frozenset(
+    {
+        "MemeEndResult",
+        "build_orca_visual_html",
+        "format_attribution_markdown",
+        "format_attribution_plain",
+        "render_meme_ender",
+    }
+)
 
 
 def __getattr__(name: str):
@@ -129,6 +152,8 @@ __all__ = [
     "ALLOWED_SIZES",
     "AssetRecord",
     "BUILTIN_SCENARIOS",
+    "CATALOG_SCHEMA_VERSION",
+    "CatalogEntry",
     "DEFAULT_CATALOG_TTL_SECONDS",
     "DEFAULT_THUMB_DIR",
     "DEFAULT_THUMB_MAX_WIDTH",
@@ -154,17 +179,26 @@ __all__ = [
     "TerminalProfile",
     "WorkEvent",
     "add_local_or_url_meme",
+    "build_catalog_from_apis",
     "build_orca_visual_html",
+    "catalog_entry_to_meme_file",
     "create_thumbnail_derivative",
+    "default_builtin_catalog_path",
     "default_meme_dirs",
+    "default_user_catalog_path",
     "detect_image_ext",
     "detect_terminal_profile",
     "download_and_save_meme",
+    "download_catalog_entries",
+    "download_catalog_entry",
     "encode_iterm2_image",
     "encode_kitty_image",
     "event_from_dict",
     "fetch_remote_meme",
     "find_asset_for_scenario",
+    "find_cached_for_catalog_entry",
+    "format_attribution_markdown",
+    "format_attribution_plain",
     "get_feedback_weights",
     "get_host_profile",
     "get_rotation_excludes",
@@ -173,6 +207,7 @@ __all__ = [
     "is_hard_stop_message",
     "load_asset_manifest",
     "load_local_pack",
+    "load_preloaded_catalog",
     "load_scenarios",
     "load_user_config",
     "normalize_mood",
@@ -183,12 +218,14 @@ __all__ = [
     "parse_klipy_response",
     "parse_meme_api_response",
     "parse_memegen_response",
+    "pick_catalog_entry",
     "pick_meme",
     "prune_cache",
     "read_image_dimensions",
     "read_meme_metadata",
     "record_emission",
     "record_feedback",
+    "record_refresh_trigger",
     "remove_scenario_override",
     "render_media_preview",
     "render_meme_ender",
@@ -201,6 +238,7 @@ __all__ = [
     "search_meme_api",
     "set_scenario_enabled",
     "should_emit_for_frequency",
+    "should_trigger_background_refresh",
     "upsert_scenario",
     "validate_image_dimensions",
     "write_default_config",

@@ -23,3 +23,6 @@ memefy-wrap = "memefy_agent.wrap:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+memefy_agent = ["data/*.json"]

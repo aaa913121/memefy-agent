@@ -2,10 +2,12 @@
 set -euo pipefail
 
 WRAP_CLI=1
+PRELOAD_DOWNLOAD=0
 for arg in "$@"; do
   case "${arg}" in
     --wrap-cli) WRAP_CLI=1 ;;
     --no-wrap-cli) WRAP_CLI=0 ;;
+    --preload-download) PRELOAD_DOWNLOAD=1 ;;
     *)
       echo "Unknown option: ${arg}" >&2
       exit 2
@@ -40,6 +42,13 @@ echo "  - ${BIN_DIR}/memefy-hud -> ${REPO_ROOT}/skills/memefy-agent/scripts/meme
 echo "  - ${BIN_DIR}/memefy-wrap -> ${REPO_ROOT}/skills/memefy-agent/scripts/memefy-wrap"
 echo "  - ${SKILLS_DIR}/memefy-agent -> ${REPO_ROOT}/skills/memefy-agent"
 echo "  - ${MEME_BASE}/{greeting,chat,thinking,thanks,laugh,farewell,fixed,broken,waiting,claimed}"
+
+if [ "${PRELOAD_DOWNLOAD}" -eq 1 ]; then
+  "${BIN_DIR}/memefy-fetch" preload --download --all --count 2 --background >/dev/null 2>&1 || true
+  echo "  - Preloaded catalog images downloading in background to ~/.memefy/cache/catalog/"
+else
+  echo "  - Built-in 340+ meme URL catalog ready (optional local pre-download: memefy-fetch preload --download --all --background)"
+fi
 
 if [ "${WRAP_CLI}" -eq 1 ]; then
   ZSHRC="${ZDOTDIR:-$HOME}/.zshrc"

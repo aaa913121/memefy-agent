@@ -9,6 +9,14 @@ from pathlib import Path
 import subprocess
 import sys
 
+from memefy_agent.catalog import (
+    build_catalog_from_apis,
+    default_builtin_catalog_path,
+    default_user_catalog_path,
+    download_catalog_entries,
+    find_cached_for_catalog_entry,
+    load_preloaded_catalog,
+)
 from memefy_agent.config import write_default_config
 from memefy_agent.history import record_feedback
 from memefy_agent.library import normalize_mood, scan_meme_dirs
@@ -82,6 +90,49 @@ def build_parser() -> argparse.ArgumentParser:
     p_sync.add_argument("--query", default=None, help="Optional KLIPY/GIPHY search query.")
     p_sync.add_argument("--subreddit", default=None, help="Optional subreddit for meme-api.")
     p_sync.add_argument("--dest", default=None, help="Destination meme root directory.")
+    p_sync.add_argument(
+        "--refresh",
+        action="store_true",
+        help="Fetch --count additional new memes beyond existing local/cached files and prune cache.",
+    )
+    p_sync.add_argument(
+        "--max-mb",
+        type=float,
+        default=100.0,
+        help="Max cache size in MB when pruning after --refresh (default: 100.0).",
+    )
+
+    p_preload = sub.add_parser(
+        "preload",
+        help="Inspect, refresh, or optionally pre-download the built-in 300+ meme URL catalog.",
+    )
+    preload_mode = p_preload.add_mutually_exclusive_group(required=True)
+    preload_mode.add_argument(
+        "--status",
+        action="store_true",
+        help="Show preloaded catalog stats and local download coverage.",
+    )
+    preload_mode.add_argument(
+        "--download",
+        action="store_true",
+        help="Optionally pre-download catalog images locally for offline acceleration.",
+    )
+    preload_mode.add_argument(
+        "--refresh-catalog",
+        action="store_true",
+        help="Rebuild user catalog JSON from Imgflip & Memegen APIs.",
+    )
+    p_preload.add_argument("--mood", default=None, help="Target mood to pre-download.")
+    p_preload.add_argument("--all", action="store_true", help="Pre-download across all scenarios.")
+    p_preload.add_argument("--count", type=int, default=3, help="Entries per mood to pre-download.")
+    p_preload.add_argument("--dest", default=None, help="Destination cache root directory.")
+    p_preload.add_argument("--catalog-file", default=None, help="Custom catalog.json path.")
+    p_preload.add_argument("--output", default=None, help="Output path for --refresh-catalog.")
+    p_preload.add_argument(
+        "--background",
+        action="store_true",
+        help="Run preload download in a detached background process.",
+    )
 
     p_prune = sub.add_parser("prune", help="Prune expired or oversized cache files.")
     p_prune.add_argument("--cache-dir", default=str(DEFAULT_CACHE_DIR))
@@ -219,7 +270,7 @@ def main(argv: list[str] | None = None) -> int:
         seen_paths: set[str] = {m.path for m in existing}
         for target_mood in target_moods:
             existing_count = sum(1 for m in existing if target_mood in m.tags)
-            needed = max(0, args.count - existing_count)
+            needed = max(1, args.count) if args.refresh else max(0, args.count - existing_count)
             for _ in range(needed):
                 meme, prov = fetch_remote_meme(
                     target_mood,
@@ -236,6 +287,7 @@ def main(argv: list[str] | None = None) -> int:
                     saved_paths.append(meme.path)
                     if prov:
                         used_providers.append(prov)
+        prune_res = prune_cache(dest, max_mb=args.max_mb) if args.refresh else None
         sys.stdout.write(
             json.dumps(
                 {
@@ -244,6 +296,7 @@ def main(argv: list[str] | None = None) -> int:
                     "saved_count": len(saved_paths),
                     "saved": saved_paths,
                     "providers": used_providers,
+                    "pruned": prune_res,
                 },
                 ensure_ascii=False,
                 indent=2,
@@ -251,6 +304,101 @@ def main(argv: list[str] | None = None) -> int:
             + "\n"
         )
         return 0
+
+    if args.command == "preload":
+        dest = Path(args.dest).expanduser() if args.dest else DEFAULT_CACHE_DIR
+        if args.background:
+            raw_argv = list(argv) if argv is not None else sys.argv[1:]
+            bg_argv = [a for a in raw_argv if a != "--background"]
+            proc = subprocess.Popen(
+                [sys.executable, "-m", "memefy_agent.fetch", *bg_argv],
+                start_new_session=True,
+                stdin=subprocess.DEVNULL,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+            )
+            sys.stdout.write(
+                json.dumps(
+                    {"ok": True, "background": True, "pid": proc.pid},
+                    ensure_ascii=False,
+                    indent=2,
+                )
+                + "\n"
+            )
+            return 0
+
+        if args.refresh_catalog:
+            catalog_data = build_catalog_from_apis()
+            out_path = (
+                Path(args.output).expanduser()
+                if args.output
+                else default_user_catalog_path()
+            )
+            out_path.parent.mkdir(parents=True, exist_ok=True)
+            out_path.write_text(
+                json.dumps(catalog_data, ensure_ascii=False, indent=2) + "\n",
+                encoding="utf-8",
+            )
+            sys.stdout.write(
+                json.dumps(
+                    {
+                        "ok": True,
+                        "path": str(out_path),
+                        "total_entries": catalog_data.get("total_entries", 0),
+                    },
+                    ensure_ascii=False,
+                    indent=2,
+                )
+                + "\n"
+            )
+            return 0
+
+        entries = load_preloaded_catalog(args.catalog_file)
+        if args.status:
+            per_mood: dict[str, int] = {}
+            downloaded_count = 0
+            for entry in entries:
+                for m in entry.moods:
+                    per_mood[m] = per_mood.get(m, 0) + 1
+                if find_cached_for_catalog_entry(entry, dest) is not None:
+                    downloaded_count += 1
+            active_path = (
+                Path(args.catalog_file).expanduser()
+                if args.catalog_file
+                else (
+                    default_user_catalog_path()
+                    if default_user_catalog_path().is_file()
+                    else default_builtin_catalog_path()
+                )
+            )
+            sys.stdout.write(
+                json.dumps(
+                    {
+                        "catalog_path": str(active_path),
+                        "total_entries": len(entries),
+                        "downloaded_count": downloaded_count,
+                        "cache_dir": str(dest),
+                        "per_mood": per_mood,
+                    },
+                    ensure_ascii=False,
+                    indent=2,
+                )
+                + "\n"
+            )
+            return 0
+
+        if args.download:
+            if not args.all and not args.mood:
+                parser.error("--mood or --all is required for preload --download")
+            moods = None if args.all else [normalize_mood(args.mood)]
+            summary = download_catalog_entries(
+                entries,
+                dest,
+                moods=moods,
+                count_per_mood=args.count,
+            )
+            sys.stdout.write(json.dumps({"ok": True, **summary}, ensure_ascii=False, indent=2) + "\n")
+            return 0
 
     if args.command == "prune":
         res = prune_cache(
