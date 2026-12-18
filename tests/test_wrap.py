@@ -608,6 +608,52 @@ class WrapTests(unittest.TestCase):
         self.assertEqual(screen1.cur_row, 2)
         self.assertEqual(screen1.cur_col, 2)
 
+    def test_terminal_screen_repaints_marker_after_ink_newline_redraw(self) -> None:
+        full_path = str(self.sample_png)
+        mid = len(full_path) // 2
+        screen = TerminalScreen(rows=24, cols=80)
+
+        frame1 = (
+            "Reply\r\n"
+            "🖼 Image: meme →\r\n"
+            f"  {full_path[:mid]}\r\n"
+            f"  {full_path[mid:]}\r\n"
+            "> "
+        ).encode("utf-8")
+        screen.feed(frame1)
+        self.assertEqual(screen.cur_row, 4)
+
+        patch1 = build_screen_inline_replacement(
+            screen, renderer="iterm2", width_cells=18, height_cells=8, lock_height=True
+        )
+        self.assertIsNotNone(patch1)
+        assert patch1 is not None
+        self.assertIn("height=3;preserveAspectRatio=1:", patch1.decode("utf-8"))
+        self.assertEqual(screen.cur_row, 4)
+
+        # Simulate Ink redrawing the marker when user adds a newline in input box.
+        redraw = (
+            "\x1b[2J\x1b[H"
+            "Reply\r\n"
+            "🖼 Image: meme →\r\n"
+            f"  {full_path[:mid]}\r\n"
+            f"  {full_path[mid:]}\r\n"
+            "> line1\r\n"
+            "  "
+        ).encode("utf-8")
+        screen.feed(redraw)
+        self.assertEqual(screen.cur_row, 5)
+        self.assertEqual(screen.cur_col, 2)
+
+        patch2 = build_screen_inline_replacement(
+            screen, renderer="iterm2", width_cells=18, height_cells=8, lock_height=True
+        )
+        self.assertIsNotNone(patch2)
+        assert patch2 is not None
+        self.assertIn("\x1b]1337;File=", patch2.decode("utf-8"))
+        self.assertEqual(screen.cur_row, 5)
+        self.assertEqual(screen.cur_col, 2)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -46,6 +46,7 @@ _IMAGE_PREFIX_RE = re.compile(r"🖼\ufe0f?\s*Image:", re.IGNORECASE)
 _BLANK_LINE_RE = re.compile(r"\n[ \t]*\r?\n")
 _FRAME_EMOJI_BYTES = "🖼".encode("utf-8")
 DEFAULT_INLINE_IDLE_SEC = 0.55
+DEFAULT_INLINE_REPAINT_COOLDOWN_SEC = 0.8
 
 
 def _resolve_inline_idle_sec() -> float:
@@ -1005,7 +1006,8 @@ def run_pty_proxy(
     prev_sigwinch = signal.getsignal(signal.SIGWINCH)
     signal.signal(signal.SIGWINCH, _on_sigwinch)
 
-    replaced_paths: set[str] = set()
+    replaced_at: dict[str, float] = {}
+    repaint_retry_at = 0.0
     inline_idle_sec = _resolve_inline_idle_sec()
     debug_log_path = os.environ.get("MEMEFY_WRAP_DEBUG_LOG", "").strip()
 
@@ -1041,11 +1043,17 @@ def run_pty_proxy(
             last_injected_path = img_path
             last_injected_at = now
 
-    def _maybe_replace_screen_inline() -> None:
+    def _maybe_replace_screen_inline(now: float | None = None) -> bool:
         if screen is None or screen.in_sync_update:
-            return
+            return True
+        ts = time.monotonic() if now is None else now
+        cooldown_paths = {
+            p
+            for p, t in replaced_at.items()
+            if (ts - t) < DEFAULT_INLINE_REPAINT_COOLDOWN_SEC
+        }
         pre_block = (
-            screen.find_image_block(exclude_paths=replaced_paths)
+            screen.find_image_block(exclude_paths=cooldown_paths)
             if debug_log_path
             else None
         )
@@ -1054,13 +1062,13 @@ def run_pty_proxy(
             renderer=renderer,
             width_cells=width,
             height_cells=height,
-            exclude_paths=replaced_paths,
+            exclude_paths=cooldown_paths,
             lock_height=lock_height,
         )
         if entry is not None:
             patch, img_path = entry
             _write_all(stdout_fd, patch)
-            replaced_paths.add(img_path)
+            replaced_at[img_path] = ts
             if debug_log_path and pre_block is not None:
                 try:
                     record = {
@@ -1077,6 +1085,8 @@ def run_pty_proxy(
                         fh.write(json.dumps(record, ensure_ascii=False) + "\n")
                 except OSError:
                     pass
+            return True
+        return not (cooldown_paths and screen.find_image_block() is not None)
 
     rolling_text = ""
     try:
@@ -1086,7 +1096,7 @@ def run_pty_proxy(
         watch_fds = [master_fd, stdin_fd] if is_tty else [master_fd]
         while True:
             idle_pending = (
-                (screen is not None and last_output_at > 0.0)
+                (screen is not None and (last_output_at > 0.0 or repaint_retry_at > 0.0))
                 or (stream_filter is not None and stream_filter.is_buffering)
                 or (use_overlay_pin and overlay_dirty and active_overlay_path is not None)
             )
@@ -1112,6 +1122,7 @@ def run_pty_proxy(
                     if screen is not None:
                         screen.feed(chunk)
                         last_output_at = time.monotonic()
+                        repaint_retry_at = 0.0
                     elif use_overlay_pin:
                         last_output_at = time.monotonic()
                         if active_overlay_path is not None:
@@ -1139,14 +1150,25 @@ def run_pty_proxy(
                 if flushed:
                     _write_all(stdout_fd, flushed)
 
+            now = time.monotonic()
             if (
                 screen is not None
                 and last_output_at > 0.0
-                and (time.monotonic() - last_output_at) >= inline_idle_sec
+                and (now - last_output_at) >= inline_idle_sec
                 and not screen.in_sync_update
             ):
-                _maybe_replace_screen_inline()
+                done = _maybe_replace_screen_inline(now)
                 last_output_at = 0.0
+                repaint_retry_at = 0.0 if done else now + 0.15
+
+            if (
+                screen is not None
+                and repaint_retry_at > 0.0
+                and now >= repaint_retry_at
+                and not screen.in_sync_update
+            ):
+                done = _maybe_replace_screen_inline(now)
+                repaint_retry_at = 0.0 if done else now + 0.15
 
             if (
                 use_overlay_pin
@@ -1166,7 +1188,7 @@ def run_pty_proxy(
                 if not user_bytes:
                     break
                 if screen is not None and (b"\r" in user_bytes or b"\n" in user_bytes):
-                    replaced_paths.intersection_update(screen.visible_image_paths())
+                    replaced_at.clear()
                 _write_all(master_fd, user_bytes)
 
             if not use_inline_filter:
@@ -1176,7 +1198,7 @@ def run_pty_proxy(
                     record = read_latest_meme(target_state)
                     if record and isinstance(record.get("path"), str):
                         if use_inline_screen:
-                            replaced_paths.discard(record["path"])
+                            replaced_at.pop(record["path"], None)
                         elif use_overlay_pin:
                             candidate = record["path"]
                             if Path(candidate).is_file():
