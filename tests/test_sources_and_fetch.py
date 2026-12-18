@@ -515,5 +515,91 @@ class FetchCliTests(unittest.TestCase):
             self.assertEqual(prune_data["removed_files"], 0)
 
 
+class ClassicGifTierTests(unittest.TestCase):
+    MEMEGEN = [
+        {"id": "fine", "name": "This is Fine", "blank": "https://api.memegen.link/images/fine.jpg"},
+    ]
+    REACTION = {
+        "memes": [
+            {"url": "https://i.redd.it/aaa.gif", "title": "MRW tests pass", "subreddit": "reactiongifs", "nsfw": False},
+            {"url": "https://i.redd.it/bbb.jpg", "title": "static", "subreddit": "reactiongifs", "nsfw": False},
+            {"url": "https://i.redd.it/ccc.gif", "title": "nsfw", "subreddit": "reactiongifs", "nsfw": True},
+        ]
+    }
+
+    def _http(self, calls: list[str]):
+        def fake(url: str, max_bytes: int, timeout: float) -> bytes:
+            calls.append(url)
+            if "api.imgflip.com" in url:
+                raise OSError("imgflip down")
+            if "meme-api.com" in url:
+                return json.dumps(self.REACTION).encode("utf-8")
+            return json.dumps(self.MEMEGEN).encode("utf-8")
+        return fake
+
+    def test_gif_tier_puts_safe_gifs_first_with_static_fallback(self) -> None:
+        calls: list[str] = []
+        items = search_classic("broken", seed=1, http_get=self._http(calls), gif_ratio=1.0)
+        self.assertTrue(any("meme-api.com/gimme/reactiongifs/" in u for u in calls))
+        self.assertEqual([m.url for m in items], [
+            "https://i.redd.it/aaa.gif",
+            "https://api.memegen.link/images/fine.jpg",
+        ])
+
+    def test_gif_tier_disabled_by_ratio_zero_and_by_query(self) -> None:
+        calls: list[str] = []
+        items = search_classic("broken", seed=1, http_get=self._http(calls), gif_ratio=0.0)
+        self.assertFalse(any("meme-api.com" in u for u in calls))
+        self.assertEqual([m.title for m in items], ["This is Fine"])
+
+        calls.clear()
+        search_classic("broken", query="fine", seed=1, http_get=self._http(calls), gif_ratio=1.0)
+        self.assertFalse(any("meme-api.com" in u for u in calls))
+
+    def test_gif_tier_failure_degrades_to_static(self) -> None:
+        def broken_gif(url: str, max_bytes: int, timeout: float) -> bytes:
+            if "meme-api.com" in url:
+                raise KeyError("unexpected")
+            if "api.imgflip.com" in url:
+                raise OSError("down")
+            return json.dumps(self.MEMEGEN).encode("utf-8")
+
+        items = search_classic("broken", seed=1, http_get=broken_gif, gif_ratio=1.0)
+        self.assertEqual([m.title for m in items], ["This is Fine"])
+
+    def test_classic_gif_ratio_env_parsing(self) -> None:
+        from memefy_agent.sources import DEFAULT_CLASSIC_GIF_RATIO, classic_gif_ratio
+
+        self.assertEqual(classic_gif_ratio({}), DEFAULT_CLASSIC_GIF_RATIO)
+        self.assertEqual(classic_gif_ratio({"MEMEFY_CLASSIC_GIF_RATIO": "0"}), 0.0)
+        self.assertEqual(classic_gif_ratio({"MEMEFY_CLASSIC_GIF_RATIO": "5"}), 1.0)
+        self.assertEqual(classic_gif_ratio({"MEMEFY_CLASSIC_GIF_RATIO": "abc"}), DEFAULT_CLASSIC_GIF_RATIO)
+        self.assertEqual(classic_gif_ratio({"MEMEFY_CLASSIC_GIF_RATIO": "nan"}), DEFAULT_CLASSIC_GIF_RATIO)
+
+
+    def test_foreground_budget_path_skips_gif_tier(self) -> None:
+        from memefy_agent import ender as ender_mod
+
+        seen: dict[str, object] = {}
+
+        def fake_fetch(*args, **kwargs):
+            seen.update(kwargs)
+            return None, "no_valid_image_from_classic"
+
+        with patch.object(ender_mod, "fetch_remote_meme", fake_fetch):
+            ender_mod._fetch_remote_within_budget(
+                norm_mood="fixed",
+                provider="classic",
+                cache_dir=Path(tempfile.gettempdir()),
+                exclude_paths=(),
+                query=None,
+                subreddit=None,
+                seed=1,
+                http_get=None,
+                latency_budget_ms=500,
+            )
+        self.assertEqual(seen.get("gif_ratio"), 0.0)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -42,7 +42,7 @@
 2. **全畫面重繪型 TUI 的歷史捲動（scrollback）限制**：像 `agy` 這類 Ink TUI 內部只保存純文字；當新訊息把較舊的回合推離第 0 行進入終端機 scrollback 後，VT100／iTerm2 協定無法回頭改寫 scrollback 內的舊行，因此往上滑時較舊的圖片可能退回顯示為 `[memefy:...]` 標籤文字（當前可見畫面內的最新圖片則正常顯示）。
 3. **重繪時的短暫閃爍**：每當輸入框換行、開啟 `/` 選單或 TUI 觸發全畫面重繪時，宿主 CLI 會先畫出原始標籤文字，再由 `memefy-wrap` 於 ~25ms 後補畫回圖片，視覺上可能出現極短暫的閃動。
 4. **自動偵測與靜默保護（從 Orca 退回一般終端機不會出問題）**：
-   - `memefy-ender --host auto` 內建環境白名單：只有在偵測到 **Orca**（`ORCA_CHAT_SCRATCH_DIR`）、**原生圖片 IDE / App**（`TERM_PROGRAM=vscode|cursor|windsurf`、`ANTIGRAVITY_IDE`／`ANTIGRAVITY_APP`）、明確設定 `MEMEFY_HOST`、或明確啟用 `memefy-wrap`（`MEMEFY_WRAPPED=1`）時才輸出；其餘一般純終端機會自動回傳 `emitted: false`（`reason: unsupported_terminal`）並**完全靜默**（不印圖片、不印標籤、不寫暫存檔）。若要強制輸出可顯式指定 `--host markdown` 或 `MEMEFY_ALLOW_PLAIN_TERMINAL=1`。
+   - `memefy-ender --host auto` 內建環境白名單：只有在偵測到 **Orca**（`ORCA_CHAT_SCRATCH_DIR`）、**原生圖片 IDE / App**（`TERM_PROGRAM=vscode|cursor|windsurf`、`ANTIGRAVITY_IDE`／`ANTIGRAVITY_APP`）、明確設定 `MEMEFY_HOST`（優先於自動偵測，在 Orca 內也能強制指定其他宿主）、或明確啟用 `memefy-wrap`（`MEMEFY_WRAPPED=1`）時才輸出；其餘一般純終端機會自動回傳 `emitted: false`（`reason: unsupported_terminal`）並**完全靜默**（不印圖片、不印標籤、不寫暫存檔）。若要強制輸出可顯式指定 `--host markdown` 或 `MEMEFY_ALLOW_PLAIN_TERMINAL=1`。
    - `./scripts/install.sh` 預設**不會**修改 shell rc；即使顯式加上 `--wrap-cli`，產生的 `agy()` 函式也會在 macOS `Terminal.app` 或 `tmux` 內自動退回原始 `command agy`。
 5. **避免方式**：若希望終端機內圖片完全不受 TUI 重繪與 scrollback 影響，可改用分屏小窗 `memefy-hud` 或右上角 `memefy-wrap --mode overlay`；若要最完整的對話內嵌與捲動體驗，建議在 **Orca、Meta Muse 或支援 Markdown 圖片的 IDE / App** 中使用。
 
@@ -67,7 +67,7 @@
 3. **接公開真實反應 GIF / 迷因 API（自動快取至 `~/.memefy/cache/`）**：
    - 有設 `KLIPY_API_KEY` → 優先走 **KLIPY** 反應 GIF 搜尋
    - 有設 `GIPHY_API_KEY` → 走 **GIPHY** 反應 GIF 搜尋
-   - 兩者都沒設 → 走免 Key **`classic`**（Imgflip + Memegen 精選一眼秒懂反應圖，如 Absolute Cinema、Leonardo Cheers、Stonks、This Is Fine、Waiting Skeleton；想搜特定圖如 Giga Chad 可用 `memefy-fetch add` 存進 `~/.memefy/memes/` 或設定 `KLIPY_API_KEY`；亦可用 `--source meme-api` 顯式改抓 Reddit）
+   - 兩者都沒設 → 走免 Key **`classic`**（Imgflip + Memegen 精選一眼秒懂反應圖，如 Absolute Cinema、Leonardo Cheers、Stonks、This Is Fine、Waiting Skeleton；背景同步約 35% 會改抓免 Key 的 `r/reactiongifs` **動態 GIF** 存進快取，之後秒出，可用 `MEMEFY_CLASSIC_GIF_RATIO=0~1` 調整、設 `0` 關閉；想搜特定圖如 Giga Chad 可用 `memefy-fetch add` 存進 `~/.memefy/memes/` 或設定 `KLIPY_API_KEY`；亦可用 `--source meme-api` 顯式改抓 Reddit）
 
 ## 預期用法
 

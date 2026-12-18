@@ -276,5 +276,23 @@ class DownloadSecurityTests(unittest.TestCase):
             self.assertIsNotNone(saved_good)
 
 
+class ExplicitHostPrecedenceTests(unittest.TestCase):
+    def test_memefy_host_wins_over_orca_env(self) -> None:
+        from memefy_agent.ender import is_supported_image_host_env
+
+        env = {"ORCA_CHAT_SCRATCH_DIR": "/tmp/orca-scratch", "MEMEFY_HOST": "grok"}
+        self.assertEqual(is_supported_image_host_env(env), (True, "grok"))
+        self.assertEqual(
+            is_supported_image_host_env({"ORCA_CHAT_SCRATCH_DIR": "/tmp/orca-scratch"}),
+            (True, "orca"),
+        )
+        self.assertEqual(
+            is_supported_image_host_env(
+                {"ORCA_CHAT_SCRATCH_DIR": "/tmp/orca-scratch", "MEMEFY_HOST": "bogus"}
+            ),
+            (True, "orca"),
+        )
+
+
 if __name__ == "__main__":
     unittest.main()

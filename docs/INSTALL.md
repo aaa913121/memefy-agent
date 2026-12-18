@@ -61,7 +61,7 @@ PYTHONPATH=src python3 -m memefy_agent.preview --scenario fix_passed --env ssh -
 3. **公開 API（選配）**：
    - `export KLIPY_API_KEY=...`（於 KLIPY Developers 申請免費 key，優先作為真實反應 GIF 來源）
    - `export GIPHY_API_KEY=...`（次順位反應 GIF 來源）
-   - 未設定以上金鑰時，開啟 `--allow-online` 預設會使用免 Key 的 `classic` 經典反應圖庫（Imgflip + Memegen：Absolute Cinema、This Is Fine、Waiting Skeleton、Stonks 等；亦可用 `--source meme-api` 顯式改抓 `r/ProgrammerHumor`）。特定自選梗圖（如 Giga Chad）可用 `memefy-fetch add` 收進 `~/.memefy/memes/` 或設 `KLIPY_API_KEY` 搜動態 GIF。注意 Google Tenor 外部 API 已於 2026-06-30 停用，請改用 KLIPY 或 GIPHY。
+   - 未設定以上金鑰時，開啟 `--allow-online` 預設會使用免 Key 的 `classic` 經典反應圖庫（Imgflip + Memegen：Absolute Cinema、This Is Fine、Waiting Skeleton、Stonks 等；背景 `memefy-fetch sync` 約 35% 會改抓免 Key 的 `r/reactiongifs` 動態 GIF（單檔上限 6MB，已過濾 NSFW），`MEMEFY_CLASSIC_GIF_RATIO=0~1` 可調整比例；前台 800ms 延遲預算內只抓靜態圖；亦可用 `--source meme-api` 顯式改抓 `r/ProgrammerHumor`）。特定自選梗圖（如 Giga Chad）可用 `memefy-fetch add` 收進 `~/.memefy/memes/` 或設 `KLIPY_API_KEY` 搜動態 GIF。注意 Google Tenor 外部 API 已於 2026-06-30 停用，請改用 KLIPY 或 GIPHY。
 
 ---
 

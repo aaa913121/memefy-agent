@@ -260,11 +260,12 @@ def is_supported_image_host_env(
     broken/noisy markdown in plain terminals.
     """
     env_map = os.environ if env is None else env
-    if env_map.get("ORCA_CHAT_SCRATCH_DIR", "").strip():
-        return True, "orca"
+    # An explicit MEMEFY_HOST always wins over auto-detected hosts such as Orca.
     env_host = env_map.get("MEMEFY_HOST", "").strip().lower()
     if env_host in HOST_PROFILES:
         return True, env_host
+    if env_map.get("ORCA_CHAT_SCRATCH_DIR", "").strip():
+        return True, "orca"
     if env_map.get("MEMEFY_WRAPPED", "").strip() == "1":
         return True, "markdown"
     allow_plain = env_map.get("MEMEFY_ALLOW_PLAIN_TERMINAL", "").strip().lower()
@@ -284,7 +285,12 @@ def _resolve_host(host: str, scratch_dir: Path | str | None) -> str:
     mode = host.strip().lower()
     if mode in HOST_PROFILES:
         return mode
-    if scratch_dir is not None or os.environ.get("ORCA_CHAT_SCRATCH_DIR", "").strip():
+    if scratch_dir is not None:
+        return "orca"
+    env_host = os.environ.get("MEMEFY_HOST", "").strip().lower()
+    if env_host in HOST_PROFILES:
+        return env_host
+    if os.environ.get("ORCA_CHAT_SCRATCH_DIR", "").strip():
         return "orca"
     supported, resolved = is_supported_image_host_env()
     if supported:
@@ -332,6 +338,8 @@ def _fetch_remote_within_budget(
                 seed=seed,
                 http_get=http_get,
                 timeout=budget_sec,
+                # Multi-MB GIFs rarely fit the foreground budget; background sync fetches them.
+                gif_ratio=0.0,
             )
             outcome["fetched"] = fetched
             outcome["used"] = used

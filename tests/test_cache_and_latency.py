@@ -157,6 +157,7 @@ class CacheFirstAndLatencyTests(unittest.TestCase):
                 http_get=_fake_get,
                 catalog_cache_dir=cat_dir,
                 catalog_ttl_seconds=DEFAULT_CATALOG_TTL_SECONDS,
+                gif_ratio=0.0,
             )
             self.assertGreaterEqual(len(first), 1)
             self.assertEqual(calls, 2)
@@ -169,6 +170,7 @@ class CacheFirstAndLatencyTests(unittest.TestCase):
                 http_get=_fake_get,
                 catalog_cache_dir=cat_dir,
                 catalog_ttl_seconds=DEFAULT_CATALOG_TTL_SECONDS,
+                gif_ratio=0.0,
             )
             self.assertGreaterEqual(len(second), 1)
             self.assertEqual(calls, 2)

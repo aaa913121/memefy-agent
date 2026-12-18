@@ -29,6 +29,25 @@ DEFAULT_USER_MEME_DIR = Path.home() / ".memefy" / "memes"
 MAX_DOWNLOAD_BYTES = 8 * 1024 * 1024
 MAX_REDIRECTS = 5
 DEFAULT_CATALOG_TTL_SECONDS = 24 * 3600
+# Share of keyless `classic` lookups that first try an animated reaction GIF.
+# Override with MEMEFY_CLASSIC_GIF_RATIO (0 disables, 1 always tries GIFs first).
+DEFAULT_CLASSIC_GIF_RATIO = 0.35
+CLASSIC_GIF_SUBREDDIT = "reactiongifs"
+CLASSIC_GIF_MAX_BYTES = 6 * 1024 * 1024
+
+
+def classic_gif_ratio(env: dict[str, str] | None = None) -> float:
+    """Return the configured animated-GIF ratio for the classic provider, clamped to [0, 1]."""
+    raw = (os.environ if env is None else env).get("MEMEFY_CLASSIC_GIF_RATIO", "").strip()
+    if not raw:
+        return DEFAULT_CLASSIC_GIF_RATIO
+    try:
+        value = float(raw)
+    except ValueError:
+        return DEFAULT_CLASSIC_GIF_RATIO
+    if value != value:  # NaN
+        return DEFAULT_CLASSIC_GIF_RATIO
+    return max(0.0, min(1.0, value))
 
 MOOD_QUERIES: dict[str, str] = {
     name: spec.query for name, spec in BUILTIN_SCENARIOS.items() if spec.query
@@ -497,10 +516,36 @@ def search_classic(
     catalog_cache_dir: Path | str | None = None,
     catalog_ttl_seconds: int = DEFAULT_CATALOG_TTL_SECONDS,
     timeout: float = 10.0,
+    gif_ratio: float | None = None,
 ) -> list[RemoteMeme]:
-    """Fetch classic reaction memes from keyless Imgflip + Memegen endpoints with TTL cache."""
+    """Fetch classic reaction memes from keyless Imgflip + Memegen endpoints with TTL cache.
+
+    For a share of mood-only lookups (``gif_ratio``, default from
+    ``MEMEFY_CLASSIC_GIF_RATIO``), animated GIFs from keyless r/reactiongifs are
+    placed ahead of the static templates; static templates stay as the fallback.
+    """
     getter = http_get or default_http_get
     norm = normalize_mood(mood)
+    ratio = classic_gif_ratio() if gif_ratio is None else max(0.0, min(1.0, gif_ratio))
+    gif_candidates: list[RemoteMeme] = []
+    # Keyword queries target specific templates, so they never take the random GIF tier.
+    gif_rng = random.Random(f"classic-gif-{seed}") if seed is not None else random.Random()
+    if not query and ratio > 0 and gif_rng.random() < ratio:
+        try:
+            gif_candidates = [
+                item
+                for item in search_meme_api(
+                    norm,
+                    subreddit=CLASSIC_GIF_SUBREDDIT,
+                    count=10,
+                    http_get=getter,
+                    timeout=timeout,
+                )
+                if urllib.parse.urlsplit(item.url).path.lower().endswith(".gif")
+            ]
+        except Exception:  # noqa: BLE001 - the GIF tier is best-effort only
+            gif_candidates = []
+        gif_rng.shuffle(gif_candidates)
     effective_catalog_dir: Path | None = None
     if catalog_cache_dir is not None:
         effective_catalog_dir = Path(catalog_cache_dir).expanduser()
@@ -543,6 +588,9 @@ def search_classic(
             random.Random(seed).shuffle(deduped)
         else:
             random.shuffle(deduped)
+    if gif_candidates:
+        gif_urls = {item.url for item in gif_candidates}
+        deduped = gif_candidates + [item for item in deduped if item.url not in gif_urls]
     return deduped
 
 
@@ -747,8 +795,13 @@ def fetch_remote_meme(
     http_get: HttpGetFn | None = None,
     timeout: float = 10.0,
     catalog_cache_dir: Path | str | None = None,
+    gif_ratio: float | None = None,
 ) -> tuple[MemeFile | None, str | None]:
-    """Fetch and locally cache one verified real meme from KLIPY, GIPHY, classic, or meme-api."""
+    """Fetch and locally cache one verified real meme from KLIPY, GIPHY, classic, or meme-api.
+
+    ``gif_ratio`` overrides the classic provider's animated-GIF share (``None`` uses
+    ``MEMEFY_CLASSIC_GIF_RATIO``); latency-budgeted foreground callers pass ``0``.
+    """
     norm = normalize_mood(mood)
     mode = provider.strip().lower()
     klipy_key = os.environ.get("KLIPY_API_KEY", "").strip()
@@ -788,6 +841,7 @@ def fetch_remote_meme(
             http_get=http_get,
             catalog_cache_dir=effective_cat_dir,
             timeout=timeout,
+            gif_ratio=gif_ratio,
         )
     elif chosen == "meme-api":
         candidates = search_meme_api(
@@ -810,8 +864,13 @@ def fetch_remote_meme(
     for candidate in candidates:
         if candidate.url in excluded_urls:
             continue
+        cap = (
+            CLASSIC_GIF_MAX_BYTES
+            if chosen == "classic" and candidate.provider == "meme-api"
+            else MAX_DOWNLOAD_BYTES
+        )
         saved = download_and_save_meme(
-            candidate, target_cache, http_get=http_get, timeout=timeout
+            candidate, target_cache, http_get=http_get, max_bytes=cap, timeout=timeout
         )
         if saved is None or saved.path in excluded_files:
             continue
