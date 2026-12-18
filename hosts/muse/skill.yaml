@@ -1,0 +1,29 @@
+name: memefy-agent
+version: "0.5.0"
+host: muse
+entry: SKILL.md
+description: >-
+  Enabled by default (Image-First) for greetings, chat, and work replies.
+  Emits compact mobile-friendly meme cards (<= 240x180px, <= 150KB thumbnails)
+  from workspace-local cache/pool and obeys all hard silent gates.
+
+defaults:
+  mode: on
+  images: on
+  text_persona: off
+  display_max_width: 240
+  display_max_height: 180
+  latency_budget_ms: 800
+
+workspace_paths:
+  repo_dir: ./memefy-agent
+  meme_dir: ./.memefy/memes
+  cache_dir: ./.memefy/cache
+  thumb_dir: ./.memefy/thumbs
+
+silent_gates:
+  - pure_code_or_structured
+  - security_high_risk
+  - permission_or_release_boundary
+  - idle_no_event
+  - repeated_same_error

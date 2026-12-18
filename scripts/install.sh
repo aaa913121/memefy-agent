@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-WRAP_CLI=1
+WRAP_CLI=0
 for arg in "$@"; do
   case "${arg}" in
+    --wrap-cli) WRAP_CLI=1 ;;
     --no-wrap-cli) WRAP_CLI=0 ;;
     *)
       echo "Unknown option: ${arg}" >&2
@@ -20,6 +21,8 @@ SKILLS_DIR="${HOME}/.agents/skills"
 MEME_BASE="${HOME}/.memefy/memes"
 
 mkdir -p "${BIN_DIR}" "${SKILLS_DIR}" \
+  "${MEME_BASE}/greeting" "${MEME_BASE}/chat" "${MEME_BASE}/thinking" \
+  "${MEME_BASE}/thanks" "${MEME_BASE}/laugh" "${MEME_BASE}/farewell" \
   "${MEME_BASE}/fixed" "${MEME_BASE}/broken" "${MEME_BASE}/waiting" "${MEME_BASE}/claimed"
 
 ln -sfn "${REPO_ROOT}/skills/memefy-agent/scripts/memefy-ender" "${BIN_DIR}/memefy-ender"
@@ -36,7 +39,7 @@ echo "  - ${BIN_DIR}/memefy-watch -> ${REPO_ROOT}/skills/memefy-agent/scripts/me
 echo "  - ${BIN_DIR}/memefy-hud -> ${REPO_ROOT}/skills/memefy-agent/scripts/memefy-hud"
 echo "  - ${BIN_DIR}/memefy-wrap -> ${REPO_ROOT}/skills/memefy-agent/scripts/memefy-wrap"
 echo "  - ${SKILLS_DIR}/memefy-agent -> ${REPO_ROOT}/skills/memefy-agent"
-echo "  - ${MEME_BASE}/{fixed,broken,waiting,claimed}"
+echo "  - ${MEME_BASE}/{greeting,chat,thinking,thanks,laugh,farewell,fixed,broken,waiting,claimed}"
 
 if [ "${WRAP_CLI}" -eq 1 ]; then
   ZSHRC="${ZDOTDIR:-$HOME}/.zshrc"
@@ -50,8 +53,7 @@ if [ "${WRAP_CLI}" -eq 1 ]; then
   touch "${RC_FILE}"
 
   MARKER="# >>> memefy-agent cli wrap >>>"
-  if ! grep -Fq "${MARKER}" "${RC_FILE}"; then
-    cat >> "${RC_FILE}" <<'EOF'
+  SNIPPET=$(cat <<'EOF'
 
 # >>> memefy-agent cli wrap >>>
 agy() {
@@ -63,11 +65,18 @@ agy() {
 }
 # <<< memefy-agent cli wrap <<<
 EOF
+)
+  if ! grep -Fq "${MARKER}" "${RC_FILE}"; then
+    echo "Appending the following wrapper snippet to ${RC_FILE}:"
+    printf '%s\n' "${SNIPPET}"
+    printf '%s\n' "${SNIPPET}" >> "${RC_FILE}"
     echo "Added transparent 'agy' wrapper to ${RC_FILE}"
   else
     echo "Transparent 'agy' wrapper already present in ${RC_FILE}"
   fi
   echo "Run 'source ${RC_FILE}' (or open a new terminal) so typing 'agy' enables inline memes automatically."
+else
+  echo "Shell rc untouched (opt-in with './scripts/install.sh --wrap-cli' if you want automatic 'agy' inline meme wrapping)."
 fi
 
 case ":${PATH}:" in

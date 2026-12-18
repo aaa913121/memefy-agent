@@ -7,7 +7,14 @@ import os
 from pathlib import Path
 import random
 import re
-from typing import Collection, Sequence
+from typing import Collection, Mapping, Sequence
+
+from memefy_agent.image_info import read_image_dimensions
+from memefy_agent.scenarios import (
+    BUILTIN_SCENARIOS,
+    ScenarioSpec,
+    resolve_scenario_name,
+)
 
 IMAGE_EXTENSIONS = frozenset(
     {".png", ".jpg", ".jpeg", ".gif", ".webp", ".avif", ".bmp", ".svg"}
@@ -15,42 +22,7 @@ IMAGE_EXTENSIONS = frozenset(
 DEFAULT_MAX_IMAGE_BYTES = 8 * 1024 * 1024
 
 TAG_ALIASES: dict[str, tuple[str, ...]] = {
-    "fixed": (
-        "fixed",
-        "fix_passed",
-        "done",
-        "pass",
-        "passed",
-        "success",
-        "solved",
-        "shipped",
-        "lgtm",
-    ),
-    "broken": (
-        "broken",
-        "test_failed",
-        "fail",
-        "failed",
-        "bug",
-        "error",
-        "crash",
-        "panic",
-    ),
-    "waiting": (
-        "waiting",
-        "blocked",
-        "handoff_delivered",
-        "pending",
-        "loading",
-        "slow",
-    ),
-    "claimed": (
-        "claimed",
-        "handoff_claimed",
-        "started",
-        "onit",
-        "letsgo",
-    ),
+    name: spec.aliases for name, spec in BUILTIN_SCENARIOS.items()
 }
 
 _ALIAS_TO_CANONICAL: dict[str, str] = {
@@ -73,10 +45,12 @@ class MemeFile:
     alt: str
 
 
-def normalize_mood(mood: str) -> str:
+def normalize_mood(
+    mood: str,
+    scenarios: Mapping[str, ScenarioSpec] | None = None,
+) -> str:
     """Map mood aliases (e.g. 'fix_passed', 'done') to canonical tags or custom names."""
-    cleaned = mood.strip().lower()
-    return _ALIAS_TO_CANONICAL.get(cleaned, cleaned)
+    return resolve_scenario_name(mood, scenarios)
 
 
 def default_meme_dirs(repo_root: Path | None = None) -> list[Path]:
@@ -92,9 +66,12 @@ def default_meme_dirs(repo_root: Path | None = None) -> list[Path]:
     result: list[Path] = []
     seen: set[str] = set()
     for candidate in candidates:
-        if not candidate.exists() or not candidate.is_dir():
+        try:
+            if not candidate.exists() or not candidate.is_dir():
+                continue
+            key = str(candidate.resolve())
+        except OSError:
             continue
-        key = str(candidate.resolve())
         if key not in seen:
             seen.add(key)
             result.append(candidate)
@@ -160,7 +137,7 @@ def scan_meme_dirs(
     *,
     max_file_bytes: int = DEFAULT_MAX_IMAGE_BYTES,
 ) -> list[MemeFile]:
-    """Scan local meme directories up to 2 levels deep without external config."""
+    """Scan local meme directories up to 3 levels deep without external config."""
     roots = (
         [Path(d).expanduser() for d in dirs]
         if dirs is not None
@@ -170,10 +147,10 @@ def scan_meme_dirs(
     seen_paths: set[str] = set()
 
     for root in roots:
-        if not root.exists() or not root.is_dir():
-            continue
-        root_resolved = root.resolve()
         try:
+            if not root.exists() or not root.is_dir():
+                continue
+            root_resolved = root.resolve()
             children = sorted(root.iterdir(), key=lambda p: p.name.lower())
         except OSError:
             continue
@@ -194,6 +171,8 @@ def scan_meme_dirs(
                 except (OSError, ValueError):
                     continue
                 for sub in sub_entries:
+                    if sub.name.startswith("."):
+                        continue
                     if sub.is_file():
                         meme = _scan_single_file(
                             sub, root_resolved, child.name, max_file_bytes
@@ -201,6 +180,24 @@ def scan_meme_dirs(
                         if meme and meme.path not in seen_paths:
                             seen_paths.add(meme.path)
                             results.append(meme)
+                    elif sub.is_dir():
+                        try:
+                            nested_resolved = sub.resolve()
+                            nested_resolved.relative_to(root_resolved)
+                            nested_entries = sorted(
+                                sub.iterdir(), key=lambda p: p.name.lower()
+                            )
+                        except (OSError, ValueError):
+                            continue
+                        for nested in nested_entries:
+                            if nested.name.startswith(".") or not nested.is_file():
+                                continue
+                            meme = _scan_single_file(
+                                nested, root_resolved, sub.name, max_file_bytes
+                            )
+                            if meme and meme.path not in seen_paths:
+                                seen_paths.add(meme.path)
+                                results.append(meme)
     return results
 
 
@@ -211,6 +208,8 @@ def pick_meme(
     exclude_paths: Collection[str] = (),
     seed: int | None = None,
     allow_repeat: bool = False,
+    prefer_landscape: bool = False,
+    feedback_map: Mapping[str, str] | None = None,
 ) -> MemeFile | None:
     """Pick a meme matching the mood/tag while avoiding recently excluded files."""
     raw = mood.strip().lower()
@@ -234,6 +233,28 @@ def pick_meme(
     candidates = unexcluded if unexcluded else (matches if allow_repeat else [])
     if not candidates:
         return None
+
+    if feedback_map:
+        non_disliked = [m for m in candidates if feedback_map.get(m.path) != "dislike"]
+        if non_disliked:
+            candidates = non_disliked
+
+    if prefer_landscape and len(candidates) > 1:
+        landscape: list[MemeFile] = []
+        for item in candidates:
+            dims = read_image_dimensions(item.path)
+            if dims is not None and dims[0] > dims[1]:
+                landscape.append(item)
+        if landscape:
+            candidates = landscape
+
+    if feedback_map and len(candidates) > 1:
+        weighted: list[MemeFile] = []
+        for item in candidates:
+            weighted.append(item)
+            if feedback_map.get(item.path) == "like":
+                weighted.append(item)
+        candidates = weighted
 
     if seed is not None:
         return random.Random(seed).choice(candidates)

@@ -6,9 +6,20 @@ import argparse
 import json
 import os
 from pathlib import Path
+import subprocess
 import sys
 
-from memefy_agent.library import normalize_mood
+from memefy_agent.config import write_default_config
+from memefy_agent.history import record_feedback
+from memefy_agent.library import normalize_mood, scan_meme_dirs
+from memefy_agent.scenarios import (
+    default_scenarios_file,
+    init_scenarios_file,
+    load_scenarios,
+    remove_scenario_override,
+    set_scenario_enabled,
+    upsert_scenario,
+)
 from memefy_agent.sources import (
     DEFAULT_CACHE_DIR,
     DEFAULT_USER_MEME_DIR,
@@ -50,7 +61,17 @@ def build_parser() -> argparse.ArgumentParser:
         "sync",
         help="Fetch trending memes/GIFs offline into your local meme directory.",
     )
-    p_sync.add_argument("--mood", required=True, help="Mood tag to sync.")
+    p_sync.add_argument("--mood", default=None, help="Mood tag to sync.")
+    p_sync.add_argument(
+        "--all",
+        action="store_true",
+        help="Sync all enabled scenarios up to --count memes each.",
+    )
+    p_sync.add_argument(
+        "--background",
+        action="store_true",
+        help="Run sync in a detached background process and exit immediately.",
+    )
     p_sync.add_argument(
         "--provider",
         choices=("auto", "classic", "klipy", "giphy", "meme-api"),
@@ -66,6 +87,62 @@ def build_parser() -> argparse.ArgumentParser:
     p_prune.add_argument("--cache-dir", default=str(DEFAULT_CACHE_DIR))
     p_prune.add_argument("--ttl-days", type=int, default=30)
     p_prune.add_argument("--max-mb", type=float, default=100.0)
+
+    p_scen = sub.add_parser(
+        "scenarios",
+        help="List, initialize, or customize preset and custom meme scenarios.",
+    )
+    scen_sub = p_scen.add_subparsers(dest="scenarios_command", required=True)
+
+    p_scen_list = scen_sub.add_parser("list", help="List all effective scenarios.")
+    p_scen_list.add_argument("--config", default=None, help="Path to scenarios.json.")
+
+    p_scen_init = scen_sub.add_parser("init", help="Write a starter scenarios.json.")
+    p_scen_init.add_argument("--config", default=None, help="Path to scenarios.json.")
+    p_scen_init.add_argument(
+        "--force", action="store_true", help="Overwrite existing scenarios.json."
+    )
+
+    p_scen_set = scen_sub.add_parser(
+        "set", help="Create or update a scenario in scenarios.json."
+    )
+    p_scen_set.add_argument("name", help="Scenario key (e.g. greeting, coffee_break).")
+    p_scen_set.add_argument("--label", default=None, help="Human-readable description.")
+    p_scen_set.add_argument(
+        "--aliases", default=None, help="Comma-separated aliases (e.g. hi,hello,妳好)."
+    )
+    p_scen_set.add_argument("--query", default=None, help="Search query for KLIPY/GIPHY.")
+    p_scen_set.add_argument("--subreddit", default=None, help="Subreddit for meme-api.")
+    p_scen_set.add_argument("--category", default=None, help="Category (chat/work/custom).")
+    state_grp = p_scen_set.add_mutually_exclusive_group()
+    state_grp.add_argument("--enabled", action="store_true", help="Enable this scenario.")
+    state_grp.add_argument("--disabled", action="store_true", help="Disable this scenario.")
+    p_scen_set.add_argument("--config", default=None, help="Path to scenarios.json.")
+
+    p_scen_en = scen_sub.add_parser("enable", help="Enable a scenario.")
+    p_scen_en.add_argument("name", help="Scenario key to enable.")
+    p_scen_en.add_argument("--config", default=None, help="Path to scenarios.json.")
+
+    p_scen_dis = scen_sub.add_parser("disable", help="Disable a scenario.")
+    p_scen_dis.add_argument("name", help="Scenario key to disable.")
+    p_scen_dis.add_argument("--config", default=None, help="Path to scenarios.json.")
+
+    p_scen_rm = scen_sub.add_parser(
+        "remove", help="Remove a custom scenario or reset a preset override."
+    )
+    p_scen_rm.add_argument("name", help="Scenario key to remove/reset.")
+    p_scen_rm.add_argument("--config", default=None, help="Path to scenarios.json.")
+
+    p_cfg = sub.add_parser("config", help="Manage ~/.memefy/config.toml.")
+    cfg_sub = p_cfg.add_subparsers(dest="config_command", required=True)
+    p_cfg_init = cfg_sub.add_parser("init", help="Write starter config.toml.")
+    p_cfg_init.add_argument("--config", default=None, help="Path to config.toml.")
+    p_cfg_init.add_argument("--force", action="store_true", help="Overwrite existing config.")
+
+    p_fb = sub.add_parser("feedback", help="Record like/dislike/clear feedback for a meme.")
+    p_fb.add_argument("vote", choices=("like", "dislike", "clear"), help="Feedback vote.")
+    p_fb.add_argument("path", help="Local meme file path.")
+    p_fb.add_argument("--history-file", default=None, help="Path to history.json.")
 
     return parser
 
@@ -99,30 +176,71 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.command == "sync":
+        if not args.all and not args.mood:
+            parser.error("--mood or --all is required for sync")
         dest = Path(args.dest).expanduser() if args.dest else _default_dest()
+        if args.background:
+            raw_argv = list(argv) if argv is not None else sys.argv[1:]
+            bg_argv = [a for a in raw_argv if a != "--background"]
+            proc = subprocess.Popen(
+                [sys.executable, "-m", "memefy_agent.fetch", *bg_argv],
+                start_new_session=True,
+                stdin=subprocess.DEVNULL,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+            )
+            sys.stdout.write(
+                json.dumps(
+                    {
+                        "ok": True,
+                        "background": True,
+                        "pid": proc.pid,
+                        "all": bool(args.all),
+                        "mood": normalize_mood(args.mood) if args.mood else None,
+                    },
+                    ensure_ascii=False,
+                    indent=2,
+                )
+                + "\n"
+            )
+            return 0
+
+        if args.all:
+            scenarios = load_scenarios()
+            target_moods = [
+                spec.name for spec in scenarios.values() if spec.enabled
+            ]
+        else:
+            target_moods = [normalize_mood(args.mood)]
+
+        existing = scan_meme_dirs([dest])
         saved_paths: list[str] = []
         used_providers: list[str] = []
-        seen_paths: set[str] = set()
-        for _ in range(max(1, args.count)):
-            meme, prov = fetch_remote_meme(
-                args.mood,
-                provider=args.provider,
-                cache_dir=dest,
-                exclude_paths=seen_paths,
-                query=args.query,
-                subreddit=args.subreddit,
-            )
-            if meme is None:
-                break
-            if meme.path not in seen_paths:
-                seen_paths.add(meme.path)
-                saved_paths.append(meme.path)
-                if prov:
-                    used_providers.append(prov)
+        seen_paths: set[str] = {m.path for m in existing}
+        for target_mood in target_moods:
+            existing_count = sum(1 for m in existing if target_mood in m.tags)
+            needed = max(0, args.count - existing_count)
+            for _ in range(needed):
+                meme, prov = fetch_remote_meme(
+                    target_mood,
+                    provider=args.provider,
+                    cache_dir=dest,
+                    exclude_paths=seen_paths,
+                    query=args.query if not args.all else None,
+                    subreddit=args.subreddit if not args.all else None,
+                )
+                if meme is None:
+                    break
+                if meme.path not in seen_paths:
+                    seen_paths.add(meme.path)
+                    saved_paths.append(meme.path)
+                    if prov:
+                        used_providers.append(prov)
         sys.stdout.write(
             json.dumps(
                 {
-                    "mood": normalize_mood(args.mood),
+                    "mood": target_moods[0] if len(target_moods) == 1 else "all",
+                    "moods": target_moods,
                     "saved_count": len(saved_paths),
                     "saved": saved_paths,
                     "providers": used_providers,
@@ -141,6 +259,93 @@ def main(argv: list[str] | None = None) -> int:
             max_mb=args.max_mb,
         )
         sys.stdout.write(json.dumps(res, ensure_ascii=False, indent=2) + "\n")
+        return 0
+
+    if args.command == "scenarios":
+        cfg_path = (
+            Path(args.config).expanduser()
+            if getattr(args, "config", None)
+            else default_scenarios_file()
+        )
+        sc_cmd = args.scenarios_command
+        if sc_cmd == "list":
+            loaded = load_scenarios(args.config)
+            out = {
+                "config": str(cfg_path),
+                "scenarios": [spec.to_dict() for spec in loaded.values()],
+            }
+            sys.stdout.write(json.dumps(out, ensure_ascii=False, indent=2) + "\n")
+            return 0
+        if sc_cmd == "init":
+            written = init_scenarios_file(cfg_path, overwrite=args.force)
+            sys.stdout.write(
+                json.dumps({"ok": True, "config": str(written)}, ensure_ascii=False, indent=2)
+                + "\n"
+            )
+            return 0
+        if sc_cmd == "set":
+            enabled_val: bool | None = None
+            if args.enabled:
+                enabled_val = True
+            elif args.disabled:
+                enabled_val = False
+            aliases_list = (
+                [a.strip() for a in args.aliases.split(",") if a.strip()]
+                if args.aliases is not None
+                else None
+            )
+            spec = upsert_scenario(
+                cfg_path,
+                args.name,
+                label=args.label,
+                aliases=aliases_list,
+                query=args.query,
+                subreddit=args.subreddit,
+                enabled=enabled_val,
+                category=args.category,
+            )
+            sys.stdout.write(
+                json.dumps(
+                    {"ok": True, "config": str(cfg_path), "scenario": spec.to_dict()},
+                    ensure_ascii=False,
+                    indent=2,
+                )
+                + "\n"
+            )
+            return 0
+        if sc_cmd in ("enable", "disable"):
+            spec = set_scenario_enabled(cfg_path, args.name, sc_cmd == "enable")
+            sys.stdout.write(
+                json.dumps(
+                    {"ok": True, "config": str(cfg_path), "scenario": spec.to_dict()},
+                    ensure_ascii=False,
+                    indent=2,
+                )
+                + "\n"
+            )
+            return 0
+        if sc_cmd == "remove":
+            removed = remove_scenario_override(cfg_path, args.name)
+            sys.stdout.write(
+                json.dumps(
+                    {"ok": True, "removed": removed, "name": args.name.strip().lower()},
+                    ensure_ascii=False,
+                    indent=2,
+                )
+                + "\n"
+            )
+            return 0
+
+    if args.command == "config" and args.config_command == "init":
+        written = write_default_config(args.config, force=args.force)
+        sys.stdout.write(
+            json.dumps({"ok": True, "config": str(written)}, ensure_ascii=False, indent=2) + "\n"
+        )
+        return 0
+
+    if args.command == "feedback":
+        res = record_feedback(args.path, args.vote, history_file=args.history_file)
+        sys.stdout.write(json.dumps({"ok": True, **res}, ensure_ascii=False, indent=2) + "\n")
         return 0
 
     return 1

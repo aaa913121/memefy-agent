@@ -1,0 +1,619 @@
+"""Preset and user-customizable meme scenarios for general chat and work replies."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+import json
+import os
+from pathlib import Path
+import tempfile
+from typing import Any, Mapping, Sequence
+
+DEFAULT_SCENARIOS_FILE = Path.home() / ".memefy" / "scenarios.json"
+SCENARIOS_SCHEMA_VERSION = 1
+
+
+@dataclass(frozen=True)
+class ScenarioSpec:
+    """Definition of a meme scenario (preset or user-customized)."""
+
+    name: str
+    label: str
+    category: str = "custom"
+    enabled: bool = True
+    aliases: tuple[str, ...] = ()
+    query: str = ""
+    subreddit: str = "memes"
+    imgflip_ids: tuple[str, ...] = ()
+    memegen_ids: tuple[str, ...] = ()
+
+    def to_dict(self) -> dict[str, Any]:
+        """Serialize scenario specification to a JSON-compatible dictionary."""
+        return {
+            "name": self.name,
+            "label": self.label,
+            "category": self.category,
+            "enabled": self.enabled,
+            "aliases": list(self.aliases),
+            "query": self.query,
+            "subreddit": self.subreddit,
+            "imgflip_ids": list(self.imgflip_ids),
+            "memegen_ids": list(self.memegen_ids),
+        }
+
+
+BUILTIN_SCENARIOS: dict[str, ScenarioSpec] = {
+    # General chat & everyday conversation presets
+    "greeting": ScenarioSpec(
+        name="greeting",
+        label="打招呼／問候",
+        category="chat",
+        enabled=True,
+        aliases=(
+            "greeting",
+            "greet",
+            "hello",
+            "hi",
+            "hey",
+            "welcome",
+            "morning",
+            "打招呼",
+            "你好",
+            "妳好",
+        ),
+        query="hello wave hi",
+        subreddit="wholesomememes",
+        imgflip_ids=("5496396", "135256802", "259237855", "505705955"),
+        memegen_ids=("cheers", "doge", "feelsgood", "nice"),
+    ),
+    "chat": ScenarioSpec(
+        name="chat",
+        label="一般閒聊／日常互動",
+        category="chat",
+        enabled=True,
+        aliases=(
+            "chat",
+            "casual",
+            "smalltalk",
+            "chill",
+            "vibe",
+            "talk",
+            "閒聊",
+            "聊天",
+        ),
+        query="chill vibe nodding",
+        subreddit="memes",
+        imgflip_ids=("259237855", "129242436", "181913649", "131087935", "87743020"),
+        memegen_ids=("drake", "doge", "kermit", "fry"),
+    ),
+    "thinking": ScenarioSpec(
+        name="thinking",
+        label="思考／討論／疑問",
+        category="chat",
+        enabled=True,
+        aliases=(
+            "thinking",
+            "think",
+            "hmm",
+            "idea",
+            "question",
+            "brainstorm",
+            "curious",
+            "ponder",
+            "思考",
+            "疑問",
+        ),
+        query="thinking hmm curious",
+        subreddit="memes",
+        imgflip_ids=("89370399", "61520", "102156234", "247375501", "87743020"),
+        memegen_ids=("fry", "rollsafe", "aliens", "philosoraptor"),
+    ),
+    "thanks": ScenarioSpec(
+        name="thanks",
+        label="感謝／稱讚／認同",
+        category="chat",
+        enabled=True,
+        aliases=(
+            "thanks",
+            "thank",
+            "thx",
+            "appreciate",
+            "nice",
+            "awesome",
+            "agree",
+            "謝謝",
+            "感謝",
+        ),
+        query="thank you appreciate cheers",
+        subreddit="wholesomememes",
+        imgflip_ids=("5496396", "135256802", "505705955", "181913649"),
+        memegen_ids=("cheers", "feelsgood", "nice", "stonks"),
+    ),
+    "laugh": ScenarioSpec(
+        name="laugh",
+        label="搞笑／吐槽／覺得好笑",
+        category="chat",
+        enabled=True,
+        aliases=(
+            "laugh",
+            "funny",
+            "lol",
+            "haha",
+            "joke",
+            "roast",
+            "comedy",
+            "好笑",
+            "搞笑",
+        ),
+        query="laughing funny lol",
+        subreddit="memes",
+        imgflip_ids=("259237855", "188390779", "155067746", "148909805", "101470"),
+        memegen_ids=("leo", "pikachu", "doge", "bongo"),
+    ),
+    "farewell": ScenarioSpec(
+        name="farewell",
+        label="道別／晚安／下班",
+        category="chat",
+        enabled=True,
+        aliases=(
+            "farewell",
+            "bye",
+            "goodbye",
+            "gn",
+            "goodnight",
+            "seeya",
+            "later",
+            "再見",
+            "下班",
+            "晚安",
+        ),
+        query="goodbye wave see you",
+        subreddit="wholesomememes",
+        imgflip_ids=("99683372", "5496396", "80707627", "505705955"),
+        memegen_ids=("cheers", "pablo", "feelsgood"),
+    ),
+    # Engineering & work presets
+    "fixed": ScenarioSpec(
+        name="fixed",
+        label="修好／測試通過／任務完成",
+        category="work",
+        enabled=True,
+        aliases=(
+            "fixed",
+            "fix_passed",
+            "done",
+            "pass",
+            "passed",
+            "success",
+            "solved",
+            "lgtm",
+        ),
+        query="celebration victory",
+        subreddit="ProgrammerHumor",
+        imgflip_ids=(
+            "505705955",
+            "5496396",
+            "259237855",
+            "166969924",
+            "133946291",
+            "135256802",
+            "181913649",
+            "226297822",
+        ),
+        memegen_ids=("stonks", "success", "cheers", "saltbae", "feelsgood", "nice"),
+    ),
+    "broken": ScenarioSpec(
+        name="broken",
+        label="報錯／測試失敗／撞牆",
+        category="work",
+        enabled=True,
+        aliases=(
+            "broken",
+            "test_failed",
+            "fail",
+            "failed",
+            "bug",
+            "error",
+            "crash",
+            "panic",
+        ),
+        query="this is fine panic",
+        subreddit="ProgrammerHumor",
+        imgflip_ids=("55311130", "27813981", "155067746", "148909805", "97984", "61520"),
+        memegen_ids=("fine", "harold", "pikachu", "cryingfloor", "grumpycat"),
+    ),
+    "waiting": ScenarioSpec(
+        name="waiting",
+        label="等待／阻塞／交接未領",
+        category="work",
+        enabled=True,
+        aliases=(
+            "waiting",
+            "blocked",
+            "handoff_delivered",
+            "pending",
+            "loading",
+            "slow",
+        ),
+        query="waiting skeleton",
+        subreddit="ProgrammerHumor",
+        imgflip_ids=("4087833", "80707627", "67452763", "316466202", "99683372"),
+        memegen_ids=("pablo", "squidward", "cat-inside"),
+    ),
+    "claimed": ScenarioSpec(
+        name="claimed",
+        label="已接手／開工",
+        category="work",
+        enabled=True,
+        aliases=("claimed", "handoff_claimed", "started", "onit", "letsgo"),
+        query="thumbs up lets go",
+        subreddit="ProgrammerHumor",
+        imgflip_ids=("29562797", "135256802", "505705955", "342785297", "89370399"),
+        memegen_ids=("captain", "bongo", "stonks"),
+    ),
+    "merge_conflict": ScenarioSpec(
+        name="merge_conflict",
+        label="合併衝突／Git 地獄",
+        category="work",
+        enabled=True,
+        aliases=("merge_conflict", "conflict", "rebase", "git_conflict", "合併衝突"),
+        query="git merge conflict panic",
+        subreddit="ProgrammerHumor",
+        imgflip_ids=("87743020", "112126428", "129242436", "438680"),
+        memegen_ids=("two-buttons", "sweating", "spiderman"),
+    ),
+    "flaky_test": ScenarioSpec(
+        name="flaky_test",
+        label="偶發失敗／時好時壞",
+        category="work",
+        enabled=True,
+        aliases=("flaky_test", "flaky", "intermittent", "heisenbug", "偶發失敗"),
+        query="confused works on my machine",
+        subreddit="ProgrammerHumor",
+        imgflip_ids=("101470", "61579", "124822590", "217743513"),
+        memegen_ids=("fry", "alienguy", "drake"),
+    ),
+    "shipped": ScenarioSpec(
+        name="shipped",
+        label="上線發布／正式交付",
+        category="work",
+        enabled=True,
+        aliases=("shipped", "ship", "deploy", "deployed", "release", "上線", "發布"),
+        query="rocket launch ship it celebration",
+        subreddit="ProgrammerHumor",
+        imgflip_ids=("505705955", "5496396", "166969924", "135256802"),
+        memegen_ids=("cheers", "stonks", "success"),
+    ),
+    "docs_done": ScenarioSpec(
+        name="docs_done",
+        label="文件寫完／補齊說明",
+        category="work",
+        enabled=True,
+        aliases=("docs_done", "docs", "readme", "changelog", "documented", "文件"),
+        query="writing documentation relief",
+        subreddit="ProgrammerHumor",
+        imgflip_ids=("181913649", "131087935", "222403160"),
+        memegen_ids=("nice", "feelsgood", "leo"),
+    ),
+    "refactor_done": ScenarioSpec(
+        name="refactor_done",
+        label="重構完成／程式碼變乾淨",
+        category="work",
+        enabled=True,
+        aliases=("refactor_done", "refactor", "cleanup", "clean_code", "重構"),
+        query="clean tidy satisfying relief",
+        subreddit="ProgrammerHumor",
+        imgflip_ids=("133946291", "181913649", "259237855"),
+        memegen_ids=("feelsgood", "nice", "stonks"),
+    ),
+}
+
+
+def _clean_name(raw: str) -> str:
+    return raw.strip().lower()
+
+
+def _dedupe_tokens(tokens: Sequence[str], *, ensure_first: str | None = None) -> tuple[str, ...]:
+    ordered: list[str] = []
+    seen: set[str] = set()
+    if ensure_first:
+        tok = ensure_first.strip().lower()
+        if tok:
+            seen.add(tok)
+            ordered.append(tok)
+    for item in tokens:
+        if not isinstance(item, str):
+            continue
+        tok = item.strip().lower()
+        if tok and tok not in seen:
+            seen.add(tok)
+            ordered.append(tok)
+    return tuple(ordered)
+
+
+def default_scenarios_file(repo_root: Path | None = None) -> Path:
+    """Return the active user scenarios configuration path."""
+    del repo_root  # Reserved for API parity with find_readable_scenarios_file.
+    env_file = os.environ.get("MEMEFY_SCENARIOS_FILE", "").strip()
+    if env_file:
+        return Path(env_file).expanduser()
+    return DEFAULT_SCENARIOS_FILE
+
+
+def find_readable_scenarios_file(
+    config_path: Path | str | None = None,
+    repo_root: Path | None = None,
+) -> Path | None:
+    """Locate the first readable scenarios.json without raising on permission errors."""
+    candidates: list[Path] = []
+    if config_path is not None:
+        candidates.append(Path(config_path).expanduser())
+    else:
+        env_file = os.environ.get("MEMEFY_SCENARIOS_FILE", "").strip()
+        if env_file:
+            candidates.append(Path(env_file).expanduser())
+        candidates.append(DEFAULT_SCENARIOS_FILE)
+        root = repo_root if repo_root is not None else Path(__file__).resolve().parents[2]
+        candidates.append(root / "scenarios.json")
+
+    for candidate in candidates:
+        try:
+            if candidate.exists() and candidate.is_file():
+                return candidate
+        except OSError:
+            continue
+    return None
+
+
+def _merge_scenario_spec(
+    name: str,
+    raw_override: Mapping[str, Any],
+    base: ScenarioSpec | None,
+) -> ScenarioSpec:
+    clean = _clean_name(name)
+    label = (
+        str(raw_override["label"]).strip()
+        if isinstance(raw_override.get("label"), str) and raw_override["label"].strip()
+        else (base.label if base else clean)
+    )
+    category = (
+        str(raw_override["category"]).strip().lower()
+        if isinstance(raw_override.get("category"), str) and raw_override["category"].strip()
+        else (base.category if base else "custom")
+    )
+    enabled = (
+        bool(raw_override["enabled"])
+        if isinstance(raw_override.get("enabled"), bool)
+        else (base.enabled if base else True)
+    )
+    if isinstance(raw_override.get("aliases"), (list, tuple)):
+        aliases = _dedupe_tokens(
+            [str(a) for a in raw_override["aliases"]],
+            ensure_first=clean,
+        )
+    else:
+        aliases = _dedupe_tokens(base.aliases if base else (), ensure_first=clean)
+
+    query = (
+        str(raw_override["query"]).strip()
+        if isinstance(raw_override.get("query"), str)
+        else (base.query if base else clean)
+    )
+    subreddit = (
+        str(raw_override["subreddit"]).strip()
+        if isinstance(raw_override.get("subreddit"), str) and raw_override["subreddit"].strip()
+        else (base.subreddit if base else "memes")
+    )
+    imgflip_ids = (
+        tuple(str(x).strip() for x in raw_override["imgflip_ids"] if str(x).strip())
+        if isinstance(raw_override.get("imgflip_ids"), (list, tuple))
+        else (base.imgflip_ids if base else ())
+    )
+    memegen_ids = (
+        tuple(str(x).strip() for x in raw_override["memegen_ids"] if str(x).strip())
+        if isinstance(raw_override.get("memegen_ids"), (list, tuple))
+        else (base.memegen_ids if base else ())
+    )
+    return ScenarioSpec(
+        name=clean,
+        label=label,
+        category=category,
+        enabled=enabled,
+        aliases=aliases,
+        query=query,
+        subreddit=subreddit,
+        imgflip_ids=imgflip_ids,
+        memegen_ids=memegen_ids,
+    )
+
+
+def load_scenarios(
+    config_path: Path | str | None = None,
+    *,
+    repo_root: Path | None = None,
+) -> dict[str, ScenarioSpec]:
+    """Load built-in scenarios merged with user overrides/custom scenarios."""
+    merged: dict[str, ScenarioSpec] = dict(BUILTIN_SCENARIOS)
+    target = find_readable_scenarios_file(config_path, repo_root=repo_root)
+    if target is None:
+        return merged
+
+    try:
+        payload = json.loads(target.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+        return merged
+
+    if not isinstance(payload, dict):
+        return merged
+    raw_scenarios = payload.get("scenarios")
+    if not isinstance(raw_scenarios, dict):
+        return merged
+
+    for raw_name, raw_obj in raw_scenarios.items():
+        if not isinstance(raw_name, str) or not isinstance(raw_obj, dict):
+            continue
+        clean = _clean_name(raw_name)
+        if not clean:
+            continue
+        merged[clean] = _merge_scenario_spec(clean, raw_obj, merged.get(clean))
+    return merged
+
+
+def resolve_scenario_name(
+    mood: str,
+    scenarios: Mapping[str, ScenarioSpec] | None = None,
+) -> str:
+    """Resolve an input mood or alias to its canonical scenario name."""
+    cleaned = _clean_name(mood)
+    if not cleaned:
+        return ""
+    table = scenarios if scenarios is not None else BUILTIN_SCENARIOS
+    if cleaned in table:
+        return cleaned
+    for canonical, spec in table.items():
+        if cleaned in spec.aliases:
+            return canonical
+    return cleaned
+
+
+def read_user_scenario_overrides(config_path: Path) -> dict[str, dict[str, Any]]:
+    """Read raw user scenario overrides from config_path (empty dict if missing/invalid)."""
+    try:
+        if not config_path.exists() or not config_path.is_file():
+            return {}
+        payload = json.loads(config_path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+        return {}
+    if not isinstance(payload, dict) or not isinstance(payload.get("scenarios"), dict):
+        return {}
+    overrides: dict[str, dict[str, Any]] = {}
+    for key, val in payload["scenarios"].items():
+        if isinstance(key, str) and key.strip() and isinstance(val, dict):
+            overrides[_clean_name(key)] = dict(val)
+    return overrides
+
+
+def write_user_scenario_overrides(
+    config_path: Path,
+    overrides: Mapping[str, Mapping[str, Any]],
+) -> Path:
+    """Atomically write user scenario overrides to config_path."""
+    target = Path(config_path).expanduser()
+    target.parent.mkdir(parents=True, exist_ok=True)
+    payload = {
+        "version": SCENARIOS_SCHEMA_VERSION,
+        "scenarios": {k: dict(v) for k, v in overrides.items()},
+    }
+    fd, tmp_name = tempfile.mkstemp(
+        prefix=".scenarios-", suffix=".json.tmp", dir=str(target.parent)
+    )
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as handle:
+            handle.write(json.dumps(payload, ensure_ascii=False, indent=2) + "\n")
+        os.replace(tmp_name, target)
+    except Exception:
+        try:
+            os.unlink(tmp_name)
+        except OSError:
+            pass
+        raise
+    return target
+
+
+def upsert_scenario(
+    config_path: Path | str,
+    name: str,
+    *,
+    label: str | None = None,
+    aliases: Sequence[str] | None = None,
+    query: str | None = None,
+    subreddit: str | None = None,
+    enabled: bool | None = None,
+    category: str | None = None,
+) -> ScenarioSpec:
+    """Create or update a scenario entry in config_path and return the merged ScenarioSpec."""
+    clean = _clean_name(name)
+    if not clean:
+        raise ValueError("Scenario name must not be empty")
+    target = Path(config_path).expanduser()
+    overrides = read_user_scenario_overrides(target)
+    entry = dict(overrides.get(clean, {}))
+    base = BUILTIN_SCENARIOS.get(clean)
+
+    if label is not None:
+        entry["label"] = label.strip()
+    elif "label" not in entry and base is None:
+        entry["label"] = clean
+
+    if category is not None:
+        entry["category"] = category.strip().lower()
+    elif "category" not in entry and base is None:
+        entry["category"] = "custom"
+
+    if aliases is not None:
+        entry["aliases"] = list(_dedupe_tokens(aliases, ensure_first=clean))
+    elif "aliases" not in entry and base is None:
+        entry["aliases"] = [clean]
+
+    if query is not None:
+        entry["query"] = query.strip()
+    elif "query" not in entry and base is None:
+        entry["query"] = clean
+
+    if subreddit is not None:
+        entry["subreddit"] = subreddit.strip()
+    elif "subreddit" not in entry and base is None:
+        entry["subreddit"] = "memes"
+
+    if enabled is not None:
+        entry["enabled"] = bool(enabled)
+    elif "enabled" not in entry and base is None:
+        entry["enabled"] = True
+
+    overrides[clean] = entry
+    write_user_scenario_overrides(target, overrides)
+    return _merge_scenario_spec(clean, entry, base)
+
+
+def set_scenario_enabled(
+    config_path: Path | str,
+    name: str,
+    enabled: bool,
+) -> ScenarioSpec:
+    """Enable or disable a preset or custom scenario in config_path."""
+    return upsert_scenario(config_path, name, enabled=enabled)
+
+
+def remove_scenario_override(config_path: Path | str, name: str) -> bool:
+    """Remove a custom scenario or reset a built-in override in config_path."""
+    clean = _clean_name(name)
+    target = Path(config_path).expanduser()
+    overrides = read_user_scenario_overrides(target)
+    if clean not in overrides:
+        return False
+    del overrides[clean]
+    write_user_scenario_overrides(target, overrides)
+    return True
+
+
+def init_scenarios_file(
+    config_path: Path | str,
+    *,
+    overwrite: bool = False,
+) -> Path:
+    """Write a starter scenarios.json populated with all built-in presets."""
+    target = Path(config_path).expanduser()
+    if target.exists() and not overwrite:
+        return target
+    starter = {
+        name: {
+            "label": spec.label,
+            "category": spec.category,
+            "enabled": spec.enabled,
+            "aliases": list(spec.aliases),
+            "query": spec.query,
+            "subreddit": spec.subreddit,
+        }
+        for name, spec in BUILTIN_SCENARIOS.items()
+    }
+    return write_user_scenario_overrides(target, starter)

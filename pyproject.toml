@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "memefy-agent"
+version = "0.5.0"
+description = "Image-First real community reaction meme skill & CLI for coding agents and chat hosts."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+thumbs = ["Pillow>=10.0"]
+
+[project.scripts]
+memefy-ender = "memefy_agent.ender:main"
+memefy-fetch = "memefy_agent.fetch:main"
+memefy-watch = "memefy_agent.watch:main"
+memefy-hud = "memefy_agent.watch:hud_main"
+memefy-wrap = "memefy_agent.wrap:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

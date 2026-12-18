@@ -71,9 +71,9 @@ def write_latest_meme(
 def read_latest_meme(state_file: Path | str | None = None) -> dict[str, Any] | None:
     """Read and validate the latest meme state record, returning None if invalid."""
     target = Path(state_file).expanduser() if state_file else default_state_file()
-    if not target.is_file():
-        return None
     try:
+        if not target.is_file():
+            return None
         data = json.loads(target.read_text(encoding="utf-8"))
     except (OSError, UnicodeDecodeError, json.JSONDecodeError):
         return None
@@ -83,7 +83,10 @@ def read_latest_meme(state_file: Path | str | None = None) -> dict[str, Any] | N
     if not isinstance(raw_path, str) or not raw_path.strip():
         return None
     meme_file = Path(raw_path).expanduser()
-    if not meme_file.is_file():
+    try:
+        if not meme_file.is_file():
+            return None
+    except OSError:
         return None
     return data
 

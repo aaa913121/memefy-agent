@@ -65,3 +65,11 @@
 | 任務三（交接已送達） | **開啟 `memefy-agent`（熱血隊友）** | 原始未啟用（`off`） |
 
 </details>
+
+---
+
+## v0.5 實機盲測與公開版預設結論（2026-12-18）
+
+- **小圖體感**：在 Muse 手機實機實測中，原圖（600×603）直接撐滿對話泡泡過於佔版面；改為 `display_max_width: 240px`、`display_max_height: 180px`、優先橫式／`4:3` 裁切與 `≤ 150KB` 縮圖後，閱讀流暢且不遮擋主回覆。
+- **頻率結論**：高頻日常對話每則都貼圖容易在長期使用後產生疲勞，因此公開版 `~/.memefy/config.toml` 預設採用 **`frequency = "notable"`**（僅在 `fixed`、`broken`、`waiting`、`shipped`、`merge_conflict`、`flaky_test`、`refactor_done`、`docs_done` 等重要節點出圖），並保留 `always` 與 `rare` 供使用者切換。
+

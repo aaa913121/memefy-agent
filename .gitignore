@@ -8,3 +8,4 @@ __pycache__/
 node_modules/
 local/
 tools/memefy-hud/memefy-hud
+memes/

@@ -16,64 +16,38 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
+from memefy_agent.image_info import (
+    MAX_IMAGE_DIMENSION,
+    MAX_IMAGE_PIXELS,
+    validate_image_dimensions,
+)
 from memefy_agent.library import IMAGE_EXTENSIONS, MemeFile, normalize_mood
+from memefy_agent.scenarios import BUILTIN_SCENARIOS
 
 DEFAULT_CACHE_DIR = Path.home() / ".memefy" / "cache"
 DEFAULT_USER_MEME_DIR = Path.home() / ".memefy" / "memes"
 MAX_DOWNLOAD_BYTES = 8 * 1024 * 1024
+MAX_REDIRECTS = 5
+DEFAULT_CATALOG_TTL_SECONDS = 24 * 3600
 
 MOOD_QUERIES: dict[str, str] = {
-    "fixed": "celebration victory",
-    "broken": "this is fine panic",
-    "waiting": "waiting skeleton",
-    "claimed": "thumbs up lets go",
+    name: spec.query for name, spec in BUILTIN_SCENARIOS.items() if spec.query
 }
 
 MOOD_SUBREDDITS: dict[str, str] = {
-    "fixed": "ProgrammerHumor",
-    "broken": "ProgrammerHumor",
-    "waiting": "ProgrammerHumor",
-    "claimed": "ProgrammerHumor",
+    name: spec.subreddit for name, spec in BUILTIN_SCENARIOS.items() if spec.subreddit
 }
 
 CLASSIC_IMGFLIP_BY_MOOD: dict[str, tuple[str, ...]] = {
-    "fixed": (
-        "505705955",  # Absolute Cinema
-        "5496396",    # Leonardo Dicaprio Cheers
-        "259237855",  # Laughing Leo
-        "166969924",  # Flex Tape
-        "133946291",  # You know, I'm something of a scientist myself
-        "135256802",  # Epic Handshake
-    ),
-    "broken": (
-        "55311130",   # This Is Fine
-        "27813981",   # Hide the Pain Harold
-        "155067746",  # Surprised Pikachu
-        "148909805",  # Monkey Puppet
-        "97984",      # Disaster Girl
-        "61520",      # Futurama Fry
-    ),
-    "waiting": (
-        "4087833",    # Waiting Skeleton
-        "80707627",   # Sad Pablo Escobar
-        "67452763",   # Squidward window
-        "316466202",  # where monkey
-        "99683372",   # Sleeping Shaq
-    ),
-    "claimed": (
-        "29562797",   # I'm The Captain Now
-        "135256802",  # Epic Handshake
-        "505705955",  # Absolute Cinema
-        "342785297",  # Gus Fring we are not the same
-        "89370399",   # Roll Safe Think About It
-    ),
+    name: spec.imgflip_ids
+    for name, spec in BUILTIN_SCENARIOS.items()
+    if spec.imgflip_ids
 }
 
 CLASSIC_MEMEGEN_BY_MOOD: dict[str, tuple[str, ...]] = {
-    "fixed": ("stonks", "success", "cheers", "saltbae", "feelsgood"),
-    "broken": ("fine", "harold", "pikachu", "cryingfloor", "grumpycat"),
-    "waiting": ("pablo", "squidward", "cat-inside"),
-    "claimed": ("captain", "bongo", "stonks"),
+    name: spec.memegen_ids
+    for name, spec in BUILTIN_SCENARIOS.items()
+    if spec.memegen_ids
 }
 
 HttpGetFn = Callable[[str, int, float], bytes]
@@ -89,6 +63,32 @@ class RemoteMeme:
     mood: str
     post_url: str | None = None
     source_label: str | None = None
+    query: str | None = None
+
+
+def _provider_attribution(provider: str, source_label: str | None = None) -> str:
+    prov = (provider or "unknown").strip().lower()
+    if prov == "giphy":
+        return "Powered By GIPHY"
+    if prov == "klipy":
+        return "Powered By KLIPY"
+    if prov == "classic":
+        return f"Classic ({source_label or 'imgflip/memegen'})"
+    if prov == "meme-api":
+        return f"Reddit ({source_label or 'meme-api'})"
+    return source_label or prov
+
+
+def read_meme_metadata(image_path: Path | str) -> dict[str, Any] | None:
+    """Read optional <image>.meta.json sidecar metadata if present."""
+    try:
+        meta_path = Path(f"{Path(image_path).expanduser()}.meta.json")
+        if not meta_path.is_file():
+            return None
+        data = json.loads(meta_path.read_text(encoding="utf-8"))
+        return data if isinstance(data, dict) else None
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+        return None
 
 
 def detect_image_ext(data: bytes) -> str | None:
@@ -135,20 +135,55 @@ def _is_safe_https_url(url: str) -> bool:
     return True
 
 
+class _SafeHTTPSRedirectHandler(urllib.request.HTTPRedirectHandler):
+    """Redirect handler that re-validates every hop against HTTPS/SSRF rules."""
+
+    def __init__(self, max_redirects: int = MAX_REDIRECTS) -> None:
+        super().__init__()
+        self.max_redirects = max(0, int(max_redirects))
+
+    def redirect_request(
+        self,
+        req: urllib.request.Request,
+        fp: Any,
+        code: int,
+        msg: str,
+        headers: Any,
+        newurl: str,
+    ) -> urllib.request.Request | None:
+        target_url = urllib.parse.urljoin(req.full_url, newurl)
+        if not _is_safe_https_url(target_url):
+            raise urllib.error.URLError(
+                f"Unsafe redirect target rejected: {target_url!r}"
+            )
+        count = int(getattr(req, "_memefy_redirect_count", 0)) + 1
+        if count > self.max_redirects:
+            raise urllib.error.URLError(
+                f"Too many redirects (>{self.max_redirects})"
+            )
+        new_req = super().redirect_request(req, fp, code, msg, headers, target_url)
+        if new_req is not None:
+            setattr(new_req, "_memefy_redirect_count", count)
+        return new_req
+
+
 def default_http_get(
     url: str, max_bytes: int = MAX_DOWNLOAD_BYTES, timeout: float = 10.0
 ) -> bytes:
-    """Fetch bounded bytes from an HTTPS URL using stdlib urllib."""
+    """Fetch bounded bytes from an HTTPS URL using stdlib urllib with safe redirects."""
     if not _is_safe_https_url(url):
         raise ValueError(f"Unsafe or non-HTTPS URL rejected: {url!r}")
     req = urllib.request.Request(
         url.strip(),
         headers={
-            "User-Agent": "memefy-agent/0.4",
+            "User-Agent": "memefy-agent/0.5",
             "Accept": "application/json, image/*;q=0.9",
         },
     )
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
+    opener = urllib.request.build_opener(
+        _SafeHTTPSRedirectHandler(max_redirects=MAX_REDIRECTS)
+    )
+    with opener.open(req, timeout=timeout) as resp:
         data = resp.read(max_bytes + 1)
     if len(data) > max_bytes:
         raise ValueError(f"Response exceeded max_bytes ({max_bytes})")
@@ -409,9 +444,48 @@ def parse_memegen_response(
     return results
 
 
-def _fetch_json(url: str, http_get: HttpGetFn) -> Any:
-    raw = http_get(url, MAX_DOWNLOAD_BYTES, 10.0)
+def _fetch_json(url: str, http_get: HttpGetFn, timeout: float = 10.0) -> Any:
+    raw = http_get(url, MAX_DOWNLOAD_BYTES, timeout)
     return json.loads(raw.decode("utf-8"))
+
+
+def _load_or_fetch_catalog_json(
+    endpoint: str,
+    cache_name: str,
+    getter: HttpGetFn,
+    *,
+    catalog_cache_dir: Path | None,
+    ttl_seconds: int,
+    timeout: float,
+) -> Any:
+    cache_file = (catalog_cache_dir / cache_name) if catalog_cache_dir else None
+    if cache_file is not None and cache_file.is_file():
+        try:
+            age = time.time() - cache_file.stat().st_mtime
+            if age <= max(0, int(ttl_seconds)):
+                return json.loads(cache_file.read_text(encoding="utf-8"))
+        except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+            pass
+
+    try:
+        payload = _fetch_json(endpoint, getter, timeout=timeout)
+    except (OSError, ValueError, UnicodeDecodeError, json.JSONDecodeError, urllib.error.URLError):
+        if cache_file is not None and cache_file.is_file():
+            try:
+                return json.loads(cache_file.read_text(encoding="utf-8"))
+            except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+                pass
+        raise
+
+    if catalog_cache_dir is not None and cache_file is not None:
+        try:
+            catalog_cache_dir.mkdir(parents=True, exist_ok=True)
+            tmp = catalog_cache_dir / f".tmp-{secrets.token_hex(4)}.json"
+            tmp.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
+            tmp.replace(cache_file)
+        except OSError:
+            pass
+    return payload
 
 
 def search_classic(
@@ -420,18 +494,33 @@ def search_classic(
     query: str | None = None,
     seed: int | None = None,
     http_get: HttpGetFn | None = None,
+    catalog_cache_dir: Path | str | None = None,
+    catalog_ttl_seconds: int = DEFAULT_CATALOG_TTL_SECONDS,
+    timeout: float = 10.0,
 ) -> list[RemoteMeme]:
-    """Fetch classic reaction memes from keyless Imgflip + Memegen endpoints."""
+    """Fetch classic reaction memes from keyless Imgflip + Memegen endpoints with TTL cache."""
     getter = http_get or default_http_get
     norm = normalize_mood(mood)
-    combined: list[RemoteMeme] = []
+    effective_catalog_dir: Path | None = None
+    if catalog_cache_dir is not None:
+        effective_catalog_dir = Path(catalog_cache_dir).expanduser()
+    elif http_get is None:
+        effective_catalog_dir = DEFAULT_CACHE_DIR / "_catalog"
 
-    for endpoint, parser in (
-        ("https://api.imgflip.com/get_memes", parse_imgflip_response),
-        ("https://api.memegen.link/templates", parse_memegen_response),
+    combined: list[RemoteMeme] = []
+    for endpoint, cache_name, parser in (
+        ("https://api.imgflip.com/get_memes", "imgflip_memes.json", parse_imgflip_response),
+        ("https://api.memegen.link/templates", "memegen_templates.json", parse_memegen_response),
     ):
         try:
-            payload = _fetch_json(endpoint, getter)
+            payload = _load_or_fetch_catalog_json(
+                endpoint,
+                cache_name,
+                getter,
+                catalog_cache_dir=effective_catalog_dir,
+                ttl_seconds=catalog_ttl_seconds,
+                timeout=timeout,
+            )
             combined.extend(parser(payload, norm, query=query))
         except (
             OSError,
@@ -464,6 +553,7 @@ def search_klipy(
     limit: int = 8,
     query: str | None = None,
     http_get: HttpGetFn | None = None,
+    timeout: float = 10.0,
 ) -> list[RemoteMeme]:
     """Query KLIPY API using an abstract mood query."""
     if not isinstance(api_key, str) or not api_key.strip():
@@ -475,7 +565,7 @@ def search_klipy(
     qs = urllib.parse.urlencode({"q": q, "per_page": max(1, min(limit, 24))})
     url = f"https://api.klipy.com/api/v1/{safe_key}/gifs/search?{qs}"
     try:
-        payload = _fetch_json(url, getter)
+        payload = _fetch_json(url, getter, timeout=timeout)
     except (OSError, ValueError, UnicodeDecodeError, json.JSONDecodeError, urllib.error.URLError):
         return []
     return parse_klipy_response(payload, norm)
@@ -488,6 +578,7 @@ def search_giphy(
     limit: int = 8,
     query: str | None = None,
     http_get: HttpGetFn | None = None,
+    timeout: float = 10.0,
 ) -> list[RemoteMeme]:
     """Query GIPHY API using an abstract mood query."""
     if not isinstance(api_key, str) or not api_key.strip():
@@ -505,7 +596,7 @@ def search_giphy(
     )
     url = f"https://api.giphy.com/v1/gifs/search?{qs}"
     try:
-        payload = _fetch_json(url, getter)
+        payload = _fetch_json(url, getter, timeout=timeout)
     except (OSError, ValueError, UnicodeDecodeError, json.JSONDecodeError, urllib.error.URLError):
         return []
     return parse_giphy_response(payload, norm)
@@ -517,6 +608,7 @@ def search_meme_api(
     subreddit: str | None = None,
     count: int = 5,
     http_get: HttpGetFn | None = None,
+    timeout: float = 10.0,
 ) -> list[RemoteMeme]:
     """Query keyless meme-api.com (Reddit memes) safely."""
     getter = http_get or default_http_get
@@ -528,7 +620,7 @@ def search_meme_api(
     clamped = max(1, min(count, 20))
     url = f"https://meme-api.com/gimme/{sub}/{clamped}"
     try:
-        payload = _fetch_json(url, getter)
+        payload = _fetch_json(url, getter, timeout=timeout)
     except (OSError, ValueError, UnicodeDecodeError, json.JSONDecodeError, urllib.error.URLError):
         return []
     return parse_meme_api_response(payload, norm)
@@ -542,9 +634,20 @@ def _save_image_bytes(
     prefix: str,
     title: str,
     source_label: str | None = None,
+    source_url: str | None = None,
+    post_url: str | None = None,
+    max_dimension: int = MAX_IMAGE_DIMENSION,
+    max_pixels: int = MAX_IMAGE_PIXELS,
 ) -> MemeFile | None:
     ext = detect_image_ext(data)
     if ext is None or len(data) > MAX_DOWNLOAD_BYTES:
+        return None
+    dims_ok, _dims, _reason = validate_image_dimensions(
+        data,
+        max_dimension=max_dimension,
+        max_pixels=max_pixels,
+    )
+    if not dims_ok:
         return None
     norm = normalize_mood(mood) or "meme"
     safe_mood = "".join(ch for ch in norm if ch.isalnum() or ch in ("-", "_")) or "meme"
@@ -569,6 +672,30 @@ def _save_image_bytes(
     clean_title = " ".join(title.split())[:80] if title else target.stem
     label = f" ({source_label})" if source_label else ""
     alt = f"[迷因圖：{clean_title}{label}]"
+
+    # Write attribution sidecar (<image>.meta.json) if not already present or missing post_url
+    meta_path = Path(f"{resolved}.meta.json")
+    if not meta_path.exists():
+        meta_payload = {
+            "source_url": source_url,
+            "post_url": post_url,
+            "provider": prefix,
+            "source_label": source_label,
+            "title": clean_title,
+            "mood": safe_mood,
+            "fetched_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+            "attribution": _provider_attribution(prefix, source_label),
+        }
+        try:
+            tmp_meta = category_dir / f".tmp-{secrets.token_hex(4)}.meta.json"
+            tmp_meta.write_text(
+                json.dumps(meta_payload, ensure_ascii=False, indent=2),
+                encoding="utf-8",
+            )
+            tmp_meta.replace(meta_path)
+        except OSError:
+            pass
+
     return MemeFile(
         path=str(resolved),
         name=target.name,
@@ -585,13 +712,14 @@ def download_and_save_meme(
     *,
     http_get: HttpGetFn | None = None,
     max_bytes: int = MAX_DOWNLOAD_BYTES,
+    timeout: float = 10.0,
 ) -> MemeFile | None:
     """Download a remote image URL, validate magic bytes, and save deduplicated locally."""
     if not _is_safe_https_url(remote.url):
         return None
     getter = http_get or default_http_get
     try:
-        data = getter(remote.url, max_bytes, 10.0)
+        data = getter(remote.url, max_bytes, timeout)
     except (OSError, ValueError, urllib.error.URLError):
         return None
     return _save_image_bytes(
@@ -601,6 +729,8 @@ def download_and_save_meme(
         prefix=remote.provider,
         title=remote.title,
         source_label=remote.source_label,
+        source_url=remote.url,
+        post_url=remote.post_url,
     )
 
 
@@ -615,6 +745,8 @@ def fetch_remote_meme(
     subreddit: str | None = None,
     seed: int | None = None,
     http_get: HttpGetFn | None = None,
+    timeout: float = 10.0,
+    catalog_cache_dir: Path | str | None = None,
 ) -> tuple[MemeFile | None, str | None]:
     """Fetch and locally cache one verified real meme from KLIPY, GIPHY, classic, or meme-api."""
     norm = normalize_mood(mood)
@@ -632,18 +764,35 @@ def fetch_remote_meme(
     else:
         chosen = mode
 
+    effective_cat_dir: Path | str | None = catalog_cache_dir
+    if effective_cat_dir is None and cache_dir is not None and http_get is None:
+        effective_cat_dir = Path(cache_dir) / "_catalog"
+
     if chosen == "klipy":
         if not klipy_key:
             return None, "missing_klipy_api_key"
-        candidates = search_klipy(norm, klipy_key, query=query, http_get=http_get)
+        candidates = search_klipy(
+            norm, klipy_key, query=query, http_get=http_get, timeout=timeout
+        )
     elif chosen == "giphy":
         if not giphy_key:
             return None, "missing_giphy_api_key"
-        candidates = search_giphy(norm, giphy_key, query=query, http_get=http_get)
+        candidates = search_giphy(
+            norm, giphy_key, query=query, http_get=http_get, timeout=timeout
+        )
     elif chosen == "classic":
-        candidates = search_classic(norm, query=query, seed=seed, http_get=http_get)
+        candidates = search_classic(
+            norm,
+            query=query,
+            seed=seed,
+            http_get=http_get,
+            catalog_cache_dir=effective_cat_dir,
+            timeout=timeout,
+        )
     elif chosen == "meme-api":
-        candidates = search_meme_api(norm, subreddit=subreddit, http_get=http_get)
+        candidates = search_meme_api(
+            norm, subreddit=subreddit, http_get=http_get, timeout=timeout
+        )
     else:
         return None, f"unknown_provider:{chosen}"
 
@@ -661,7 +810,9 @@ def fetch_remote_meme(
     for candidate in candidates:
         if candidate.url in excluded_urls:
             continue
-        saved = download_and_save_meme(candidate, target_cache, http_get=http_get)
+        saved = download_and_save_meme(
+            candidate, target_cache, http_get=http_get, timeout=timeout
+        )
         if saved is None or saved.path in excluded_files:
             continue
         return saved, chosen
@@ -672,7 +823,7 @@ def fetch_remote_meme(
 def parse_import_payload(
     raw_text: str, default_mood: str = "fixed"
 ) -> list[RemoteMeme]:
-    """Parse Muse/Grok JSON arrays or plain newline-separated HTTPS URLs."""
+    """Parse Muse/Grok JSON arrays (query+post_url or legacy url) or plain URL lists."""
     stripped = raw_text.strip()
     if not stripped:
         return []
@@ -690,19 +841,24 @@ def parse_import_payload(
         for obj in raw_list:
             if not isinstance(obj, dict):
                 continue
-            url = obj.get("url")
-            if not isinstance(url, str) or not url.strip():
+            url = str(obj.get("url") or "").strip()
+            query = str(obj.get("query") or "").strip() or None
+            post_url = str(obj.get("post_url") or "").strip() or None
+            raw_title = str(obj.get("title") or "").strip()
+            if not url and not query and not raw_title:
                 continue
             mood = normalize_mood(str(obj.get("mood") or norm_default))
-            title = str(obj.get("title") or mood).strip()
+            title = raw_title or query or mood
             src = str(obj.get("source") or "curated").strip()
             items.append(
                 RemoteMeme(
                     provider=src,
-                    url=url.strip(),
+                    url=url,
                     title=title,
                     mood=mood,
+                    post_url=post_url,
                     source_label=src,
+                    query=query,
                 )
             )
         return items
@@ -730,18 +886,75 @@ def import_memes(
     *,
     http_get: HttpGetFn | None = None,
 ) -> dict[str, Any]:
-    """Download and verify a batch of curated meme URLs into target_root/<mood>/."""
+    """Import curated items (direct URLs or title+query+post_url resolution) into target_root."""
     saved: list[str] = []
     errors: list[str] = []
+    error_details: list[dict[str, str]] = []
     skipped = 0
+    seen_paths: set[str] = set()
+
     for item in items:
-        res = download_and_save_meme(item, target_root, http_get=http_get)
-        if res is not None:
-            saved.append(res.path)
+        if item.url:
+            if not _is_safe_https_url(item.url):
+                skipped += 1
+                errors.append(f"rejected:{item.url}")
+                error_details.append({"item": item.url, "reason": "unsafe_or_non_https_url"})
+                continue
+            res = download_and_save_meme(item, target_root, http_get=http_get)
+            if res is not None:
+                saved.append(res.path)
+                seen_paths.add(res.path)
+            else:
+                skipped += 1
+                errors.append(f"rejected:{item.url}")
+                error_details.append({"item": item.url, "reason": "download_or_image_invalid"})
+            continue
+
+        # v0.5 query-based curator item (title + query + post_url)
+        lookup_query = (item.query or item.title or "").strip()
+        if not lookup_query:
+            skipped += 1
+            errors.append(f"rejected:{item.title}")
+            error_details.append({"item": item.title, "reason": "missing_url_and_query"})
+            continue
+        fetched, prov = fetch_remote_meme(
+            item.mood,
+            provider="auto",
+            cache_dir=target_root,
+            exclude_paths=seen_paths,
+            query=lookup_query,
+            http_get=http_get,
+        )
+        if fetched is not None:
+            saved.append(fetched.path)
+            seen_paths.add(fetched.path)
+            # Enrich sidecar with curator post_url if present
+            if item.post_url:
+                meta_path = Path(f"{fetched.path}.meta.json")
+                meta = read_meme_metadata(fetched.path) or {}
+                meta["post_url"] = item.post_url
+                meta.setdefault("provider", prov or item.provider)
+                meta.setdefault("title", item.title)
+                try:
+                    meta_path.write_text(
+                        json.dumps(meta, ensure_ascii=False, indent=2),
+                        encoding="utf-8",
+                    )
+                except OSError:
+                    pass
         else:
             skipped += 1
-            errors.append(f"rejected:{item.url}")
-    return {"saved": saved, "saved_count": len(saved), "skipped": skipped, "errors": errors}
+            reason = prov or "query_resolution_failed"
+            errors.append(f"rejected:{lookup_query}")
+            error_details.append({"item": lookup_query, "reason": reason})
+
+    return {
+        "saved": saved,
+        "saved_count": len(saved),
+        "skipped": skipped,
+        "errors": errors,
+        "error_details": error_details,
+    }
 
 
 def add_local_or_url_meme(

@@ -1,18 +1,33 @@
 # memefy-agent Skill
 
-讓 AI 同事在回報工作時，偶爾講一句你會想截圖的話。
+[![CI](https://github.com/aaa913121/memefy-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/aaa913121/memefy-agent/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-**目前進度**　已支援一鍵全域安裝（`./scripts/install.sh` → `memefy-ender`／`memefy-fetch` 可於任意專案目錄執行）、Meta Muse／Grok Bot 策展匯入、**KLIPY**（`KLIPY_API_KEY`）、**GIPHY**（`GIPHY_API_KEY`）、免 Key **`classic`** 經典一眼秒懂反應圖（Imgflip + Memegen：Absolute Cinema、This Is Fine、Waiting Skeleton、Stonks、Hide the Pain Harold 等）、選配 `meme-api.com` 與免設定本機資料夾（`~/.memefy/memes/`、`MEMEFY_MEME_DIR`），並在 Orca 直接內嵌顯示、保留 v0.2 多代理唯讀顯示層與 [MIT 授權](LICENSE)。
+[English README](README.en.md) ｜ **繁體中文（本頁）**
 
-## 回覆結尾長什麼樣子
+讓 AI 同事在回報工作時，附上一張大家真的在用的反應迷因圖（偶爾也可以加一句你會想截圖的吐槽）。
 
-代理回答完正經工作結論後，依情境從本機資料夾或公開社群來源抓一張大家真的在用的反應 GIF／梗圖貼在結尾（文字保持乾淨俐落；想另外加文字吐槽時再開選配人設）：
+**目前進度（v0.5.0）**　支援 **Cache-first 零等待出圖**（`< 150ms`、800ms 延遲預算）、**手機小卡縮圖渲染**（`--host muse` 預設 `240×180px`、`≤ 150KB`）、`~/.memefy/config.toml` **頻率控制**（公開版預設 `notable`）、持久化輪替不重複與 `like/dislike` 權重、**15 個內建場景**（含 `shipped`、`merge_conflict`、`flaky_test`、`docs_done`、`refactor_done`）、Meta Muse／Grok Bot `title + query + post_url` 策展匯入、出處 sidecar（`*.meta.json`）、`pipx` / `uv` 安裝與 [MIT 授權](LICENSE)。
 
-> **開發**　找到原因了。死亡時清掉了移動輸入，但攻擊佇列還在。已補上清除邏輯，回歸測試 8/8 通過，手機尚未測試。
->
-> `::orca-visual{file="memefy-card-xxxx.html"}` ← 在 Orca 裡會直接顯示為內嵌真實梗圖／動態 GIF
+## 實際效果 Demo
 
-拿掉圖片後，工作資訊、數字與未測項目仍然完整。
+```text
+> 開發  找到原因了。死亡時清掉了移動輸入，但攻擊佇列還在。
+>       已補上清除邏輯，回歸測試 8/8 通過，手機尚未測試。
+```
+
+- **桌面（Orca / Markdown / iTerm2）**：結尾直接內嵌 340px 反應 GIF／梗圖卡片，不遮擋主回覆與指令複製。
+- **手機聊天（Muse / Grok）**：自動偏好橫式並裁成 `4:3`、`≤ 240×180px` 小卡（縮圖 `≤ 150KB`），點擊再看大圖，不撐滿整個對話泡泡。
+- 拿掉圖片後，工作資訊、數字與未測項目仍然完整。
+
+## 宿主安裝矩陣
+
+| 宿主 | 支援等級 | 安裝／使用方式 | 備註 |
+|---|---|---|---|
+| **Meta Muse** | **完整支援（手機小卡）** | 一句話：`把 https://github.com/aaa913121/memefy-agent 交給你的 Muse，說：「安裝這個 skill」` | 使用 [`hosts/muse/`](hosts/muse/INSTALL.md)，圖池存於 workspace |
+| **Claude Code / Codex / Gemini / agy / Orca** | **完整支援（CLI + Skill）** | `pipx install .` 或 `./scripts/install.sh`（`agy` 自動插圖可加 `--wrap-cli`） | 採標準 `SKILL.md`；預設不動 shell rc |
+| **Grok Bot（純對話）** | **Prompt-Only** | 貼上 [`hosts/grok/PROMPT_ONLY.md`](hosts/grok/PROMPT_ONLY.md) | 無需檔案系統，採 Markdown 小圖 URL |
+| **一般網頁／聊天室** | **純文字／策展** | 貼上 [`prompts/standalone.md`](prompts/standalone.md) | 零環境依賴 |
 
 ## 真實迷因的 3 種取得方式（無 AI 生成圖）
 
@@ -39,7 +54,11 @@
 
 ## 預期用法
 
-- **安裝後即預設開啟（Image-First）**：完成工作回覆後，結尾自動貼 1 張真實迷因圖（純打招呼、純指令／JSON、資安高風險等靜默閘門會自動不貼圖）。
+- **安裝後即預設開啟（Image-First，一般聊天與工作回覆皆可貼圖）**：完成一般聊天、打招呼或工作回覆後，結尾自動依場景貼 1 張真實迷因圖（純指令／JSON、資安高風險、權限邊界、已停用場景等閘門會自動不貼圖）。
+- **內建 10 個預設場景，並可自行增修／開關**：
+  - 日常聊天：`greeting`（打招呼）、`chat`（一般閒聊）、`thinking`（思考／疑問）、`thanks`（感謝／認同）、`laugh`（搞笑／吐槽）、`farewell`（道別／下班）
+  - 工作開發：`fixed`（修好／通過）、`broken`（報錯／撞牆）、`waiting`（等待／阻塞）、`claimed`（已接手）
+  - 可用 `memefy-ender --list-scenarios` 查看，或用 `memefy-fetch scenarios init|set|enable|disable|remove` 寫入 `~/.memefy/scenarios.json`。
 - 「`memefy-agent` 順便開冷面笑匠，文字也吐槽一下。」（選配開啟文字人設）
 - 「這次只給我指令。」（單次跳過貼圖與裝飾）
 - 「先關掉 `memefy-agent`。」（當前對話持續關閉，直到說「開 `memefy-agent`」重開）
@@ -56,11 +75,24 @@ memefy-fetch prune --ttl-days 30 --max-mb 100
 PYTHONPATH=src python3 -m memefy_agent.cli --input examples/standalone_events.json --source standalone --enable --mode normal --persona 冷面笑匠
 ```
 
+## Muse 一句話安裝
+
+> 把 https://github.com/aaa913121/memefy-agent 交給你的 Muse，說：「安裝這個 skill」
+
+Muse 會直接讀取內建的 [`hosts/muse/`](hosts/muse/INSTALL.md) 套件（[`skill.yaml`](hosts/muse/skill.yaml) + [`SKILL.md`](hosts/muse/SKILL.md)），設定 workspace 內圖池與手機小卡尺寸（≤ 240×180px、≤ 150KB 縮圖）。
+
 ## 從這裡開始
 
 - [Skill 核心定義](skills/memefy-agent/SKILL.md) — 結尾貼圖流程、硬性靜默閘門與選配文字人設。
-- [Muse / Grok Bot 策展提示詞](prompts/muse-grok-curator.md) — 讓社群 Bot 找熱門反應 GIF 並匯入本機。
-- [安裝、移除與相容性指南](docs/INSTALL.md) — KLIPY／GIPHY Key 設定、跨宿主安裝與環境降級矩陣。
+- [Muse 宿主套件與安裝指南](hosts/muse/INSTALL.md) — Muse 專用 `skill.yaml`、`SKILL.md` 與一句話安裝。
+- [Grok Prompt-Only 模式](hosts/grok/PROMPT_ONLY.md) 與 [MCP 評估報告](docs/MCP_EVALUATION.md) — 無檔案系統宿主用法與介面評估。
+- [Muse / Grok Bot 策展提示詞](prompts/muse-grok-curator.md) — 改採 `title + query + post_url` 解析真實圖庫。
+- [安裝、移除與相容性指南](docs/INSTALL.md) — KLIPY／GIPHY Key 設定、Windows 說明與環境降級矩陣。
+
+## 版權與來源聲明（Copyright & Attribution）
+
+- 本專案程式碼採用 [MIT 授權](LICENSE)，原創貼圖素材亦為 MIT。
+- 透過 KLIPY、GIPHY、Imgflip、Memegen 或 Reddit 抓回本機的社群迷因圖，**版權皆屬於原作者與原平台**，僅供個人本機使用；本工具預設將快取圖片與 `*.meta.json` 來源 sidecar 存在本機，**不會**將第三方迷因圖納入公開 git repo，並於輸出 metadata 中保留 `attribution`（例如 `Powered By GIPHY` / `Powered By KLIPY`）。
 - [純文字獨立版提示詞](prompts/standalone.md) — 給無 Skill 宿主複製貼上使用的單對話提示。
 - [選配：角色語氣範例](skills/memefy-agent/references/voices.md) — 若同時開啟文字吐槽時的風格對照。
 - [原始碼](src/memefy_agent)（[`sources.py`](src/memefy_agent/sources.py) / [`fetch.py`](src/memefy_agent/fetch.py) / [`library.py`](src/memefy_agent/library.py) / [`ender.py`](src/memefy_agent/ender.py)）與測試（[`test_sources_and_fetch.py`](tests/test_sources_and_fetch.py) / [`test_library_and_ender.py`](tests/test_library_and_ender.py) / [`test_multi_agent.py`](tests/test_multi_agent.py) / [`test_media_and_packs.py`](tests/test_media_and_packs.py)）。

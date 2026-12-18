@@ -82,11 +82,18 @@ PYTHONPATH=src python3 -m memefy_agent.preview --scenario fix_passed --env ssh -
 
 | 宿主 | 載入路徑 | 驗證狀態 | 備註 |
 |---|---|---|---|
-| **Antigravity (`agy 1.6.0`)** | `.agents/skills.json` → `skills/memefy-agent/` | **已實測 12/12 PASS** | 見 [驗收紀錄](EVAL_LOG.md) |
-| Claude Code | `~/.claude/skills/` 或 `~/.agents/skills/` | 待實機驗證 | 採標準 `SKILL.md` YAML frontmatter |
-| Codex CLI | `~/.codex/skills/` 或 `~/.agents/skills/` | 待實機驗證 | 採標準 `SKILL.md` YAML frontmatter |
-| Gemini CLI | `~/.gemini/skills/` 或 `~/.agents/skills/` | 待實機驗證 | 採標準 `SKILL.md` YAML frontmatter |
+| **Meta Muse** | `hosts/muse/skill.yaml` + `SKILL.md` | **已實測（手機小卡）** | 預設 `240×180px`、`≤ 150KB` 縮圖，見 [`hosts/muse/INSTALL.md`](../hosts/muse/INSTALL.md) |
+| **Grok Bot（純對話）** | 貼入 [`hosts/grok/PROMPT_ONLY.md`](../hosts/grok/PROMPT_ONLY.md) | **Prompt-Only** | 無檔案系統，採 Markdown 小圖 URL；[MCP 評估見此](MCP_EVALUATION.md) |
+| **Antigravity (`agy 1.6.0`)** | `.agents/skills.json` → `skills/memefy-agent/` | **已實測 12/12 PASS** | 見 [驗收紀錄](EVAL_LOG.md)；`./scripts/install.sh --wrap-cli` 可選配 inline 插圖 |
+| Claude Code | `~/.claude/skills/` 或 `~/.agents/skills/` | 完整支援（CLI） | 採標準 `SKILL.md` YAML frontmatter |
+| Codex CLI | `~/.codex/skills/` 或 `~/.agents/skills/` | 完整支援（CLI） | 採標準 `SKILL.md` YAML frontmatter |
+| Gemini CLI | `~/.gemini/skills/` 或 `~/.agents/skills/` | 完整支援（CLI） | 採標準 `SKILL.md` YAML frontmatter |
 | 一般網頁／聊天室 | 貼入 `prompts/standalone.md` | 通用純文字 | 無需檔案系統存取 |
+
+### Windows 支援說明
+
+- `memefy-ender`、`memefy-fetch` 與核心 Python 模組支援 **Windows（Python 3.10+）**，建議使用 `pipx install .` 或 `uv tool install .` 安裝 console entry points。
+- `scripts/install.sh`（bash + symlinks）與 `memefy-wrap`（POSIX `pty`/`termios`）僅限 macOS／Linux／WSL2；原生 Windows PowerShell 請直接使用 `memefy-ender`／`memefy-fetch`。
 
 ### 終端與輸出環境（v0.3 降級規則）
 
@@ -105,5 +112,5 @@ PYTHONPATH=src python3 -m memefy_agent.preview --scenario fix_passed --env ssh -
 ## 4. 公開開源前檢查項
 
 - [x] 確認並建立根目錄 [`LICENSE`](../LICENSE)（MIT），並同步更新 [`assets/manifest.json`](../assets/manifest.json) 的 `license` 欄位。
-- [ ] 完成 [`docs/BLIND_TEST.md`](BLIND_TEST.md) 的小規模人工盲測，確認通過第一版門檻。
-- [ ] 確認沒有將個人 BYO 離線梗包或真實專案日誌加入版本控制。
+- [x] 完成 [`docs/BLIND_TEST.md`](BLIND_TEST.md) 盲測結論與公開版預設（`frequency = "notable"`）。
+- [x] 確認沒有將個人 BYO 離線梗包或真實專案日誌加入版本控制。

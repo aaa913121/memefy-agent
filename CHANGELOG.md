@@ -1,6 +1,15 @@
 # 變更紀錄
 
-## 未發布 [QA: Gemini-Pro]
+## v0.5.0（2026-12-18）
+
+- **Issue 1 & 2（Host Profiles 與手機小圖渲染）**：新增 `hosts.py`、`image_info.py`（零依賴 PNG/GIF/JPEG/WebP 尺寸解析）與 `thumbnails.py`（`≤ 480px`、`≤ 150KB` 縮圖、`4:3` 裁切、動畫 GIF 縮放），新增 `--host muse|grok`、`--size small|medium|large`、`--max-width` 與橫式優先選圖。
+- **Issue 3 & 4（Muse 內建套件與 Grok Prompt-Only / MCP 評估）**：新增 `hosts/muse/`（`skill.yaml`、`SKILL.md`、`INSTALL.md`）與一句話安裝、`hosts/grok/PROMPT_ONLY.md` 及 `docs/MCP_EVALUATION.md`。
+- **Issue 5 & 10（策展 query 解析與版權 Attribution Sidecar）**：`prompts/muse-grok-curator.md` 與 `sources.py` 支援 `title + query + post_url` 解析（相容舊版 `url`）、逐筆失敗原因回報與 `*.meta.json` 來源 sidecar。
+- **Issue 6（Cache-first 與延遲預算）**：`ender.py` 改為本機／快取優先選圖與 800ms 延遲預算；`sources.py` 為 classic 清單加上 24 小時 TTL 快取；`memefy-fetch sync` 新增 `--all` 與 `--background`。
+- **Issue 7 & 12（頻率控制、持久化輪替與細分場景）**：新增 `config.py`（`~/.memefy/config.toml`、`notable` 預設）與 `history.py`（跨對話不重複輪替與 `like/dislike` 回饋），擴充 `shipped`、`merge_conflict`、`flaky_test`、`docs_done`、`refactor_done` 五個工程場景。
+- **Issue 8, 9, 11（公開分發、雙語文件與下載安全）**：`install.sh` 的 shell rc 包裝改為 opt-in（`--wrap-cli`）；新增 `pyproject.toml`、GitHub Actions CI、中英雙語 `README.en.md`、Windows 說明、redirect SSRF 逐跳重驗證與圖片尺寸上限防護。
+
+## 早期草創紀錄 [QA: Gemini-Pro]
 
 - 建立 memefy-agent 規劃草案、分階段工作清單與 12 個驗收案例。尚未實作或安裝技能。
 - 2026-12-18 恢復規劃文件，將專案與預定的 Skill 路徑統一改名為 memefy-agent。

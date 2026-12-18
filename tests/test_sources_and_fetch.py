@@ -362,6 +362,7 @@ class RealMemeSourcesTests(unittest.TestCase):
                     meme_dirs=[empty_local],
                     cache_dir=cache,
                     scratch_dir=scratch,
+                    exclude_paths=[klipy_res.meme_path] if klipy_res.meme_path else (),
                     seed=1,
                     http_get=mock_http,
                 )
