@@ -65,12 +65,78 @@ memefy-ender --mood fixed --host muse --format json
 
 ## Key Features (v0.5.0)
 
-- **15 Built-in Scenarios**: 6 daily chat (`greeting`, `chat`, `thinking`, `thanks`, `laugh`, `farewell`) + 9 engineering work (`fixed`, `broken`, `waiting`, `claimed`, `shipped`, `merge_conflict`, `flaky_test`, `docs_done`, `refactor_done`).
+- **15 Built-in Scenarios (all enabled by default)**: 6 daily chat (`greeting`, `chat`, `thinking`, `thanks`, `laugh`, `farewell`) + 9 engineering work (`fixed`, `broken`, `waiting`, `claimed`, `shipped`, `merge_conflict`, `flaky_test`, `docs_done`, `refactor_done`).
 - **Frequency Control (`~/.memefy/config.toml`)**: `notable` (public default—only key events), `always`, or `rare` (cooldown + probability).
 - **Persistent Rotation & Feedback**: Never repeats a meme in the same mood until the entire pool is cycled; supports `memefy-fetch feedback like|dislike <path>`.
 - **Preloaded Popular URL Catalog & Optional Local Pre-download**: Ships with 340+ verified high-popularity meme URLs across all 15 scenarios (`preload_catalog = true`), usable directly or pre-downloaded locally (`memefy-fetch preload --download --all --background`), always displaying visible source attribution (`show_attribution = true`).
-- **Periodic Background Refresh**: When online sources are enabled, automatically refreshes 1–2 new memes in a detached background process when 24h has elapsed (`refresh_interval_hours = 24.0`) or the mood pool is running low (`refresh_low_pool_threshold = 2`).
-- **Safe Curator Import**: `title + query + post_url` resolution via KLIPY / GIPHY / keyless `classic` (Imgflip + Memegen, plus animated `r/reactiongifs` GIFs fetched by background sync; tune with `MEMEFY_CLASSIC_GIF_RATIO=0..1`), SSRF-safe HTTPS redirect validation, max 4096px dimension checks, and `*.meta.json` attribution sidecars.
+- **Periodic Background Refresh**: When online sources are enabled, automatically refreshes 1–2 new memes in a detached background process when 24h has elapsed (`refresh_interval_hours = 24.0`) or the mood pool is running low (`refresh_low_pool_threshold = 2`), then prunes expired cache.
+- **Safe Curator Import**: `title + query + post_url` resolution via KLIPY / GIPHY / keyless `classic`, SSRF-safe HTTPS redirect validation, max 4096px dimension checks, and `*.meta.json` attribution sidecars.
+
+## 3 Ways to Get Real Memes (No AI-Generated Images)
+
+1. **Ask your own Meta Muse / Grok Bot to find trending real memes, then import them** (closest to what the community is using right now):
+   Use the prompt in [`prompts/muse-grok-curator.md`](prompts/muse-grok-curator.md) so Muse / Grok returns a JSON list of direct links, then import it in one step:
+   ```bash
+   memefy-fetch import muse-memes.json
+   ```
+2. **Drop files into `~/.memefy/memes/` (no setup)** or add a single meme:
+   ```text
+   ~/.memefy/memes/
+   ├── fixed/      # fixed it, tests passing, shipping celebration
+   ├── broken/     # errors, failed repro, everything on fire
+   ├── waiting/    # blocked, waiting on someone, unclaimed handoff
+   └── <custom>/   # any custom folder (.gif / .jpg / .png / .webp)
+   ```
+   ```bash
+   memefy-fetch add --mood broken https://example.com/this-is-fine.gif
+   ```
+3. **Use public reaction GIF / meme APIs (auto-cached in `~/.memefy/cache/`)**:
+   - `KLIPY_API_KEY` set → **KLIPY** reaction GIF search first
+   - `GIPHY_API_KEY` set → **GIPHY** reaction GIF search
+   - Neither set → keyless **`classic`**: curated instantly-readable reaction templates from Imgflip + Memegen (Absolute Cinema, Leonardo Cheers, Stonks, This Is Fine, Waiting Skeleton, …). About 35% of background syncs fetch an **animated GIF** from keyless `r/reactiongifs` (NSFW-filtered, ≤ 6MB) into the cache so it shows instantly next time; tune with `MEMEFY_CLASSIC_GIF_RATIO=0..1` (`0` disables). The 800ms foreground budget only fetches static templates. For a specific meme (e.g. Giga Chad), save it with `memefy-fetch add` or set `KLIPY_API_KEY`; use `--source meme-api` to pull from Reddit explicitly.
+
+> Google's Tenor external API was shut down on 2026-06-30—use KLIPY or GIPHY instead.
+
+## Usage
+
+- **On by default after install (image-first, for both chat and work replies)**: after a normal chat reply, a greeting, or a work report, one real meme matching the scenario is attached at the end. Gates skip the meme automatically for command-only / JSON replies, high-risk security topics, permission boundaries, and disabled scenarios.
+- **Add, edit, or toggle scenarios**: list them with `memefy-ender --list-scenarios`, and write `~/.memefy/scenarios.json` with `memefy-fetch scenarios init|set|enable|disable|remove`.
+- "Turn on the deadpan persona for `memefy-agent` and roast in text too." (optional text persona)
+- "Just give me the commands this time." (skip the meme and decoration once)
+- "Turn off `memefy-agent`." (stays off for the current conversation until you say "turn on `memefy-agent`")
+
+```bash
+# Global install (all project directories get memefy-ender / memefy-fetch and the global Skill)
+./scripts/install.sh
+# Allow fetching from public real-meme sources when nothing is local (Orca shows an inline card)
+memefy-ender --mood fixed --source auto --allow-online --format directive
+# Sync a few real community memes into the local library, or prune expired cache
+memefy-fetch sync --mood broken --provider auto --count 3
+memefy-fetch prune --ttl-days 30 --max-mb 100
+# Check the built-in 340+ meme URL catalog (optionally pre-download for speed)
+memefy-fetch preload --status
+memefy-fetch preload --download --all --count 2 --background
+# Multi-agent event stream (v0.2); persona names are Chinese: 冷面笑匠 = deadpan, 熱血隊友 = hype teammate, 厭世社畜 = jaded office worker
+PYTHONPATH=src python3 -m memefy_agent.cli --input examples/standalone_events.json --source standalone --enable --mode normal --persona 冷面笑匠
+```
+
+## Muse One-Line Install
+
+> Give https://github.com/aaa913121/memefy-agent to your Muse and say: "Install this skill"
+
+Muse reads the built-in [`hosts/muse/`](hosts/muse/INSTALL.md) package ([`skill.yaml`](hosts/muse/skill.yaml) + [`SKILL.md`](hosts/muse/SKILL.md)) and sets up a workspace-local meme pool with mobile card sizing (≤ 240×180px, ≤ 150KB thumbnails).
+
+## Start Here
+
+- [Skill definition](skills/memefy-agent/SKILL.md) — end-of-reply meme flow, hard silence gates, and optional text persona.
+- [Muse host package & install guide](hosts/muse/INSTALL.md) — Muse-specific `skill.yaml`, `SKILL.md`, and one-line install.
+- [Grok Prompt-Only mode](hosts/grok/PROMPT_ONLY.md) and [MCP evaluation](docs/MCP_EVALUATION.md) — usage for hosts without a filesystem, and interface evaluation.
+- [Muse / Grok Bot curator prompt](prompts/muse-grok-curator.md) — resolves real memes via `title + query + post_url`.
+- [Install, uninstall & compatibility guide](docs/INSTALL.md) — KLIPY / GIPHY key setup, Windows notes, and the environment fallback matrix (Traditional Chinese).
+- [Standalone text prompt](prompts/standalone.md) — single-conversation prompt to paste into hosts without Skill support.
+- [Optional persona voice examples](skills/memefy-agent/references/voices.md) — style reference when text roasting is enabled.
+- [Source code](src/memefy_agent) ([`sources.py`](src/memefy_agent/sources.py) / [`fetch.py`](src/memefy_agent/fetch.py) / [`library.py`](src/memefy_agent/library.py) / [`ender.py`](src/memefy_agent/ender.py)) and [tests](tests).
+- [Product plan](docs/PLAN.md), [conversation scenarios](docs/SCENARIOS.md), [v0.1 eval log](docs/EVAL_LOG.md), [TODO](TODO.md), and [License](LICENSE).
 
 ## Copyright & Attribution
 

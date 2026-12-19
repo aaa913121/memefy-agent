@@ -72,9 +72,9 @@
 ## 預期用法
 
 - **安裝後即預設開啟（Image-First，一般聊天與工作回覆皆可貼圖）**：完成一般聊天、打招呼或工作回覆後，結尾自動依場景貼 1 張真實迷因圖（純指令／JSON、資安高風險、權限邊界、已停用場景等閘門會自動不貼圖）。
-- **內建 10 個預設場景，並可自行增修／開關**：
+- **內建 15 個預設場景，並可自行增修／開關**：
   - 日常聊天：`greeting`（打招呼）、`chat`（一般閒聊）、`thinking`（思考／疑問）、`thanks`（感謝／認同）、`laugh`（搞笑／吐槽）、`farewell`（道別／下班）
-  - 工作開發：`fixed`（修好／通過）、`broken`（報錯／撞牆）、`waiting`（等待／阻塞）、`claimed`（已接手）
+  - 工作開發：`fixed`（修好／通過）、`broken`（報錯／撞牆）、`waiting`（等待／阻塞）、`claimed`（已接手）、`shipped`（上線／發布）、`merge_conflict`（合併衝突）、`flaky_test`（不穩定測試）、`docs_done`（文件完成）、`refactor_done`（重構完成）
   - 可用 `memefy-ender --list-scenarios` 查看，或用 `memefy-fetch scenarios init|set|enable|disable|remove` 寫入 `~/.memefy/scenarios.json`。
 - 「`memefy-agent` 順便開冷面笑匠，文字也吐槽一下。」（選配開啟文字人設）
 - 「這次只給我指令。」（單次跳過貼圖與裝飾）
@@ -110,12 +110,12 @@ Muse 會直接讀取內建的 [`hosts/muse/`](hosts/muse/INSTALL.md) 套件（[`
 - [Grok Prompt-Only 模式](hosts/grok/PROMPT_ONLY.md) 與 [MCP 評估報告](docs/MCP_EVALUATION.md) — 無檔案系統宿主用法與介面評估。
 - [Muse / Grok Bot 策展提示詞](prompts/muse-grok-curator.md) — 改採 `title + query + post_url` 解析真實圖庫。
 - [安裝、移除與相容性指南](docs/INSTALL.md) — KLIPY／GIPHY Key 設定、Windows 說明與環境降級矩陣。
+- [純文字獨立版提示詞](prompts/standalone.md) — 給無 Skill 宿主複製貼上使用的單對話提示。
+- [選配：角色語氣範例](skills/memefy-agent/references/voices.md) — 若同時開啟文字吐槽時的風格對照。
+- [原始碼](src/memefy_agent)（[`sources.py`](src/memefy_agent/sources.py) / [`fetch.py`](src/memefy_agent/fetch.py) / [`library.py`](src/memefy_agent/library.py) / [`ender.py`](src/memefy_agent/ender.py)）與測試（[`test_sources_and_fetch.py`](tests/test_sources_and_fetch.py) / [`test_library_and_ender.py`](tests/test_library_and_ender.py) / [`test_multi_agent.py`](tests/test_multi_agent.py) / [`test_media_and_packs.py`](tests/test_media_and_packs.py)）。
+- [產品與技術規劃](docs/PLAN.md)、[對話驗收案例](docs/SCENARIOS.md)、[v0.1 文字驗收紀錄](docs/EVAL_LOG.md)、[工作清單](TODO.md) 與 [授權條款](LICENSE)。
 
 ## 版權與來源聲明（Copyright & Attribution）
 
 - 本專案程式碼採用 [MIT 授權](LICENSE)，原創貼圖素材亦為 MIT。
 - 透過 KLIPY、GIPHY、Imgflip、Memegen 或 Reddit 抓回本機的社群迷因圖，**版權皆屬於原作者與原平台**，僅供個人本機使用；本工具預設將快取圖片與 `*.meta.json` 來源 sidecar 存在本機，**不會**將第三方迷因圖納入公開 git repo，並於輸出 metadata 中保留 `attribution`（例如 `Powered By GIPHY` / `Powered By KLIPY`）。
-- [純文字獨立版提示詞](prompts/standalone.md) — 給無 Skill 宿主複製貼上使用的單對話提示。
-- [選配：角色語氣範例](skills/memefy-agent/references/voices.md) — 若同時開啟文字吐槽時的風格對照。
-- [原始碼](src/memefy_agent)（[`sources.py`](src/memefy_agent/sources.py) / [`fetch.py`](src/memefy_agent/fetch.py) / [`library.py`](src/memefy_agent/library.py) / [`ender.py`](src/memefy_agent/ender.py)）與測試（[`test_sources_and_fetch.py`](tests/test_sources_and_fetch.py) / [`test_library_and_ender.py`](tests/test_library_and_ender.py) / [`test_multi_agent.py`](tests/test_multi_agent.py) / [`test_media_and_packs.py`](tests/test_media_and_packs.py)）。
-- [產品與技術規劃](docs/PLAN.md)、[對話驗收案例](docs/SCENARIOS.md)、[v0.1 文字驗收紀錄](docs/EVAL_LOG.md)、[工作清單](TODO.md) 與 [授權條款](LICENSE)。
