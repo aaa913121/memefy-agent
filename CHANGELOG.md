@@ -2,6 +2,9 @@
 
 ## 未發布
 
+- 安裝器會為七種代理加入新對話貼圖指示，空圖庫會下載起始圖片。可用 `--no-agent-rules` 略過指示，或用 `--offline` 停用下載。
+- 離線選圖沿用目錄的多情境標籤，合併同內容圖片，並盡量避開最近 12 次使用的圖片。
+
 - **Claude Code 安裝**：Claude Code 只讀 `~/.claude/skills`、不讀共用的 `~/.agents/skills`，過去只裝 Claude Code 的使用者無法觸發本 Skill。`install.sh` 偵測到 `~/.claude` 時另建 `~/.claude/skills/memefy-agent` 連結（遇到非連結的同名路徑則略過），`uninstall.sh` 一併移除；中英文 INSTALL 相容表同步更正。
 - **英文文件**：新增 `docs/INSTALL.en.md`，`README.en.md` 補齊與中文版相同章節；修正中文 INSTALL 過時內容（安裝腳本實際建立的 5 個指令與 10 個資料夾、`agy` 包裝改為 `--wrap-cli` opt-in、打包安裝需 Python 3.10+）。README／INSTALL 明載「一般終端機預設靜默」為設計決議，`memefy-wrap`／`memefy-hud` 僅保留為實驗性 opt-in。
 - **修正 CI**：`test_ender_publishes_state_and_watch_once_reads_it` 明確指定 `--host markdown`，不再因 CI 純終端被靜默保護擋下而失敗（自 `9fbbe9a` 起 CI 持續紅燈）。

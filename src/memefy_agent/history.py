@@ -41,6 +41,7 @@ def load_history(path: Path | str | None = None) -> dict[str, Any]:
     last_refresh_by_mood = data.get("last_refresh_by_mood")
     last_refresh_at = data.get("last_refresh_at", 0.0)
     return {
+        "recent": data["recent"] if isinstance(data.get("recent"), list) else [],
         "used_by_mood": used if isinstance(used, dict) else {},
         "feedback": fb if isinstance(fb, dict) else {},
         "last_emitted_at": float(last_ts) if isinstance(last_ts, (int, float)) else 0.0,
@@ -81,7 +82,15 @@ def get_rotation_excludes(
         # Full cycle completed: reset this mood's rotation list and start fresh.
         data["used_by_mood"][norm] = []
         _save_history(data, history_file)
-        return []
+        used_in_pool = []
+    # Avoid recent cross-mood picks and immediate repeats across cycle boundaries.
+    available = pool_set.difference(used_in_pool)
+    for path in reversed(data.get("recent", [])):
+        if len(available) <= 1:
+            break
+        if isinstance(path, str) and path in available:
+            used_in_pool.append(path)
+            available.remove(path)
     return used_in_pool
 
 
@@ -100,6 +109,7 @@ def record_emission(
     if meme_path not in used:
         used.append(meme_path)
     data["used_by_mood"][norm] = used[-500:]
+    data["recent"] = (data.get("recent", []) + [meme_path])[-12:]
     data["last_emitted_at"] = time.time() if now is None else float(now)
     _save_history(data, history_file)
 

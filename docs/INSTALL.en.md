@@ -8,6 +8,10 @@
 
 ## 1. Installation
 
+**Automatic replies in new chats.** Run `./scripts/install.sh` to add a marked block to detected Codex, Claude Code, Gemini, Kiro, Copilot CLI, OpenCode and Kilo user instructions. Rerun after adding an agent. Use `--no-agent-rules` to skip this step or `./scripts/uninstall.sh` to remove managed blocks. Copying SKILL.md or installing CLI tools via pipx alone does not add rules. The host must load instructions, allow tools and support images.
+
+**Offline library.** The catalog contains URLs. Run `~/.local/bin/memefy-fetch preload --download --all --count 342` to fetch available images. For an empty library the installer downloads up to two starter images per mood from Imgflip and Memegen. Pass `--offline` to skip downloads. Rotation uses multiple tags per cached image, deduplicates identical content and avoids the last 12 picks when possible. The chaos setting controls text only.
+
 ### One-step global install (recommended: available in every project)
 Run the install script from the repository root (no hard-coded home paths; safe to re-run):
 

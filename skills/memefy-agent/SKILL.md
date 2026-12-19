@@ -40,6 +40,7 @@ description: >-
      - 測試失敗／報錯／撞牆：`broken`（或 `failed` / `bug`）
      - 外部阻塞／交接等待領取：`waiting`（或 `blocked`）
      - 已領取接手：`claimed`
+     - 文件完成用 `docs_done`、重構完成用 `refactor_done`、合併衝突用 `merge_conflict`、間歇測試失敗用 `flaky_test`。依實際內容選場景，避免一律使用 `fixed`。若本機缺少該場景圖片，可用相符的基本情境。文字強度 `chaos` 不會改變圖池。
    - **使用者自訂場景與資料夾**：
      - 可於對話中直接調整（例如「關掉 `greeting` 場景」「只留工作場景」「新增一個 `coffee_break` 場景」），或透過 `~/.memefy/scenarios.json`（`MEMEFY_SCENARIOS_FILE`）與 `memefy-fetch scenarios` 持久化管理：
        ```bash

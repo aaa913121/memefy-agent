@@ -71,6 +71,10 @@
 
 ## 預期用法
 
+**新對話自動貼圖**　執行 `./scripts/install.sh` 會在已偵測到的 Codex、Claude Code、Gemini、Kiro、Copilot CLI、OpenCode 和 Kilo 使用者指示檔加入標記區塊，保留手寫規則。新增代理後重跑一次即可。用 `--no-agent-rules` 可略過寫入，`./scripts/uninstall.sh` 會移除受管理區塊。只複製 SKILL.md 或用 pipx 安裝 CLI 不會寫入這些規則。實際顯示仍取決於代理是否讀取指示、可否執行工具及介面能否顯示圖片。
+
+**離線圖庫**　內建目錄是網址清單。要下載全部可用圖片，執行 `~/.local/bin/memefy-fetch preload --download --all --count 342`。圖庫空白時安裝器預設從 Imgflip 和 Memegen 下載每種情境最多兩張起始圖。加上 `--offline` 可完全離線安裝。離線輪替會讀取目錄的多情境標籤，合併同內容圖片並盡量避開最近 12 次出圖。文字設定 `chaos` 不影響圖片。
+
 - **安裝後即預設開啟（Image-First，一般聊天與工作回覆皆可貼圖）**：完成一般聊天、打招呼或工作回覆後，結尾自動依場景貼 1 張真實迷因圖（純指令／JSON、資安高風險、權限邊界、已停用場景等閘門會自動不貼圖）。
 - **內建 15 個預設場景，並可自行增修／開關**：
   - 日常聊天：`greeting`（打招呼）、`chat`（一般閒聊）、`thinking`（思考／疑問）、`thanks`（感謝／認同）、`laugh`（搞笑／吐槽）、`farewell`（道別／下班）

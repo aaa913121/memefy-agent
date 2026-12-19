@@ -3,7 +3,8 @@
 from __future__ import annotations
 
 import argparse
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
+import hashlib
 import html
 import json
 import os
@@ -359,6 +360,37 @@ def _fetch_remote_within_budget(
     return None, None, used or "no_matching_meme"
 
 
+def _local_rotation_pool(local, cached, mood, entries):
+    """Recover multi-mood tags from old cache sidecars; prefer personal copies."""
+    tags = {e.id: e.moods for e in entries if mood in e.moods}
+    matches = [m for m in local if mood in m.tags]
+    for item in cached:
+        if mood in item.tags:
+            matches.append(item)
+        elif tags and Path(item.path).parent.parent.name == "catalog":
+            meta = read_meme_metadata(item.path) or {}
+            key = meta.get("catalog_id")
+            if isinstance(key, str) and key in tags:
+                matches.append(replace(item, tags=tags[key]))
+
+    # Hash only equal-size candidates. Copies across packs should rotate once.
+    from collections import Counter
+    sizes = Counter(m.size_bytes for m in matches)
+    seen = set()
+    unique = []
+    for item in matches:
+        if sizes[item.size_bytes] > 1:
+            try:
+                digest = hashlib.sha256(Path(item.path).read_bytes()).digest()
+            except OSError:
+                continue
+            if digest in seen:
+                continue
+            seen.add(digest)
+        unique.append(item)
+    return unique
+
+
 def _resolve_meme(
     *,
     norm_mood: str,
@@ -402,14 +434,14 @@ def _resolve_meme(
         if catalog_allowed:
             catalog_entries = load_preloaded_catalog(catalog_file)
 
-        combined_pool = [
-            m.path for m in local_memes if norm_mood in m.tags
-        ] + [
-            m.path for m in cached_memes if norm_mood in m.tags
-        ] + [
+        tags_catalog = catalog_entries
+        if use_catalog and cached_memes and not catalog_allowed:
+            tags_catalog = load_preloaded_catalog(catalog_file)
+        pool = _local_rotation_pool(local_memes, cached_memes, norm_mood, tags_catalog)
+        local_paths = {m.path for m in local_memes}
+        combined_pool = [m.path for m in pool] + [
             e.url for e in catalog_entries if norm_mood in e.moods
         ]
-
         if use_history and combined_pool:
             effective_excludes.extend(
                 get_rotation_excludes(norm_mood, combined_pool, history_file=history_file)
@@ -417,28 +449,20 @@ def _resolve_meme(
         excluded_set = set(effective_excludes)
         remaining_unused = sum(1 for p in combined_pool if p not in excluded_set)
 
-        picked = pick_meme(
-            local_memes,
-            norm_mood,
-            exclude_paths=effective_excludes,
-            seed=seed,
-            prefer_landscape=prefer_landscape,
-            feedback_map=feedback_map,
-        )
-        if picked is not None:
-            return picked, "local", None, None, max(0, remaining_unused - 1)
-
-        if cached_memes:
-            picked_cache = pick_meme(
-                cached_memes,
-                norm_mood,
-                exclude_paths=effective_excludes,
-                seed=seed,
-                prefer_landscape=prefer_landscape,
-                feedback_map=feedback_map,
+        # With history enabled, shuffle downloaded and bundled images together.
+        # Preserve explicit local priority for custom directories and API callers.
+        groups = [pool]
+        if not use_history or meme_dirs is not None or os.environ.get("MEMEFY_MEME_DIR"):
+            groups = [[m for m in pool if m.path in local_paths],
+                      [m for m in pool if m.path not in local_paths]]
+        for group in groups:
+            picked = pick_meme(
+                group, norm_mood, exclude_paths=effective_excludes, seed=seed,
+                prefer_landscape=prefer_landscape, feedback_map=feedback_map,
             )
-            if picked_cache is not None:
-                return picked_cache, "cache", None, None, max(0, remaining_unused - 1)
+            if picked is not None:
+                provider = "local" if picked.path in local_paths else "cache"
+                return picked, provider, None, None, max(0, remaining_unused - 1)
 
         if catalog_entries:
             entry = pick_catalog_entry(

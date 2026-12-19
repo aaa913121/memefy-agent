@@ -5,6 +5,9 @@ BIN_DIR="${HOME}/.local/bin"
 SKILLS_DIR="${HOME}/.agents/skills"
 MEME_BASE="${HOME}/.memefy/memes"
 
+SCRIPT_PATH="$(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' "$0")"
+python3 "$(dirname "$SCRIPT_PATH")/agent_rules.py" --remove
+
 removed=0
 for target in \
   "${BIN_DIR}/memefy-ender" \

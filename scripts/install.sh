@@ -1,10 +1,14 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+AUTO_RULES=1
+OFFLINE=0
 WRAP_CLI=0
 PRELOAD_DOWNLOAD=0
 for arg in "$@"; do
   case "${arg}" in
+    --offline) OFFLINE=1 ;;
+    --no-agent-rules) AUTO_RULES=0 ;;
     --wrap-cli) WRAP_CLI=1 ;;
     --no-wrap-cli) WRAP_CLI=0 ;;
     --preload-download) PRELOAD_DOWNLOAD=1 ;;
@@ -14,6 +18,11 @@ for arg in "$@"; do
       ;;
   esac
 done
+
+if [ "$OFFLINE" -eq 1 ] && [ "$PRELOAD_DOWNLOAD" -eq 1 ]; then
+  echo "Choose either --offline or --preload-download." >&2
+  exit 2
+fi
 
 SCRIPT_PATH="$(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' "$0")"
 REPO_ROOT="$(cd "$(dirname "$SCRIPT_PATH")/.." && pwd)"
@@ -47,6 +56,10 @@ if [ -d "${HOME}/.claude" ]; then
   fi
 fi
 
+if [ "${AUTO_RULES}" -eq 1 ]; then
+  python3 "${REPO_ROOT}/scripts/agent_rules.py"
+fi
+
 echo "Installed memefy-agent globally:"
 echo "  - ${BIN_DIR}/memefy-ender -> ${REPO_ROOT}/skills/memefy-agent/scripts/memefy-ender"
 echo "  - ${BIN_DIR}/memefy-fetch -> ${REPO_ROOT}/skills/memefy-agent/scripts/memefy-fetch"
@@ -63,7 +76,11 @@ if [ "${PRELOAD_DOWNLOAD}" -eq 1 ]; then
   "${BIN_DIR}/memefy-fetch" preload --download --all --count 2 --background >/dev/null 2>&1 || true
   echo "  - Preloaded catalog images downloading in background to ~/.memefy/cache/catalog/"
 else
-  echo "  - Built-in 340+ meme URL catalog ready (optional local pre-download: memefy-fetch preload --download --all --background)"
+  if [ "$OFFLINE" -eq 0 ]; then
+    python3 "${REPO_ROOT}/scripts/starter.py"
+  else
+    echo "Offline installation: add your own images if the local library is empty."
+  fi
 fi
 
 if [ "${WRAP_CLI}" -eq 1 ]; then
