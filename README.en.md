@@ -42,7 +42,7 @@ When using `memefy-agent` inside general terminal CLIs (`agy`, Claude Code, Code
 4. **Automatic Environment Guard (Safe Fallback in Plain Terminals)**:
    - `memefy-ender --host auto` uses an environment allowlist: it only emits when running inside **Orca** (`ORCA_CHAT_SCRATCH_DIR`), a **native-image IDE/App** (`TERM_PROGRAM=vscode|cursor|windsurf`, `ANTIGRAVITY_IDE`/`ANTIGRAVITY_APP`), an explicit `MEMEFY_HOST` (takes precedence over auto-detection, including inside Orca), or an active `memefy-wrap` session (`MEMEFY_WRAPPED=1`). In plain terminals, it silently returns `emitted: false` (`reason: unsupported_terminal`) with zero output. Override explicitly with `--host markdown` or `MEMEFY_ALLOW_PLAIN_TERMINAL=1`.
    - `./scripts/install.sh` leaves shell rc untouched by default; even with `--wrap-cli`, the generated `agy()` wrapper automatically falls back to plain `command agy` in macOS `Terminal.app` or `tmux`.
-5. **Workarounds**: To avoid TUI redraw and scrollback limits inside a terminal, use split-pane `memefy-hud` or top-right `memefy-wrap --mode overlay`. For full inline scrollback persistence, use a native image host (**Orca, Meta Muse, or a Markdown-image IDE/App**).
+5. **Design decision: terminals stay silent by default**: because these protocol limits kept causing small unfixable issues, plain terminals always stay silent and get no memes. To see memes, use a native image host (**Orca, Meta Muse, or a Markdown-image IDE/App**). `memefy-wrap` / `memefy-hud` remain experimental opt-ins and are not a recommended setup.
 
 ## Quick Start
 

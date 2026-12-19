@@ -18,7 +18,7 @@
 會自動建立以下軟連結與個人梗圖資料夾：
 - `~/.local/bin/memefy-ender`（跨專案結尾出圖入口）
 - `~/.local/bin/memefy-fetch`（跨專案匯入／同步／清理快取入口）
-- `~/.local/bin/memefy-watch`、`~/.local/bin/memefy-hud`（分屏小窗顯示最新迷因）
+- `~/.local/bin/memefy-watch`、`~/.local/bin/memefy-hud`（實驗性分屏小窗，不列入建議用法）
 - `~/.local/bin/memefy-wrap`（實驗性終端 inline 包裝）
 - `~/.agents/skills/memefy-agent`（讓全域 AI 代理在任意專案都能找到本 Skill）
 - `~/.memefy/memes/{greeting,chat,thinking,thanks,laugh,farewell,fixed,broken,waiting,claimed}`
@@ -60,8 +60,6 @@ memefy-fetch prune --ttl-days 30 --max-mb 100
 PYTHONPATH=src python3 -m memefy_agent.cli --input examples/standalone_events.json --source standalone --enable --mode normal --persona 冷面笑匠
 PYTHONPATH=src python3 -m memefy_agent.preview --scenario fix_passed --env ssh --images
 ```
-
-> **分屏小窗（`memefy-hud` / `memefy-watch`）**：`memefy-ender` 在一般純終端機（非 Orca、非原生圖片 IDE、未啟用 `memefy-wrap`）會自動靜默，不會更新小窗讀取的狀態檔。若在純終端機搭配小窗使用，請在代理所在的 shell 設定 `export MEMEFY_ALLOW_PLAIN_TERMINAL=1`（或 `MEMEFY_HOST=markdown`）。
 
 ### E. 串接真實社群迷因來源與本機資料夾
 1. **本機資料夾（免設定）**：把 `.png` / `.jpg` / `.gif` / `.webp` 放進 `~/.memefy/memes/<情境>/`（或設定 `MEMEFY_MEME_DIR`），支援 `fixed/`、`broken/`、`waiting/`、`claimed/` 與任何自訂分類資料夾。

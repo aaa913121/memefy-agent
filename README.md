@@ -44,7 +44,7 @@
 4. **自動偵測與靜默保護（從 Orca 退回一般終端機不會出問題）**：
    - `memefy-ender --host auto` 內建環境白名單：只有在偵測到 **Orca**（`ORCA_CHAT_SCRATCH_DIR`）、**原生圖片 IDE / App**（`TERM_PROGRAM=vscode|cursor|windsurf`、`ANTIGRAVITY_IDE`／`ANTIGRAVITY_APP`）、明確設定 `MEMEFY_HOST`（優先於自動偵測，在 Orca 內也能強制指定其他宿主）、或明確啟用 `memefy-wrap`（`MEMEFY_WRAPPED=1`）時才輸出；其餘一般純終端機會自動回傳 `emitted: false`（`reason: unsupported_terminal`）並**完全靜默**（不印圖片、不印標籤、不寫暫存檔）。若要強制輸出可顯式指定 `--host markdown` 或 `MEMEFY_ALLOW_PLAIN_TERMINAL=1`。
    - `./scripts/install.sh` 預設**不會**修改 shell rc；即使顯式加上 `--wrap-cli`，產生的 `agy()` 函式也會在 macOS `Terminal.app` 或 `tmux` 內自動退回原始 `command agy`。
-5. **避免方式**：若希望終端機內圖片完全不受 TUI 重繪與 scrollback 影響，可改用分屏小窗 `memefy-hud` 或右上角 `memefy-wrap --mode overlay`；若要最完整的對話內嵌與捲動體驗，建議在 **Orca、Meta Muse 或支援 Markdown 圖片的 IDE / App** 中使用。
+5. **設計決議：終端機預設靜默**：因上述終端協定限制持續造成零碎問題，一般終端機一律維持靜默，不提供貼圖。要看迷因圖請在 **Orca、Meta Muse 或支援 Markdown 圖片的 IDE / App** 中使用。`memefy-wrap`／`memefy-hud` 僅保留為實驗性 opt-in，不列入建議用法。
 
 ## 真實迷因的 3 種取得方式（無 AI 生成圖）
 

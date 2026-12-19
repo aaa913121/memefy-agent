@@ -18,7 +18,7 @@ Run the install script from the repository root (no hard-coded home paths; safe 
 It creates these symlinks and personal meme folders:
 - `~/.local/bin/memefy-ender` (end-of-reply meme entry point, usable from any project)
 - `~/.local/bin/memefy-fetch` (import / sync / cache-pruning entry point)
-- `~/.local/bin/memefy-watch`, `~/.local/bin/memefy-hud` (split-pane viewer for the latest meme)
+- `~/.local/bin/memefy-watch`, `~/.local/bin/memefy-hud` (experimental split-pane viewer; not a recommended setup)
 - `~/.local/bin/memefy-wrap` (experimental inline terminal wrapper)
 - `~/.agents/skills/memefy-agent` (lets global AI agents find this Skill from any project)
 - `~/.memefy/memes/{greeting,chat,thinking,thanks,laugh,farewell,fixed,broken,waiting,claimed}`
@@ -61,8 +61,6 @@ memefy-fetch prune --ttl-days 30 --max-mb 100
 PYTHONPATH=src python3 -m memefy_agent.cli --input examples/standalone_events.json --source standalone --enable --mode normal --persona 冷面笑匠
 PYTHONPATH=src python3 -m memefy_agent.preview --scenario fix_passed --env ssh --images
 ```
-
-> **Split-pane viewer (`memefy-hud` / `memefy-watch`)**: in a plain terminal (not Orca, not a native-image IDE, no `memefy-wrap`), `memefy-ender` stays silent and does not update the state file the viewer reads. When pairing the viewer with a plain terminal, set `export MEMEFY_ALLOW_PLAIN_TERMINAL=1` (or `MEMEFY_HOST=markdown`) in the agent's shell.
 
 ### E. Connecting real community meme sources and local folders
 1. **Local folders (no setup)**: put `.png` / `.jpg` / `.gif` / `.webp` files in `~/.memefy/memes/<mood>/` (or set `MEMEFY_MEME_DIR`). `fixed/`, `broken/`, `waiting/`, `claimed/`, and any custom folder are supported.
