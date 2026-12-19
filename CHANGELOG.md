@@ -2,6 +2,8 @@
 
 ## 未發布
 
+- **英文文件**：新增 `docs/INSTALL.en.md`，`README.en.md` 補齊與中文版相同章節；修正中文 INSTALL 過時內容（安裝腳本實際建立的 5 個指令與 10 個資料夾、`agy` 包裝改為 `--wrap-cli` opt-in、打包安裝需 Python 3.10+），並補充純終端機搭配 `memefy-hud` 需設 `MEMEFY_ALLOW_PLAIN_TERMINAL=1`。
+- **修正 CI**：`test_ender_publishes_state_and_watch_once_reads_it` 明確指定 `--host markdown`，不再因 CI 純終端被靜默保護擋下而失敗（自 `9fbbe9a` 起 CI 持續紅燈）。
 - **classic 免 Key 動態 GIF 層**：`search_classic` 依 `MEMEFY_CLASSIC_GIF_RATIO`（預設 0.35，0 關閉、1 每次優先）從 `r/reactiongifs` 取 NSFW 過濾後的 `.gif` 排在靜態模板前，失敗自動降級；classic 下載的 GIF 單檔上限 6MB。前台 800ms 延遲預算路徑固定跳過 GIF 層（多 MB 的 GIF 會超時導致整張不出），改由背景 `memefy-fetch sync` 抓進快取後秒出。指定 `--query` 時不走 GIF 層。
 - **修正宿主偵測優先序**：明確設定的 `MEMEFY_HOST` 現在優先於 Orca 自動偵測（`ORCA_CHAT_SCRATCH_DIR`），在 Orca 內也能強制指定 grok／muse 等宿主；修復在 Orca 中執行時 `test_host_profiles_registry_and_ender_muse_grok_json` 失敗的問題。
 

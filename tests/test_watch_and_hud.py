@@ -89,6 +89,10 @@ class WatchAndHudTests(unittest.TestCase):
                     "memefy_agent.ender",
                     "--mood",
                     "fixed",
+                    # Explicit host keeps this test independent of the runner's terminal
+                    # (plain CI terminals are silenced by the unsupported-terminal guard).
+                    "--host",
+                    "markdown",
                     "--meme-dir",
                     str(ROOT / "assets" / "stickers"),
                     "--state-file",

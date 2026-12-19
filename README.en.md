@@ -132,7 +132,7 @@ Muse reads the built-in [`hosts/muse/`](hosts/muse/INSTALL.md) package ([`skill.
 - [Muse host package & install guide](hosts/muse/INSTALL.md) — Muse-specific `skill.yaml`, `SKILL.md`, and one-line install.
 - [Grok Prompt-Only mode](hosts/grok/PROMPT_ONLY.md) and [MCP evaluation](docs/MCP_EVALUATION.md) — usage for hosts without a filesystem, and interface evaluation.
 - [Muse / Grok Bot curator prompt](prompts/muse-grok-curator.md) — resolves real memes via `title + query + post_url`.
-- [Install, uninstall & compatibility guide](docs/INSTALL.md) — KLIPY / GIPHY key setup, Windows notes, and the environment fallback matrix (Traditional Chinese).
+- [Install, uninstall & compatibility guide](docs/INSTALL.en.md) — KLIPY / GIPHY key setup, Windows notes, and the environment fallback matrix.
 - [Standalone text prompt](prompts/standalone.md) — single-conversation prompt to paste into hosts without Skill support.
 - [Optional persona voice examples](skills/memefy-agent/references/voices.md) — style reference when text roasting is enabled.
 - [Source code](src/memefy_agent) ([`sources.py`](src/memefy_agent/sources.py) / [`fetch.py`](src/memefy_agent/fetch.py) / [`library.py`](src/memefy_agent/library.py) / [`ender.py`](src/memefy_agent/ender.py)) and [tests](tests).

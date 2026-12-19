@@ -1,6 +1,8 @@
 # 安裝、移除與相容性指南
 
-`memefy-agent` 不需要背景常駐程序、外部資料庫或第三方 Python 套件。你可以依使用的 AI 宿主只安裝純文字 Skill，或搭配 Python 3.9+ 使用 v0.2 多代理顯示層與 v0.3 終端降級預覽。
+[English](INSTALL.en.md) ｜ **繁體中文（本頁）**
+
+`memefy-agent` 不需要背景常駐程序、外部資料庫或第三方 Python 套件。你可以依使用的 AI 宿主只安裝純文字 Skill，或搭配 Python 3.9+（僅標準函式庫；以 `pipx` / `uv` 打包安裝需 3.10+）使用 v0.2 多代理顯示層與 v0.3 終端降級預覽。
 
 ---
 
@@ -16,8 +18,12 @@
 會自動建立以下軟連結與個人梗圖資料夾：
 - `~/.local/bin/memefy-ender`（跨專案結尾出圖入口）
 - `~/.local/bin/memefy-fetch`（跨專案匯入／同步／清理快取入口）
+- `~/.local/bin/memefy-watch`、`~/.local/bin/memefy-hud`（分屏小窗顯示最新迷因）
+- `~/.local/bin/memefy-wrap`（實驗性終端 inline 包裝）
 - `~/.agents/skills/memefy-agent`（讓全域 AI 代理在任意專案都能找到本 Skill）
-- `~/.memefy/memes/{fixed,broken,waiting,claimed}`
+- `~/.memefy/memes/{greeting,chat,thinking,thanks,laugh,farewell,fixed,broken,waiting,claimed}`
+
+預設**不會**修改 shell rc；要試用實驗性的 `agy` iTerm2／Kitty inline 插圖包裝，請改執行 `./scripts/install.sh --wrap-cli`。也可改用 `pipx install .` 或 `uv tool install .`（Python 3.10+）。
 
 ### A. Antigravity（`agy`）
 - **工作區探索**：本儲存庫內建 [`.agents/skills.json`](../.agents/skills.json)，於本專案內可直接呼叫 `memefy-agent`。
@@ -55,6 +61,8 @@ PYTHONPATH=src python3 -m memefy_agent.cli --input examples/standalone_events.js
 PYTHONPATH=src python3 -m memefy_agent.preview --scenario fix_passed --env ssh --images
 ```
 
+> **分屏小窗（`memefy-hud` / `memefy-watch`）**：`memefy-ender` 在一般純終端機（非 Orca、非原生圖片 IDE、未啟用 `memefy-wrap`）會自動靜默，不會更新小窗讀取的狀態檔。若在純終端機搭配小窗使用，請在代理所在的 shell 設定 `export MEMEFY_ALLOW_PLAIN_TERMINAL=1`（或 `MEMEFY_HOST=markdown`）。
+
 ### E. 串接真實社群迷因來源與本機資料夾
 1. **本機資料夾（免設定）**：把 `.png` / `.jpg` / `.gif` / `.webp` 放進 `~/.memefy/memes/<情境>/`（或設定 `MEMEFY_MEME_DIR`），支援 `fixed/`、`broken/`、`waiting/`、`claimed/` 與任何自訂分類資料夾。
 2. **Meta Muse / Grok Bot 策展匯入**：複製 [`prompts/muse-grok-curator.md`](../prompts/muse-grok-curator.md) 讓你的社群 Bot 找圖並回傳 JSON，再用 `memefy_agent.fetch import` 收進本機。
@@ -84,7 +92,7 @@ PYTHONPATH=src python3 -m memefy_agent.preview --scenario fix_passed --env ssh -
 |---|---|---|---|
 | **Meta Muse** | `hosts/muse/skill.yaml` + `SKILL.md` | **已實測（手機小卡）** | 預設 `240×180px`、`≤ 150KB` 縮圖，見 [`hosts/muse/INSTALL.md`](../hosts/muse/INSTALL.md) |
 | **Grok Bot（純對話）** | 貼入 [`hosts/grok/PROMPT_ONLY.md`](../hosts/grok/PROMPT_ONLY.md) | **Prompt-Only** | 無檔案系統，採 Markdown 小圖 URL；[MCP 評估見此](MCP_EVALUATION.md) |
-| **Antigravity (`agy 1.6.0`)** | `.agents/skills.json` → `skills/memefy-agent/` | **已實測 12/12 PASS** | 見 [驗收紀錄](EVAL_LOG.md)；`./scripts/install.sh` 預設寫入 `agy` inline 插圖包裝（可加 `--no-wrap-cli` 跳過） |
+| **Antigravity (`agy 1.6.0`)** | `.agents/skills.json` → `skills/memefy-agent/` | **已實測 12/12 PASS** | 見 [驗收紀錄](EVAL_LOG.md)；`agy` inline 插圖包裝為實驗性 opt-in（`./scripts/install.sh --wrap-cli`） |
 | Claude Code | `~/.claude/skills/` 或 `~/.agents/skills/` | 完整支援（CLI） | 採標準 `SKILL.md` YAML frontmatter |
 | Codex CLI | `~/.codex/skills/` 或 `~/.agents/skills/` | 完整支援（CLI） | 採標準 `SKILL.md` YAML frontmatter |
 | Gemini CLI | `~/.gemini/skills/` 或 `~/.agents/skills/` | 完整支援（CLI） | 採標準 `SKILL.md` YAML frontmatter |
