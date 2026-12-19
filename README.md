@@ -19,7 +19,7 @@ cd memefy-agent
 
 **安裝後開一個新的 Orca 聊天，試著說「早安！」** 不必點名技能。一般終端機預設不顯示圖片。安裝器會建立指向這個專案的符號連結，請保留下載的資料夾。
 
-安裝器會在偵測到的代理使用者指示檔加入貼圖規則。若本機完全沒有圖，會從 Imgflip 和 Memegen 為 15 種情境各下載最多 2 張起始圖，不需要 API 金鑰。
+安裝器會在偵測到的代理使用者指示檔加入貼圖規則。若本機完全沒有圖，會從 Imgflip 和 Memegen 為 31 種自動情境各下載最多 2 張起始圖，不需要 API 金鑰。
 
 | 你的需求 | 在專案根目錄執行 |
 |---|---|
@@ -85,6 +85,22 @@ cd memefy-agent
 | 日常聊天 | `greeting`、`chat`、`thinking`、`thanks`、`laugh`、`farewell` |
 | 工作進度 | `fixed`、`broken`、`waiting`、`claimed`、`shipped` |
 | 開發細節 | `merge_conflict`、`flaky_test`、`docs_done`、`refactor_done` |
+| 對話語氣 | `choice`、`skeptical`、`confused`、`surprised`、`awkward`、`facepalm`、`insight`、`applause`、`exhausted` |
+| 排查與解說 | `investigating`、`root_cause`、`retry`、`regression`、`relief`、`workaround`、`explain` |
+
+### 代理怎麼挑圖？
+
+「找到原因」用 `root_cause`，「先暫時繞過」用 `workaround`，「修好且驗證通過」才用 `fixed`。未分類模板留在 `wildcard`，只在明確要求時使用。舊版使用者若只有少量起始圖，可用上面的下載指令補齊新情境。
+
+先篩出符合情境的本機圖，再以 **情境輪替 60、代理提名 25、記憶偏好或按讚 15** 的相對權重抽選。沒有候選的方式不參與。同一張圖可能同時符合多種方式，實際出現比例會隨圖庫而變。
+
+```bash
+~/.local/bin/memefy-ender --mood investigating --list-candidates
+~/.local/bin/memefy-ender --mood investigating --agent-pick Fry --memory-pick cat --format directive
+```
+
+例如代理覺得瞇眼查案的 Fry 很適合，而你曾說喜歡貓圖，就能同時提名兩者。代理只在你允許時使用已知喜好，缺少偏好就省略該參數。工具不會自行讀取聊天或記憶，關鍵字只用於本機比對，不會送到線上搜尋或寫進輪替紀錄。
+
 
 直接對代理說「這次不要貼圖」可略過一次。「關掉 memefy-agent」會在當前對話停用，直到你說「重新開啟 memefy-agent」。想加文字可以說「開啟冷面笑匠，強度 light」。
 

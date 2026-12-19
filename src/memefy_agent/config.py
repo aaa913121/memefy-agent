@@ -25,6 +25,10 @@ NOTABLE_MOODS: frozenset[str] = frozenset(
         "flaky_test",
         "refactor_done",
         "docs_done",
+        "root_cause",
+        "workaround",
+        "regression",
+        "relief",
     }
 )
 

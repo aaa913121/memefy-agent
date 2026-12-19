@@ -16,6 +16,8 @@ def seed(entries, dest):
     # Pick distinct URLs across moods. Avoid repeated requests when offline.
     chosen = {}
     for mood in BUILTIN_SCENARIOS:
+        if mood == "wildcard":
+            continue
         matches = [e for e in entries if mood in e.moods and e.url not in chosen]
         for entry in matches[:2]:
             chosen[entry.url] = (entry, mood)

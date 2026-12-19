@@ -3,6 +3,9 @@
 from __future__ import annotations
 
 import argparse
+from collections import Counter
+import random
+import re
 from dataclasses import dataclass, replace
 import hashlib
 import html
@@ -361,20 +364,36 @@ def _fetch_remote_within_budget(
 
 
 def _local_rotation_pool(local, cached, mood, entries):
-    """Recover multi-mood tags from old cache sidecars; prefer personal copies."""
-    tags = {e.id: e.moods for e in entries if mood in e.moods}
-    matches = [m for m in local if mood in m.tags]
+    """Use curated tags even when the cache folder predates a correction."""
+    by_id = {e.id: e for e in entries}
+    matches = []
+    catalog_copies = set()
+    titles = set()
+    other = []
     for item in cached:
-        if mood in item.tags:
-            matches.append(item)
-        elif tags and Path(item.path).parent.parent.name == "catalog":
-            meta = read_meme_metadata(item.path) or {}
-            key = meta.get("catalog_id")
-            if isinstance(key, str) and key in tags:
-                matches.append(replace(item, tags=tags[key]))
+        if by_id and Path(item.path).parent.parent.name == "catalog":
+            key = (read_meme_metadata(item.path) or {}).get("catalog_id")
+            entry = by_id.get(key) if isinstance(key, str) else None
+            if entry:
+                # Classic downloads and catalog copies share a content hash suffix.
+                catalog_copies.add(item.name.rsplit("-", 1)[-1])
+                title = re.sub(r"[^\w]", "", entry.title.casefold())
+                if mood in entry.moods and title not in titles:
+                    titles.add(title)
+                    matches.append(replace(item, tags=entry.moods, alt=entry.title))
+                continue
+        other.append(item)
+    personal = []
+    for item in [*local, *other]:
+        if mood not in item.tags:
+            continue
+        if (item.name.startswith("classic-") and Path(item.path).parent.parent.name == "classic"
+                and item.name.rsplit("-", 1)[-1] in catalog_copies):
+            continue
+        personal.append(item)
+    matches = personal + matches
 
     # Hash only equal-size candidates. Copies across packs should rotate once.
-    from collections import Counter
     sizes = Counter(m.size_bytes for m in matches)
     seen = set()
     unique = []
@@ -391,8 +410,34 @@ def _local_rotation_pool(local, cached, mood, entries):
     return unique
 
 
+def _mix_local_choices(pool, excluded, agent_pick, memory_pick, feedback, seed):
+    """Choose a lane locally, after mood filtering and before the final draw."""
+    candidates = [m for m in pool if m.path not in excluded]
+    if not candidates:
+        return pool
+    votes = feedback or {}
+    candidates = [m for m in candidates if votes.get(m.path) != "dislike"] or candidates
+
+    def matches(item, hint):
+        if not hint or not hint.strip():
+            return False
+        # Match complete words: "cat" should not match "application".
+        return bool(re.search(r"(?<!\w)" + re.escape(hint.strip()) + r"(?!\w)",
+                              (item.alt + " " + item.name).replace("_", " "), re.I))
+
+    agent = [m for m in candidates if matches(m, agent_pick)]
+    memory = [m for m in candidates if matches(m, memory_pick) or votes.get(m.path) == "like"]
+    if not agent and not memory:
+        return candidates
+    rng = random.Random(seed) if seed is not None else random
+    return rng.choices([candidates, agent, memory],
+                       weights=[60, 25 if agent else 0, 15 if memory else 0], k=1)[0]
+
+
 def _resolve_meme(
     *,
+    agent_pick: str | None = None,
+    memory_pick: str | None = None,
     norm_mood: str,
     source: str,
     allow_online: bool,
@@ -451,6 +496,7 @@ def _resolve_meme(
 
         # With history enabled, shuffle downloaded and bundled images together.
         # Preserve explicit local priority for custom directories and API callers.
+        pool = _mix_local_choices(pool, excluded_set, agent_pick, memory_pick, feedback_map, seed)
         groups = [pool]
         if not use_history or meme_dirs is not None or os.environ.get("MEMEFY_MEME_DIR"):
             groups = [[m for m in pool if m.path in local_paths],
@@ -534,28 +580,12 @@ def _resolve_meme(
             return fetched, used, None, None, remaining_unused
 
     if src in ("local", "auto"):
-        if local_memes:
-            repeat_local = pick_meme(
-                local_memes,
-                norm_mood,
-                exclude_paths=exclude_paths,
-                seed=seed,
-                allow_repeat=True,
-                prefer_landscape=prefer_landscape,
-            )
-            if repeat_local is not None:
-                return repeat_local, "local", None, None, 0
-        if cached_memes:
-            repeat_cache = pick_meme(
-                cached_memes,
-                norm_mood,
-                exclude_paths=exclude_paths,
-                seed=seed,
-                allow_repeat=True,
-                prefer_landscape=prefer_landscape,
-            )
-            if repeat_cache is not None:
-                return repeat_cache, "cache", None, None, 0
+        # Never fall back to the old, unfiltered folder tags.
+        repeat = pick_meme(pool, norm_mood, exclude_paths=exclude_paths, seed=seed,
+                           allow_repeat=True, prefer_landscape=prefer_landscape)
+        if repeat:
+            provider = "local" if repeat.path in local_paths else "cache"
+            return repeat, provider, None, None, 0
         if catalog_entries:
             repeat_entry = pick_catalog_entry(
                 catalog_entries,
@@ -579,6 +609,8 @@ def _resolve_meme(
 
 def render_meme_ender(
     *,
+    agent_pick: str | None = None,
+    memory_pick: str | None = None,
     mood: str,
     host: str = "auto",
     source: str = "local",
@@ -744,6 +776,7 @@ def render_meme_ender(
         else None
     )
     meme, provider_used, miss_reason, catalog_attr, remaining_unused = _resolve_meme(
+        agent_pick=agent_pick, memory_pick=memory_pick,
         norm_mood=norm_mood,
         source=source,
         allow_online=allow_online,
@@ -1058,6 +1091,10 @@ def build_parser() -> argparse.ArgumentParser:
         prog="memefy-agent-ender",
         description="Pick a fitting real meme and print an Orca/Markdown/terminal directive.",
     )
+    parser.add_argument("--list-candidates", action="store_true",
+                        help="List available local titles for a mood without recording a pick.")
+    parser.add_argument("--agent-pick", help="Local template title or keyword chosen for this reply.")
+    parser.add_argument("--memory-pick", help="Local template preference only. Never pass raw memory.")
     parser.add_argument(
         "--mood",
         default=None,
@@ -1249,7 +1286,22 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if not args.mood:
         parser.error("--mood is required unless --list-scenarios is set")
+    if args.list_candidates:
+        scenarios = load_scenarios(args.scenarios_file)
+        mood = normalize_mood(args.mood, scenarios)
+        if args.hard_stop or is_hard_stop_message(args.message) or (
+            mood in scenarios and not scenarios[mood].enabled
+        ):
+            return 0
+        cache = [args.cache_dir or DEFAULT_CACHE_DIR] if args.cache_dir or not args.meme_dir else []
+        pool = _local_rotation_pool(
+            scan_meme_dirs(args.meme_dir), scan_meme_dirs(cache), mood,
+            [] if args.no_catalog else load_preloaded_catalog(args.catalog_file),
+        )
+        print(json.dumps([m.alt for m in pool], ensure_ascii=False))
+        return 0
     res = render_meme_ender(
+        agent_pick=args.agent_pick, memory_pick=args.memory_pick,
         mood=args.mood,
         host=args.host,
         source=args.source,

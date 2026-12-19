@@ -53,7 +53,7 @@ class AgentDefaults(unittest.TestCase):
         with patch.object(starter, "download_catalog_entry", return_value=True) as download:
             count = starter.seed(entries, Path("unused"))
         self.assertEqual(count, len({c.args[0].url for c in download.call_args_list}))
-        self.assertEqual(set(starter.BUILTIN_SCENARIOS), {c.args[1] for c in download.call_args_list})
+        self.assertEqual(set(starter.BUILTIN_SCENARIOS) - {"wildcard"}, {c.args[1] for c in download.call_args_list})
 
     def test_multitag_cache_and_identical_copies(self):
         with tempfile.TemporaryDirectory() as tmp:

@@ -19,7 +19,7 @@ cd memefy-agent
 
 **Open a new Orca chat and say “Good morning!”** You can leave the skill name out. Plain terminals stay silent by default. Keep the cloned directory in place because the installer links to files inside it.
 
-The installer adds instructions to the agent profiles it finds. If your local library is empty, it downloads up to two starter images for each of 15 scenarios from Imgflip and Memegen. No API key is required.
+The installer adds instructions to the agent profiles it finds. If your local library is empty, it downloads up to two starter images for each of 31 automatic scenarios from Imgflip and Memegen. No API key is required.
 
 | Goal | Run from the repository root |
 |---|---|
@@ -85,6 +85,22 @@ Downloads live in `~/.memefy/cache/`. You can also put your own GIF, JPG, PNG or
 | Conversation | `greeting`, `chat`, `thinking`, `thanks`, `laugh`, `farewell` |
 | Work | `fixed`, `broken`, `waiting`, `claimed`, `shipped` |
 | Development | `merge_conflict`, `flaky_test`, `docs_done`, `refactor_done` |
+| Conversation cues | `choice`, `skeptical`, `confused`, `surprised`, `awkward`, `facepalm`, `insight`, `applause`, `exhausted` |
+| Troubleshooting and explanation | `investigating`, `root_cause`, `retry`, `regression`, `relief`, `workaround`, `explain` |
+
+### How the agent picks an image
+
+A confirmed cause (`root_cause`), a temporary fix (`workaround`) and a verified fix (`fixed`) use different pools. Unclassified templates are available on explicit request via `wildcard`. Older installations with a small library can use the download command above to fill missing scenarios.
+
+The local picker chooses between rotation (60), the agent’s suggestion (25) and a remembered preference or liked image (15). These are relative weights for available modes. All three stay within the scenario and can overlap. A suggestion can appear in a normal draw too.
+
+```bash
+~/.local/bin/memefy-ender --mood investigating --list-candidates
+~/.local/bin/memefy-ender --mood investigating --agent-pick Fry --memory-pick cat --format directive
+```
+
+The agent may pass a short template keyword like `cat` if you have shared that preference and allow its use. The CLI does not read your chats or retrieve your assistant’s memory. It uses these hints locally and keeps them out of search requests and rotation history. Omit either option if unavailable.
+
 
 Say “Skip the meme this time” for one reply. “Turn off memefy-agent” pauses images in this chat until you turn them back on. For commentary, try “Enable the deadpan persona (冷面笑匠) at light intensity.”
 

@@ -51,6 +51,23 @@ class ScenarioPresetAndConfigTests(unittest.TestCase):
             "shipped",
             "docs_done",
             "refactor_done",
+            "choice",
+            "skeptical",
+            "confused",
+            "surprised",
+            "awkward",
+            "facepalm",
+            "insight",
+            "applause",
+            "exhausted",
+            "investigating",
+            "root_cause",
+            "retry",
+            "regression",
+            "relief",
+            "workaround",
+            "explain",
+            "wildcard",
         }
         self.assertEqual(set(BUILTIN_SCENARIOS.keys()), expected)
 

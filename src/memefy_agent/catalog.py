@@ -6,6 +6,7 @@ from dataclasses import dataclass
 import json
 from pathlib import Path
 import random
+import re
 import secrets
 import time
 from typing import Any, Collection, Mapping, Sequence
@@ -32,14 +33,14 @@ DEFAULT_LICENSE_NOTICE = (
 )
 
 _MOOD_KEYWORD_RULES: tuple[tuple[str, tuple[str, ...]], ...] = (
-    ("greeting", ("hello", "hi", "wave", "welcome", "morning", "cheers", "doge", "handshake", "leonardo")),
+    ("greeting", ("hello", "hi", "wave", "welcome", "morning", "cheers", "doge", "handshake")),
     ("farewell", ("bye", "goodbye", "leaving", "sleep", "night", "exit", "walk", "pablo", "tired")),
     ("thanks", ("thank", "nice", "good", "great", "wholesome", "respect", "clap", "cheers", "bro", "love", "hug")),
     ("thinking", ("think", "hmm", "brain", "question", "why", "confused", "math", "alien", "fry", "wonder", "theory", "philosoraptor", "roll")),
-    ("fixed", ("success", "win", "victory", "stonks", "yes", "done", "fixed", "celebrate", "happy", "kid", "cinema", "genius", "smart", "chad")),
+    ("fixed", ("success", "win", "victory", "stonks", "yes", "done", "fixed", "celebrate", "happy", "cinema", "genius", "smart", "chad")),
     ("broken", ("fine", "fire", "error", "fail", "bug", "crash", "panic", "cry", "pain", "harold", "pikachu", "scream", "disaster", "burn", "sad")),
     ("waiting", ("wait", "skeleton", "loading", "slow", "bored", "patient", "watching", "window", "squidward", "pablo")),
-    ("claimed", ("captain", "start", "ready", "work", "focus", "typing", "cat", "bongo", "let's go", "mission", "deal")),
+    ("claimed", ("captain", "start", "ready", "work", "focus", "typing", "bongo", "let's go", "mission", "deal")),
     ("merge_conflict", ("button", "choice", "two", "spiderman", "pointing", "distracted", "conflict", "versus", "drake", "trolley", "sweat")),
     ("flaky_test", ("suspicious", "again", "doubt", "luck", "clown", "roll", "dice", "bet", "skeptical", "really", "lie", "trust")),
     ("shipped", ("launch", "rocket", "ship", "moon", "party", "fireworks", "celebrat", "proud", "trophy", "champagne")),
@@ -404,19 +405,15 @@ def _infer_moods_for_template(
             seen.add(m)
             ordered.append(m)
 
-    for m in explicit_map.get(item_id, ()):
-        _add(m)
-
-    haystack = " ".join([item_id, title, *keywords]).lower()
+    # Reviewed IDs take precedence over incidental title keywords.
+    if item_id in explicit_map:
+        return tuple(explicit_map[item_id])
+    haystack = " ".join([title, *keywords]).casefold()
     for mood_name, needles in _MOOD_KEYWORD_RULES:
-        if len(ordered) >= 3:
-            break
-        if any(needle in haystack for needle in needles):
+        if any(re.search(r"\b" + re.escape(needle) + r"\b", haystack) for needle in needles):
             _add(mood_name)
-
     if not ordered:
-        _add("chat")
-        _add("laugh")
+        _add("wildcard")
     return tuple(ordered[:3])
 
 

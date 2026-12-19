@@ -9,9 +9,7 @@
       "title": "Drake Hotline Bling",
       "url": "https://i.imgflip.com/30b1gx.jpg",
       "moods": [
-        "chat",
-        "thanks",
-        "fixed"
+        "choice"
       ],
       "provider": "imgflip",
       "source_name": "Imgflip",
@@ -25,9 +23,7 @@
       "title": "Two Buttons",
       "url": "https://i.imgflip.com/1g8my4.jpg",
       "moods": [
-        "chat",
-        "thinking",
-        "merge_conflict"
+        "choice"
       ],
       "provider": "imgflip",
       "source_name": "Imgflip",
@@ -41,7 +37,7 @@
       "title": "Distracted Boyfriend",
       "url": "https://i.imgflip.com/1ur9b0.jpg",
       "moods": [
-        "merge_conflict"
+        "wildcard"
       ],
       "provider": "imgflip",
       "source_name": "Imgflip",
@@ -55,8 +51,7 @@
       "title": "Bernie I Am Once Again Asking For Your Support",
       "url": "https://i.imgflip.com/3oevdk.jpg",
       "moods": [
-        "docs_done",
-        "flaky_test"
+        "retry"
       ],
       "provider": "imgflip",
       "source_name": "Imgflip",
@@ -70,7 +65,7 @@
       "title": "UNO Draw 25 Cards",
       "url": "https://i.imgflip.com/3lmzyx.jpg",
       "moods": [
-        "flaky_test"
+        "choice"
       ],
       "provider": "imgflip",
       "source_name": "Imgflip",
@@ -84,8 +79,7 @@
       "title": "Always Has Been",
       "url": "https://i.imgflip.com/46e43q.png",
       "moods": [
-        "chat",
-        "laugh"
+        "root_cause"
       ],
       "provider": "imgflip",
       "source_name": "Imgflip",
@@ -99,8 +93,8 @@
       "title": "Anakin Padme 4 Panel",
       "url": "https://i.imgflip.com/5c7lwq.png",
       "moods": [
-        "chat",
-        "laugh"
+        "flaky_test",
+        "skeptical"
       ],
       "provider": "imgflip",
       "source_name": "Imgflip",
@@ -114,8 +108,8 @@
       "title": "Left Exit 12 Off Ramp",
       "url": "https://i.imgflip.com/22bdq6.jpg",
       "moods": [
-        "flaky_test",
-        "farewell"
+        "farewell",
+        "choice"
       ],
       "provider": "imgflip",
       "source_name": "Imgflip",
@@ -129,8 +123,7 @@
       "title": "Gru's Plan",
       "url": "https://i.imgflip.com/26jxvz.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "explain"
       ],
       "provider": "imgflip",
       "source_name": "Imgflip",
@@ -160,7 +153,7 @@
       "moods": [
         "greeting",
         "thanks",
-        "fixed"
+        "claimed"
       ],
       "provider": "imgflip",
       "source_name": "Imgflip",
@@ -174,8 +167,7 @@
       "title": "Running Away Balloon",
       "url": "https://i.imgflip.com/261o3j.jpg",
       "moods": [
-        "chat",
-        "docs_done"
+        "wildcard"
       ],
       "provider": "imgflip",
       "source_name": "Imgflip",
@@ -189,9 +181,8 @@
       "title": "Sad Pablo Escobar",
       "url": "https://i.imgflip.com/1c1uej.jpg",
       "moods": [
-        "farewell",
         "waiting",
-        "broken"
+        "exhausted"
       ],
       "provider": "imgflip",
       "source_name": "Imgflip",
@@ -219,8 +210,7 @@
       "title": "X, X Everywhere",
       "url": "https://i.imgflip.com/1ihzfe.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "wildcard"
       ],
       "provider": "imgflip",
       "source_name": "Imgflip",
@@ -234,7 +224,7 @@
       "title": "Bernie Sanders Once Again Asking",
       "url": "https://i.imgflip.com/3pdf2w.png",
       "moods": [
-        "flaky_test"
+        "retry"
       ],
       "provider": "imgflip",
       "source_name": "Imgflip",
@@ -248,8 +238,7 @@
       "title": "Marked Safe From",
       "url": "https://i.imgflip.com/2odckz.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "relief"
       ],
       "provider": "imgflip",
       "source_name": "Imgflip",
@@ -263,8 +252,7 @@
       "title": "Change My Mind",
       "url": "https://i.imgflip.com/24y43o.jpg",
       "moods": [
-        "chat",
-        "merge_conflict"
+        "skeptical"
       ],
       "provider": "imgflip",
       "source_name": "Imgflip",
@@ -278,9 +266,7 @@
       "title": "Woman Yelling At Cat",
       "url": "https://i.imgflip.com/345v97.jpg",
       "moods": [
-        "laugh",
-        "claimed",
-        "chat"
+        "merge_conflict"
       ],
       "provider": "imgflip",
       "source_name": "Imgflip",
@@ -294,8 +280,7 @@
       "title": "Trade Offer",
       "url": "https://i.imgflip.com/54hjww.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "choice"
       ],
       "provider": "imgflip",
       "source_name": "Imgflip",
@@ -309,8 +294,7 @@
       "title": "Y'all Got Any More Of That",
       "url": "https://i.imgflip.com/21uy0f.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "retry"
       ],
       "provider": "imgflip",
       "source_name": "Imgflip",
@@ -324,7 +308,7 @@
       "title": "One Does Not Simply",
       "url": "https://i.imgflip.com/1bij.jpg",
       "moods": [
-        "flaky_test"
+        "wildcard"
       ],
       "provider": "imgflip",
       "source_name": "Imgflip",
@@ -338,7 +322,7 @@
       "title": "Batman Slapping Robin",
       "url": "https://i.imgflip.com/9ehk.jpg",
       "moods": [
-        "merge_conflict"
+        "wildcard"
       ],
       "provider": "imgflip",
       "source_name": "Imgflip",
@@ -352,8 +336,7 @@
       "title": "Mocking Spongebob",
       "url": "https://i.imgflip.com/1otk96.jpg",
       "moods": [
-        "thinking",
-        "laugh"
+        "wildcard"
       ],
       "provider": "imgflip",
       "source_name": "Imgflip",
@@ -367,8 +350,7 @@
       "title": "0 days without (Lenny, Simpsons)",
       "url": "https://i.imgflip.com/72epa9.png",
       "moods": [
-        "chat",
-        "laugh"
+        "regression"
       ],
       "provider": "imgflip",
       "source_name": "Imgflip",
@@ -382,8 +364,7 @@
       "title": "Squidward window",
       "url": "https://i.imgflip.com/145qvv.jpg",
       "moods": [
-        "waiting",
-        "fixed"
+        "waiting"
       ],
       "provider": "imgflip",
       "source_name": "Imgflip",
@@ -397,7 +378,7 @@
       "title": "Is This A Pigeon",
       "url": "https://i.imgflip.com/1o00in.jpg",
       "moods": [
-        "greeting"
+        "confused"
       ],
       "provider": "imgflip",
       "source_name": "Imgflip",
@@ -411,9 +392,9 @@
       "title": "Absolute Cinema",
       "url": "https://i.imgflip.com/8d317n.png",
       "moods": [
-        "greeting",
-        "thanks",
-        "farewell"
+        "fixed",
+        "shipped",
+        "applause"
       ],
       "provider": "imgflip",
       "source_name": "Imgflip",
@@ -427,8 +408,8 @@
       "title": "You Guys are Getting Paid",
       "url": "https://i.imgflip.com/2xscjb.png",
       "moods": [
-        "chat",
-        "laugh"
+        "confused",
+        "surprised"
       ],
       "provider": "imgflip",
       "source_name": "Imgflip",
@@ -442,7 +423,7 @@
       "title": "Expanding Brain",
       "url": "https://i.imgflip.com/1jwhww.jpg",
       "moods": [
-        "thinking"
+        "insight"
       ],
       "provider": "imgflip",
       "source_name": "Imgflip",
@@ -456,8 +437,7 @@
       "title": "Bike Fall",
       "url": "https://i.imgflip.com/1b42wl.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "facepalm"
       ],
       "provider": "imgflip",
       "source_name": "Imgflip",
@@ -471,7 +451,6 @@
       "title": "Tuxedo Winnie The Pooh",
       "url": "https://i.imgflip.com/2ybua0.png",
       "moods": [
-        "fixed",
         "refactor_done"
       ],
       "provider": "imgflip",
@@ -486,8 +465,7 @@
       "title": "Oprah You Get A",
       "url": "https://i.imgflip.com/gtj5t.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "shipped"
       ],
       "provider": "imgflip",
       "source_name": "Imgflip",
@@ -501,7 +479,7 @@
       "title": "Mother Ignoring Kid Drowning In A Pool",
       "url": "https://i.imgflip.com/46hhvr.jpg",
       "moods": [
-        "fixed"
+        "wildcard"
       ],
       "provider": "imgflip",
       "source_name": "Imgflip",
@@ -515,8 +493,7 @@
       "title": "They're The Same Picture",
       "url": "https://i.imgflip.com/2za3u1.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "wildcard"
       ],
       "provider": "imgflip",
       "source_name": "Imgflip",
@@ -530,9 +507,7 @@
       "title": "Ancient Aliens",
       "url": "https://i.imgflip.com/26am.jpg",
       "moods": [
-        "laugh",
-        "flaky_test",
-        "thinking"
+        "wildcard"
       ],
       "provider": "imgflip",
       "source_name": "Imgflip",
@@ -546,8 +521,7 @@
       "title": "This Is Where I'd Put My Trophy If I Had One",
       "url": "https://i.imgflip.com/1wz1x.jpg",
       "moods": [
-        "greeting",
-        "shipped"
+        "waiting"
       ],
       "provider": "imgflip",
       "source_name": "Imgflip",
@@ -561,9 +535,7 @@
       "title": "Buff Doge vs. Cheems",
       "url": "https://i.imgflip.com/43a45p.png",
       "moods": [
-        "thinking",
-        "greeting",
-        "chat"
+        "refactor_done"
       ],
       "provider": "imgflip",
       "source_name": "Imgflip",
@@ -577,8 +549,7 @@
       "title": "This Is Fine",
       "url": "https://i.imgflip.com/wxica.jpg",
       "moods": [
-        "broken",
-        "greeting"
+        "broken"
       ],
       "provider": "imgflip",
       "source_name": "Imgflip",
@@ -592,8 +563,7 @@
       "title": "George Bush 9/11",
       "url": "https://i.imgflip.com/3gdsh1.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "wildcard"
       ],
       "provider": "imgflip",
       "source_name": "Imgflip",
@@ -608,7 +578,7 @@
       "url": "https://i.imgflip.com/64sz4u.png",
       "moods": [
         "chat",
-        "laugh"
+        "investigating"
       ],
       "provider": "imgflip",
       "source_name": "Imgflip",
@@ -623,7 +593,8 @@
       "url": "https://i.imgflip.com/gk5el.jpg",
       "moods": [
         "broken",
-        "greeting"
+        "awkward",
+        "exhausted"
       ],
       "provider": "imgflip",
       "source_name": "Imgflip",
@@ -637,8 +608,7 @@
       "title": "They don't know",
       "url": "https://i.imgflip.com/4pn1an.png",
       "moods": [
-        "chat",
-        "laugh"
+        "wildcard"
       ],
       "provider": "imgflip",
       "source_name": "Imgflip",
@@ -652,8 +622,7 @@
       "title": "Pawn Stars Best I Can Do",
       "url": "https://i.imgflip.com/19vcz0.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "workaround"
       ],
       "provider": "imgflip",
       "source_name": "Imgflip",
@@ -668,8 +637,8 @@
       "url": "https://i.imgflip.com/1h7in3.jpg",
       "moods": [
         "thinking",
-        "claimed",
-        "greeting"
+        "insight",
+        "workaround"
       ],
       "provider": "imgflip",
       "source_name": "Imgflip",
@@ -683,8 +652,7 @@
       "title": "Bell Curve",
       "url": "https://i.imgflip.com/8tw3vb.png",
       "moods": [
-        "chat",
-        "laugh"
+        "explain"
       ],
       "provider": "imgflip",
       "source_name": "Imgflip",
@@ -698,8 +666,9 @@
       "title": "Monkey Puppet",
       "url": "https://i.imgflip.com/2gnnjh.jpg",
       "moods": [
-        "laugh",
-        "broken"
+        "flaky_test",
+        "skeptical",
+        "awkward"
       ],
       "provider": "imgflip",
       "source_name": "Imgflip",
@@ -713,8 +682,7 @@
       "title": "Soldier protecting sleeping child",
       "url": "https://i.imgflip.com/2tzo2k.jpg",
       "moods": [
-        "greeting",
-        "farewell"
+        "wildcard"
       ],
       "provider": "imgflip",
       "source_name": "Imgflip",
@@ -728,9 +696,7 @@
       "title": "I Bet He's Thinking About Other Women",
       "url": "https://i.imgflip.com/1tl71a.jpg",
       "moods": [
-        "greeting",
-        "thinking",
-        "flaky_test"
+        "thinking"
       ],
       "provider": "imgflip",
       "source_name": "Imgflip",
@@ -744,8 +710,7 @@
       "title": "Spider Man Triple",
       "url": "https://i.imgflip.com/3eqjd8.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "merge_conflict"
       ],
       "provider": "imgflip",
       "source_name": "Imgflip",
@@ -759,7 +724,7 @@
       "title": "Clown Applying Makeup",
       "url": "https://i.imgflip.com/38el31.jpg",
       "moods": [
-        "flaky_test"
+        "facepalm"
       ],
       "provider": "imgflip",
       "source_name": "Imgflip",
@@ -773,7 +738,7 @@
       "title": "Two guys on a bus",
       "url": "https://i.imgflip.com/5v6gwj.jpg",
       "moods": [
-        "merge_conflict"
+        "wildcard"
       ],
       "provider": "imgflip",
       "source_name": "Imgflip",
@@ -787,8 +752,7 @@
       "title": "Friendship ended",
       "url": "https://i.imgflip.com/29v4rt.jpg",
       "moods": [
-        "greeting",
-        "shipped"
+        "wildcard"
       ],
       "provider": "imgflip",
       "source_name": "Imgflip",
@@ -802,8 +766,8 @@
       "title": "Charlie Conspiracy (Always Sunny in Philidelphia)",
       "url": "https://i.imgflip.com/1itoun.jpg",
       "moods": [
-        "greeting",
-        "flaky_test"
+        "thinking",
+        "investigating"
       ],
       "provider": "imgflip",
       "source_name": "Imgflip",
@@ -817,7 +781,8 @@
       "title": "Imagination Spongebob",
       "url": "https://i.imgflip.com/3i7p.jpg",
       "moods": [
-        "laugh"
+        "chat",
+        "insight"
       ],
       "provider": "imgflip",
       "source_name": "Imgflip",
@@ -831,7 +796,7 @@
       "title": "Evil Kermit",
       "url": "https://i.imgflip.com/1e7ql7.jpg",
       "moods": [
-        "chat"
+        "wildcard"
       ],
       "provider": "imgflip",
       "source_name": "Imgflip",
@@ -845,8 +810,7 @@
       "title": "Flex Tape",
       "url": "https://i.imgflip.com/2reqtg.png",
       "moods": [
-        "fixed",
-        "shipped"
+        "workaround"
       ],
       "provider": "imgflip",
       "source_name": "Imgflip",
@@ -860,8 +824,7 @@
       "title": "Three-headed Dragon",
       "url": "https://i.imgflip.com/33e92f.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "wildcard"
       ],
       "provider": "imgflip",
       "source_name": "Imgflip",
@@ -875,7 +838,8 @@
       "title": "Types of Headaches meme",
       "url": "https://i.imgflip.com/1yz6z4.jpg",
       "moods": [
-        "laugh"
+        "broken",
+        "exhausted"
       ],
       "provider": "imgflip",
       "source_name": "Imgflip",
@@ -889,6 +853,7 @@
       "title": "Bad Luck Brian",
       "url": "https://i.imgflip.com/1bip.jpg",
       "moods": [
+        "broken",
         "flaky_test"
       ],
       "provider": "imgflip",
@@ -903,7 +868,7 @@
       "title": "A train hitting a school bus",
       "url": "https://i.imgflip.com/434i5j.png",
       "moods": [
-        "greeting"
+        "wildcard"
       ],
       "provider": "imgflip",
       "source_name": "Imgflip",
@@ -917,7 +882,6 @@
       "title": "Inhaling Seagull",
       "url": "https://i.imgflip.com/1w7ygt.jpg",
       "moods": [
-        "chat",
         "laugh"
       ],
       "provider": "imgflip",
@@ -932,7 +896,8 @@
       "title": "Panik Kalm Panik",
       "url": "https://i.imgflip.com/3qqcim.png",
       "moods": [
-        "fixed"
+        "broken",
+        "flaky_test"
       ],
       "provider": "imgflip",
       "source_name": "Imgflip",
@@ -946,7 +911,7 @@
       "title": "Boardroom Meeting Suggestion",
       "url": "https://i.imgflip.com/m78d.jpg",
       "moods": [
-        "docs_done"
+        "wildcard"
       ],
       "provider": "imgflip",
       "source_name": "Imgflip",
@@ -960,7 +925,7 @@
       "title": "Anime Girl Hiding from Terminator",
       "url": "https://i.imgflip.com/3po4m7.jpg",
       "moods": [
-        "greeting"
+        "wildcard"
       ],
       "provider": "imgflip",
       "source_name": "Imgflip",
@@ -974,7 +939,7 @@
       "title": "No - Yes",
       "url": "https://i.imgflip.com/24zoa8.jpg",
       "moods": [
-        "fixed"
+        "choice"
       ],
       "provider": "imgflip",
       "source_name": "Imgflip",
@@ -988,7 +953,8 @@
       "title": "where monkey",
       "url": "https://i.imgflip.com/58eyvu.png",
       "moods": [
-        "waiting"
+        "waiting",
+        "confused"
       ],
       "provider": "imgflip",
       "source_name": "Imgflip",
@@ -1016,8 +982,6 @@
       "title": "Laughing Leo",
       "url": "https://i.imgflip.com/4acd7j.png",
       "moods": [
-        "greeting",
-        "chat",
         "laugh"
       ],
       "provider": "imgflip",
@@ -1032,8 +996,7 @@
       "title": "Grant Gustin over grave",
       "url": "https://i.imgflip.com/3nx72a.png",
       "moods": [
-        "chat",
-        "laugh"
+        "wildcard"
       ],
       "provider": "imgflip",
       "source_name": "Imgflip",
@@ -1047,8 +1010,7 @@
       "title": "Scooby doo mask reveal",
       "url": "https://i.imgflip.com/2eeunw.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "root_cause"
       ],
       "provider": "imgflip",
       "source_name": "Imgflip",
@@ -1063,7 +1025,7 @@
       "url": "https://i.imgflip.com/1nck6k.jpg",
       "moods": [
         "farewell",
-        "waiting"
+        "exhausted"
       ],
       "provider": "imgflip",
       "source_name": "Imgflip",
@@ -1077,8 +1039,7 @@
       "title": "All My Homies Hate",
       "url": "https://i.imgflip.com/3kwur5.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "wildcard"
       ],
       "provider": "imgflip",
       "source_name": "Imgflip",
@@ -1092,8 +1053,7 @@
       "title": "AJ Styles & Undertaker",
       "url": "https://i.imgflip.com/3vfrmx.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "regression"
       ],
       "provider": "imgflip",
       "source_name": "Imgflip",
@@ -1107,8 +1067,7 @@
       "title": "Grandma Finds The Internet",
       "url": "https://i.imgflip.com/1bhw.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "chat"
       ],
       "provider": "imgflip",
       "source_name": "Imgflip",
@@ -1122,7 +1081,7 @@
       "title": "Whisper and Goosebumps",
       "url": "https://i.imgflip.com/1op9wy.jpg",
       "moods": [
-        "greeting"
+        "wildcard"
       ],
       "provider": "imgflip",
       "source_name": "Imgflip",
@@ -1136,8 +1095,7 @@
       "title": "Grim Reaper Knocking Door",
       "url": "https://i.imgflip.com/1qg8fp.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "wildcard"
       ],
       "provider": "imgflip",
       "source_name": "Imgflip",
@@ -1151,8 +1109,7 @@
       "title": "Surprised Pikachu",
       "url": "https://i.imgflip.com/2kbn1e.jpg",
       "moods": [
-        "laugh",
-        "broken"
+        "surprised"
       ],
       "provider": "imgflip",
       "source_name": "Imgflip",
@@ -1166,8 +1123,7 @@
       "title": "Domino Effect",
       "url": "https://i.imgflip.com/2oo7h0.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "root_cause"
       ],
       "provider": "imgflip",
       "source_name": "Imgflip",
@@ -1181,9 +1137,8 @@
       "title": "You know, I'm something of a scientist myself",
       "url": "https://i.imgflip.com/27qxmb.jpg",
       "moods": [
-        "fixed",
-        "refactor_done",
-        "greeting"
+        "thinking",
+        "explain"
       ],
       "provider": "imgflip",
       "source_name": "Imgflip",
@@ -1197,8 +1152,9 @@
       "title": "Futurama Fry",
       "url": "https://i.imgflip.com/1bgw.jpg",
       "moods": [
-        "thinking",
-        "broken"
+        "flaky_test",
+        "skeptical",
+        "investigating"
       ],
       "provider": "imgflip",
       "source_name": "Imgflip",
@@ -1214,7 +1170,11 @@
       "moods": [
         "greeting",
         "thanks",
-        "farewell"
+        "farewell",
+        "fixed",
+        "shipped",
+        "applause",
+        "relief"
       ],
       "provider": "imgflip",
       "source_name": "Imgflip",
@@ -1228,8 +1188,7 @@
       "title": "say the line bart! simpsons",
       "url": "https://i.imgflip.com/176h0h.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "retry"
       ],
       "provider": "imgflip",
       "source_name": "Imgflip",
@@ -1243,7 +1202,7 @@
       "title": "Blank Nut Button",
       "url": "https://i.imgflip.com/1yxkcp.jpg",
       "moods": [
-        "merge_conflict"
+        "wildcard"
       ],
       "provider": "imgflip",
       "source_name": "Imgflip",
@@ -1257,8 +1216,7 @@
       "title": "Megamind no bitches",
       "url": "https://i.imgflip.com/65939r.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "wildcard"
       ],
       "provider": "imgflip",
       "source_name": "Imgflip",
@@ -1272,7 +1230,7 @@
       "title": "Gus Fring we are not the same",
       "url": "https://i.imgflip.com/5o32tt.png",
       "moods": [
-        "claimed"
+        "wildcard"
       ],
       "provider": "imgflip",
       "source_name": "Imgflip",
@@ -1286,8 +1244,7 @@
       "title": "Who Killed Hannibal",
       "url": "https://i.imgflip.com/28s2gu.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "wildcard"
       ],
       "provider": "imgflip",
       "source_name": "Imgflip",
@@ -1301,7 +1258,7 @@
       "title": "Two Paths",
       "url": "https://i.imgflip.com/54d9lj.png",
       "moods": [
-        "merge_conflict"
+        "choice"
       ],
       "provider": "imgflip",
       "source_name": "Imgflip",
@@ -1315,7 +1272,7 @@
       "title": "Drake Blank",
       "url": "https://i.imgflip.com/1iruch.jpg",
       "moods": [
-        "merge_conflict"
+        "choice"
       ],
       "provider": "imgflip",
       "source_name": "Imgflip",
@@ -1329,7 +1286,7 @@
       "title": "is this butterfly",
       "url": "https://i.imgflip.com/2cjr7j.jpg",
       "moods": [
-        "greeting"
+        "confused"
       ],
       "provider": "imgflip",
       "source_name": "Imgflip",
@@ -1357,8 +1314,7 @@
       "title": "whe i'm in a competition and my opponent is",
       "url": "https://i.imgflip.com/5youx3.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "wildcard"
       ],
       "provider": "imgflip",
       "source_name": "Imgflip",
@@ -1372,7 +1328,7 @@
       "title": "Bugs bunny communist",
       "url": "https://i.imgflip.com/44eggm.png",
       "moods": [
-        "broken"
+        "wildcard"
       ],
       "provider": "imgflip",
       "source_name": "Imgflip",
@@ -1386,8 +1342,8 @@
       "title": "Star Wars Yoda",
       "url": "https://i.imgflip.com/8k0sa.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "thinking",
+        "explain"
       ],
       "provider": "imgflip",
       "source_name": "Imgflip",
@@ -1401,9 +1357,8 @@
       "title": "The Scroll Of Truth",
       "url": "https://i.imgflip.com/21tqf4.jpg",
       "moods": [
-        "thinking",
-        "flaky_test",
-        "docs_done"
+        "docs_done",
+        "root_cause"
       ],
       "provider": "imgflip",
       "source_name": "Imgflip",
@@ -1417,8 +1372,7 @@
       "title": "American Chopper Argument",
       "url": "https://i.imgflip.com/2896ro.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "merge_conflict"
       ],
       "provider": "imgflip",
       "source_name": "Imgflip",
@@ -1432,8 +1386,7 @@
       "title": "But That's None Of My Business",
       "url": "https://i.imgflip.com/9sw43.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "chat"
       ],
       "provider": "imgflip",
       "source_name": "Imgflip",
@@ -1447,8 +1400,7 @@
       "title": "Look At Me",
       "url": "https://i.imgflip.com/hmt3v.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "claimed"
       ],
       "provider": "imgflip",
       "source_name": "Imgflip",
@@ -1462,8 +1414,7 @@
       "title": "Yo Dawg Heard You",
       "url": "https://i.imgflip.com/26hg.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "wildcard"
       ],
       "provider": "imgflip",
       "source_name": "Imgflip",
@@ -1477,8 +1428,8 @@
       "title": "Here it comes",
       "url": "https://i.imgflip.com/2t8r9a.png",
       "moods": [
-        "chat",
-        "laugh"
+        "surprised",
+        "regression"
       ],
       "provider": "imgflip",
       "source_name": "Imgflip",
@@ -1492,7 +1443,7 @@
       "title": "Three-Headed Dragon",
       "url": "https://api.memegen.link/images/3hd.jpg",
       "moods": [
-        "greeting"
+        "wildcard"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -1506,9 +1457,7 @@
       "title": "Ancient Aliens Guy",
       "url": "https://api.memegen.link/images/aag.jpg",
       "moods": [
-        "greeting",
-        "thinking",
-        "flaky_test"
+        "wildcard"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -1522,8 +1471,7 @@
       "title": "It's A Trap!",
       "url": "https://api.memegen.link/images/ackbar.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "wildcard"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -1537,8 +1485,8 @@
       "title": "Afraid to Ask Andy",
       "url": "https://api.memegen.link/images/afraid.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "skeptical",
+        "confused"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -1552,7 +1500,7 @@
       "title": "Agnes Harkness Winking",
       "url": "https://api.memegen.link/images/agnes.jpg",
       "moods": [
-        "fixed"
+        "wildcard"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -1566,7 +1514,7 @@
       "title": "Sweet Brown",
       "url": "https://api.memegen.link/images/aint-got-time.jpg",
       "moods": [
-        "thanks"
+        "exhausted"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -1580,8 +1528,7 @@
       "title": "Awkward Moment Seal",
       "url": "https://api.memegen.link/images/ams.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "awkward"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -1595,8 +1542,7 @@
       "title": "Do You Want Ants?",
       "url": "https://api.memegen.link/images/ants.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "wildcard"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -1610,8 +1556,7 @@
       "title": "Almost Politically Correct Redneck",
       "url": "https://api.memegen.link/images/apcr.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "wildcard"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -1625,8 +1570,7 @@
       "title": "Always Has Been",
       "url": "https://api.memegen.link/images/astronaut.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "root_cause"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -1640,7 +1584,6 @@
       "title": "And Then I Said",
       "url": "https://api.memegen.link/images/atis.jpg",
       "moods": [
-        "chat",
         "laugh"
       ],
       "provider": "memegen",
@@ -1655,8 +1598,7 @@
       "title": "Life... Finds a Way",
       "url": "https://api.memegen.link/images/away.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "insight"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -1670,8 +1612,7 @@
       "title": "Socially Awesome Penguin",
       "url": "https://api.memegen.link/images/awesome.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "wildcard"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -1685,8 +1626,7 @@
       "title": "Socially Awesome Awkward Penguin",
       "url": "https://api.memegen.link/images/awesome-awkward.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "awkward"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -1700,8 +1640,7 @@
       "title": "Socially Awkward Penguin",
       "url": "https://api.memegen.link/images/awkward.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "awkward"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -1715,8 +1654,7 @@
       "title": "Socially Awkward Awesome Penguin",
       "url": "https://api.memegen.link/images/awkward-awesome.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "relief"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -1730,8 +1668,7 @@
       "title": "You Should Feel Bad",
       "url": "https://api.memegen.link/images/bad.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "wildcard"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -1745,7 +1682,7 @@
       "title": "Milk Was a Bad Choice",
       "url": "https://api.memegen.link/images/badchoice.jpg",
       "moods": [
-        "merge_conflict"
+        "facepalm"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -1759,8 +1696,7 @@
       "title": "Running Away Balloon",
       "url": "https://api.memegen.link/images/balloon.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "wildcard"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -1774,8 +1710,7 @@
       "title": "Butthurt Dweller",
       "url": "https://api.memegen.link/images/bd.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "wildcard"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -1789,8 +1724,7 @@
       "title": "Men in Black",
       "url": "https://api.memegen.link/images/because.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "wildcard"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -1804,8 +1738,7 @@
       "title": "I'm Going to Build My Own Theme Park",
       "url": "https://api.memegen.link/images/bender.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "claimed"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -1819,7 +1752,7 @@
       "title": "But It's Honest Work",
       "url": "https://api.memegen.link/images/bihw.jpg",
       "moods": [
-        "claimed"
+        "docs_done"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -1833,7 +1766,7 @@
       "title": "Why Shouldn't I Keep It",
       "url": "https://api.memegen.link/images/bilbo.jpg",
       "moods": [
-        "thinking"
+        "wildcard"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -1847,8 +1780,7 @@
       "title": "Baby Insanity Wolf",
       "url": "https://api.memegen.link/images/biw.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "wildcard"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -1862,6 +1794,7 @@
       "title": "Bad Luck Brian",
       "url": "https://api.memegen.link/images/blb.jpg",
       "moods": [
+        "broken",
         "flaky_test"
       ],
       "provider": "memegen",
@@ -1876,9 +1809,7 @@
       "title": "Boardroom Meeting Suggestion",
       "url": "https://api.memegen.link/images/boardroom.jpg",
       "moods": [
-        "fixed",
-        "waiting",
-        "docs_done"
+        "wildcard"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -1892,8 +1823,7 @@
       "title": "I Should Buy a Boat Cat",
       "url": "https://api.memegen.link/images/boat.jpg",
       "moods": [
-        "claimed",
-        "chat"
+        "thinking"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -1907,9 +1837,9 @@
       "title": "Bongo Cat",
       "url": "https://api.memegen.link/images/bongo.jpg",
       "moods": [
-        "laugh",
-        "claimed",
-        "chat"
+        "greeting",
+        "chat",
+        "claimed"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -1923,7 +1853,7 @@
       "title": "Why Not Both?",
       "url": "https://api.memegen.link/images/both.jpg",
       "moods": [
-        "thinking"
+        "choice"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -1937,8 +1867,7 @@
       "title": "What's in the box!?",
       "url": "https://api.memegen.link/images/box.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "surprised"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -1952,7 +1881,7 @@
       "title": "This is Bull, Shark",
       "url": "https://api.memegen.link/images/bs.jpg",
       "moods": [
-        "greeting"
+        "wildcard"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -1966,8 +1895,7 @@
       "title": "Buff Doge vs. Cheems",
       "url": "https://api.memegen.link/images/buff-doge.jpg",
       "moods": [
-        "greeting",
-        "chat"
+        "refactor_done"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -1981,9 +1909,7 @@
       "title": "SpongeBob Burning Paper",
       "url": "https://api.memegen.link/images/burning-paper.jpg",
       "moods": [
-        "broken",
-        "docs_done",
-        "laugh"
+        "wildcard"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -1997,8 +1923,7 @@
       "title": "Two Guys on a Bus",
       "url": "https://api.memegen.link/images/bus.jpg",
       "moods": [
-        "greeting",
-        "merge_conflict"
+        "wildcard"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -2012,8 +1937,7 @@
       "title": "X, X Everywhere",
       "url": "https://api.memegen.link/images/buzz.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "wildcard"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -2027,8 +1951,7 @@
       "title": "Office Space Milton",
       "url": "https://api.memegen.link/images/cake.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "wildcard"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -2056,8 +1979,7 @@
       "title": "Captain America Elevator Fight Dad Joke",
       "url": "https://api.memegen.link/images/captain-america.jpg",
       "moods": [
-        "claimed",
-        "laugh"
+        "wildcard"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -2071,9 +1993,8 @@
       "title": "Cat Looks Inside",
       "url": "https://api.memegen.link/images/cat-inside.jpg",
       "moods": [
-        "waiting",
-        "claimed",
-        "chat"
+        "chat",
+        "investigating"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -2087,8 +2008,7 @@
       "title": "Confession Bear",
       "url": "https://api.memegen.link/images/cb.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "awkward"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -2102,7 +2022,7 @@
       "title": "Communist Bugs Bunny",
       "url": "https://api.memegen.link/images/cbb.jpg",
       "moods": [
-        "broken"
+        "wildcard"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -2116,7 +2036,7 @@
       "title": "Comic Book Guy",
       "url": "https://api.memegen.link/images/cbg.jpg",
       "moods": [
-        "docs_done"
+        "wildcard"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -2130,7 +2050,7 @@
       "title": "What is this, a Center for Ants?!",
       "url": "https://api.memegen.link/images/center.jpg",
       "moods": [
-        "greeting"
+        "wildcard"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -2144,8 +2064,7 @@
       "title": "Captain Hindsight",
       "url": "https://api.memegen.link/images/ch.jpg",
       "moods": [
-        "greeting",
-        "claimed"
+        "facepalm"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -2159,8 +2078,7 @@
       "title": "American Chopper Argument",
       "url": "https://api.memegen.link/images/chair.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "merge_conflict"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -2174,9 +2092,7 @@
       "title": "Charlie Conspiracy",
       "url": "https://api.memegen.link/images/charlie.jpg",
       "moods": [
-        "greeting",
-        "flaky_test",
-        "docs_done"
+        "wildcard"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -2190,8 +2106,7 @@
       "title": "Cheems",
       "url": "https://api.memegen.link/images/cheems.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "chat"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -2205,9 +2120,12 @@
       "title": "Leonardo DiCaprio Cheers",
       "url": "https://api.memegen.link/images/cheers.jpg",
       "moods": [
-        "greeting",
         "thanks",
-        "farewell"
+        "farewell",
+        "fixed",
+        "shipped",
+        "applause",
+        "relief"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -2221,8 +2139,7 @@
       "title": "You Were the Chosen One!",
       "url": "https://api.memegen.link/images/chosen.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "wildcard"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -2236,8 +2153,7 @@
       "title": "Change My Mind",
       "url": "https://api.memegen.link/images/cmm.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "skeptical"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -2251,7 +2167,7 @@
       "title": "C'mon, Do Something",
       "url": "https://api.memegen.link/images/cmon.jpg",
       "moods": [
-        "greeting"
+        "waiting"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -2265,8 +2181,7 @@
       "title": "What a Country",
       "url": "https://api.memegen.link/images/country.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "wildcard"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -2280,8 +2195,7 @@
       "title": "I Feel Like I'm Taking Crazy Pills",
       "url": "https://api.memegen.link/images/crazypills.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "confused"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -2295,8 +2209,7 @@
       "title": "Get Better Material",
       "url": "https://api.memegen.link/images/crow.jpg",
       "moods": [
-        "flaky_test",
-        "refactor_done"
+        "wildcard"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -2310,7 +2223,9 @@
       "title": "Soccer Celebration In A Bar",
       "url": "https://api.memegen.link/images/crowd.jpg",
       "moods": [
-        "shipped"
+        "fixed",
+        "shipped",
+        "applause"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -2324,7 +2239,8 @@
       "title": "Crying on Floor",
       "url": "https://api.memegen.link/images/cryingfloor.jpg",
       "moods": [
-        "broken"
+        "broken",
+        "exhausted"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -2338,8 +2254,7 @@
       "title": "Days Without Accidents",
       "url": "https://api.memegen.link/images/days-without.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "regression"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -2353,7 +2268,7 @@
       "title": "Distracted Boyfriend",
       "url": "https://api.memegen.link/images/db.jpg",
       "moods": [
-        "merge_conflict"
+        "wildcard"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -2367,8 +2282,7 @@
       "title": "Expectation vs. Reality",
       "url": "https://api.memegen.link/images/dbg.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "flaky_test"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -2382,7 +2296,7 @@
       "title": "Distracted Girlfriend",
       "url": "https://api.memegen.link/images/dg.jpg",
       "moods": [
-        "merge_conflict"
+        "wildcard"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -2410,8 +2324,7 @@
       "title": "See? Nobody Cares",
       "url": "https://api.memegen.link/images/dodgson.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "wildcard"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -2426,8 +2339,7 @@
       "url": "https://api.memegen.link/images/doge.jpg",
       "moods": [
         "greeting",
-        "chat",
-        "laugh"
+        "chat"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -2441,8 +2353,7 @@
       "title": "What Color Do You Want Your Dragon",
       "url": "https://api.memegen.link/images/dragon.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "wildcard"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -2456,9 +2367,7 @@
       "title": "Drakeposting",
       "url": "https://api.memegen.link/images/drake.jpg",
       "moods": [
-        "chat",
-        "flaky_test",
-        "merge_conflict"
+        "choice"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -2472,7 +2381,7 @@
       "title": "Drowning High Five",
       "url": "https://api.memegen.link/images/drowning.jpg",
       "moods": [
-        "greeting"
+        "wildcard"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -2486,7 +2395,6 @@
       "title": "Drunk Baby",
       "url": "https://api.memegen.link/images/drunk.jpg",
       "moods": [
-        "chat",
         "laugh"
       ],
       "provider": "memegen",
@@ -2501,7 +2409,7 @@
       "title": "Daily Struggle",
       "url": "https://api.memegen.link/images/ds.jpg",
       "moods": [
-        "merge_conflict"
+        "choice"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -2515,8 +2423,7 @@
       "title": "Dating Site Murderer",
       "url": "https://api.memegen.link/images/dsm.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "wildcard"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -2530,7 +2437,8 @@
       "title": "Schrute Facts",
       "url": "https://api.memegen.link/images/dwight.jpg",
       "moods": [
-        "docs_done"
+        "docs_done",
+        "explain"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -2544,7 +2452,7 @@
       "title": "You Sit on a Throne of Lies",
       "url": "https://api.memegen.link/images/elf.jpg",
       "moods": [
-        "flaky_test"
+        "wildcard"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -2558,8 +2466,7 @@
       "title": "Elmo Choosing Cocaine",
       "url": "https://api.memegen.link/images/elmo.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "wildcard"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -2573,8 +2480,7 @@
       "title": "Ermahgerd",
       "url": "https://api.memegen.link/images/ermg.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "surprised"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -2588,7 +2494,7 @@
       "title": "Evil Kermit",
       "url": "https://api.memegen.link/images/evil-kermit.jpg",
       "moods": [
-        "chat"
+        "wildcard"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -2602,7 +2508,8 @@
       "title": "Left Exit 12 Off Ramp",
       "url": "https://api.memegen.link/images/exit.jpg",
       "moods": [
-        "farewell"
+        "farewell",
+        "choice"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -2616,8 +2523,7 @@
       "title": "Forever Alone",
       "url": "https://api.memegen.link/images/fa.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "wildcard"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -2631,7 +2537,7 @@
       "title": "Facepalm",
       "url": "https://api.memegen.link/images/facepalm.jpg",
       "moods": [
-        "claimed"
+        "facepalm"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -2645,8 +2551,7 @@
       "title": "Foul Bachelor Frog",
       "url": "https://api.memegen.link/images/fbf.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "wildcard"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -2662,7 +2567,8 @@
       "moods": [
         "greeting",
         "thanks",
-        "farewell"
+        "fixed",
+        "relief"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -2676,7 +2582,7 @@
       "title": "How Do You Do, Fellow Kids?",
       "url": "https://api.memegen.link/images/fellow-kids.jpg",
       "moods": [
-        "fixed"
+        "greeting"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -2690,8 +2596,7 @@
       "title": "Stop Trying to Make Fetch Happen",
       "url": "https://api.memegen.link/images/fetch.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "wildcard"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -2705,8 +2610,7 @@
       "title": "This is Fine",
       "url": "https://api.memegen.link/images/fine.jpg",
       "moods": [
-        "broken",
-        "greeting"
+        "broken"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -2720,8 +2624,8 @@
       "title": "First Try!",
       "url": "https://api.memegen.link/images/firsttry.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "fixed",
+        "retry"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -2735,7 +2639,7 @@
       "title": "Flex Tape",
       "url": "https://api.memegen.link/images/flex.jpg",
       "moods": [
-        "greeting"
+        "workaround"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -2749,8 +2653,7 @@
       "title": "Fuck Me, Right?",
       "url": "https://api.memegen.link/images/fmr.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "wildcard"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -2764,7 +2667,7 @@
       "title": "Are You Two Friends?",
       "url": "https://api.memegen.link/images/friends.jpg",
       "moods": [
-        "merge_conflict"
+        "wildcard"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -2778,9 +2681,9 @@
       "title": "Futurama Fry",
       "url": "https://api.memegen.link/images/fry.jpg",
       "moods": [
-        "chat",
-        "thinking",
-        "flaky_test"
+        "flaky_test",
+        "skeptical",
+        "investigating"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -2794,8 +2697,7 @@
       "title": "First World Problems",
       "url": "https://api.memegen.link/images/fwp.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "wildcard"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -2809,7 +2711,7 @@
       "title": "Confused Gandalf",
       "url": "https://api.memegen.link/images/gandalf.jpg",
       "moods": [
-        "thinking"
+        "confused"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -2823,7 +2725,7 @@
       "title": "Galaxy Brain",
       "url": "https://api.memegen.link/images/gb.jpg",
       "moods": [
-        "thinking"
+        "insight"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -2837,7 +2739,7 @@
       "title": "You Know What Really Grinds My Gears?",
       "url": "https://api.memegen.link/images/gears.jpg",
       "moods": [
-        "flaky_test"
+        "wildcard"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -2851,8 +2753,7 @@
       "title": "Genie Lamp",
       "url": "https://api.memegen.link/images/genie.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "wildcard"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -2880,8 +2781,10 @@
       "title": "Peter Parker's Glasses",
       "url": "https://api.memegen.link/images/glasses.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "refactor_done",
+        "insight",
+        "investigating",
+        "root_cause"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -2895,8 +2798,8 @@
       "title": "And It's Gone",
       "url": "https://api.memegen.link/images/gone.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "broken",
+        "regression"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -2910,8 +2813,7 @@
       "title": "Whisper and Goosebumps",
       "url": "https://api.memegen.link/images/goosebumps.jpg",
       "moods": [
-        "greeting",
-        "chat"
+        "wildcard"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -2925,8 +2827,7 @@
       "title": "Sure Grandma, Let's Get You to Bed",
       "url": "https://api.memegen.link/images/grandma-bed.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "wildcard"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -2940,8 +2841,7 @@
       "title": "Grant Gustin Next To Oliver Queen's Grave",
       "url": "https://api.memegen.link/images/grave.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "wildcard"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -2955,8 +2855,7 @@
       "title": "Gru's Plan",
       "url": "https://api.memegen.link/images/gru.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "explain"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -2970,9 +2869,7 @@
       "title": "Grumpy Cat",
       "url": "https://api.memegen.link/images/grumpycat.jpg",
       "moods": [
-        "broken",
-        "claimed",
-        "chat"
+        "exhausted"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -2986,8 +2883,7 @@
       "title": "We Are Not the Same",
       "url": "https://api.memegen.link/images/gus.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "wildcard"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -3001,8 +2897,8 @@
       "title": "I Should Not Have Said That",
       "url": "https://api.memegen.link/images/hagrid.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "awkward",
+        "facepalm"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -3016,7 +2912,9 @@
       "title": "Epic Handshake",
       "url": "https://api.memegen.link/images/handshake.jpg",
       "moods": [
-        "greeting"
+        "greeting",
+        "thanks",
+        "claimed"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -3030,8 +2928,8 @@
       "title": "It's Happening",
       "url": "https://api.memegen.link/images/happening.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "shipped",
+        "surprised"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -3045,8 +2943,8 @@
       "title": "Hide the Pain Harold",
       "url": "https://api.memegen.link/images/harold.jpg",
       "moods": [
-        "broken",
-        "greeting"
+        "awkward",
+        "exhausted"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -3060,8 +2958,7 @@
       "title": "Types of Headaches",
       "url": "https://api.memegen.link/images/headaches.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "exhausted"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -3075,7 +2972,7 @@
       "title": "Hipster Barista",
       "url": "https://api.memegen.link/images/hipster.jpg",
       "moods": [
-        "greeting"
+        "chat"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -3089,8 +2986,7 @@
       "title": "We Have Food at Home",
       "url": "https://api.memegen.link/images/home.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "wildcard"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -3104,8 +3000,8 @@
       "title": "I Can Has Cheezburger?",
       "url": "https://api.memegen.link/images/icanhas.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "greeting",
+        "chat"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -3119,7 +3015,7 @@
       "title": "Oh, I'm Sorry, I Thought This Was America",
       "url": "https://api.memegen.link/images/imsorry.jpg",
       "moods": [
-        "greeting"
+        "wildcard"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -3133,8 +3029,7 @@
       "title": "Inigo Montoya",
       "url": "https://api.memegen.link/images/inigo.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "wildcard"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -3148,8 +3043,7 @@
       "title": "The Most Interesting Man in the World",
       "url": "https://api.memegen.link/images/interesting.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "chat"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -3163,8 +3057,7 @@
       "title": "Jony Ive Redesigns Things",
       "url": "https://api.memegen.link/images/ive.jpg",
       "moods": [
-        "greeting",
-        "docs_done"
+        "refactor_done"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -3178,8 +3071,7 @@
       "title": "Insanity Wolf",
       "url": "https://api.memegen.link/images/iw.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "wildcard"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -3193,8 +3085,7 @@
       "title": "Joseph Ducreux",
       "url": "https://api.memegen.link/images/jd.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "wildcard"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -3208,7 +3099,7 @@
       "title": "Nothing To Do Here",
       "url": "https://api.memegen.link/images/jetpack.jpg",
       "moods": [
-        "greeting"
+        "farewell"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -3222,9 +3113,8 @@
       "title": "Jim Halpert Pointing to Whiteboard",
       "url": "https://api.memegen.link/images/jim.jpg",
       "moods": [
-        "greeting",
-        "merge_conflict",
-        "docs_done"
+        "docs_done",
+        "explain"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -3238,7 +3128,7 @@
       "title": "It's Simple, Kill the Batman",
       "url": "https://api.memegen.link/images/joker.jpg",
       "moods": [
-        "laugh"
+        "wildcard"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -3252,7 +3142,7 @@
       "title": "Probably Not a Good Idea",
       "url": "https://api.memegen.link/images/jw.jpg",
       "moods": [
-        "thanks"
+        "skeptical"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -3266,8 +3156,8 @@
       "title": "Conspiracy Keanu",
       "url": "https://api.memegen.link/images/keanu.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "thinking",
+        "investigating"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -3295,8 +3185,7 @@
       "title": "Khaby Lame Shrug",
       "url": "https://api.memegen.link/images/khaby-lame.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "workaround"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -3310,8 +3199,7 @@
       "title": "Karate Kyle",
       "url": "https://api.memegen.link/images/kk.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "wildcard"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -3325,8 +3213,9 @@
       "title": "Kombucha Girl",
       "url": "https://api.memegen.link/images/kombucha.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "flaky_test",
+        "choice",
+        "skeptical"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -3340,8 +3229,8 @@
       "title": "Kramer, What's Going On In There?",
       "url": "https://api.memegen.link/images/kramer.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "confused",
+        "investigating"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -3355,7 +3244,6 @@
       "title": "Laughing Leo",
       "url": "https://api.memegen.link/images/laughing-leo.jpg",
       "moods": [
-        "greeting",
         "laugh"
       ],
       "provider": "memegen",
@@ -3370,8 +3258,8 @@
       "title": "Leo Strutting",
       "url": "https://api.memegen.link/images/leo.jpg",
       "moods": [
-        "laugh",
-        "docs_done"
+        "farewell",
+        "shipped"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -3385,7 +3273,7 @@
       "title": "Everything the Light Touches is Our Kingdom",
       "url": "https://api.memegen.link/images/light.jpg",
       "moods": [
-        "greeting"
+        "explain"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -3399,8 +3287,7 @@
       "title": "Do It Live!",
       "url": "https://api.memegen.link/images/live.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "wildcard"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -3414,7 +3301,6 @@
       "title": "Laughing Lizard",
       "url": "https://api.memegen.link/images/ll.jpg",
       "moods": [
-        "greeting",
         "laugh"
       ],
       "provider": "memegen",
@@ -3429,8 +3315,7 @@
       "title": "Laundry Room Viking",
       "url": "https://api.memegen.link/images/lrv.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "wildcard"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -3444,7 +3329,7 @@
       "title": "I Made This",
       "url": "https://api.memegen.link/images/made.jpg",
       "moods": [
-        "greeting"
+        "docs_done"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -3458,7 +3343,9 @@
       "title": "Confused Math Lady",
       "url": "https://api.memegen.link/images/math-lady.jpg",
       "moods": [
-        "thinking"
+        "thinking",
+        "confused",
+        "investigating"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -3472,8 +3359,7 @@
       "title": "Member Berries",
       "url": "https://api.memegen.link/images/mb.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "wildcard"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -3487,8 +3373,8 @@
       "title": "Michael Scott No God No",
       "url": "https://api.memegen.link/images/michael-scott.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "broken",
+        "regression"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -3502,8 +3388,7 @@
       "title": "Midwit",
       "url": "https://api.memegen.link/images/midwit.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "explain"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -3517,8 +3402,8 @@
       "title": "You Guys Are Getting Paid?",
       "url": "https://api.memegen.link/images/millers.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "confused",
+        "surprised"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -3532,8 +3417,8 @@
       "title": "Mini Keanu Reeves",
       "url": "https://api.memegen.link/images/mini-keanu.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "greeting",
+        "chat"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -3547,8 +3432,7 @@
       "title": "Minor Mistake Marvin",
       "url": "https://api.memegen.link/images/mmm.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "facepalm"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -3562,8 +3446,7 @@
       "title": "Shut Up and Take My Money!",
       "url": "https://api.memegen.link/images/money.jpg",
       "moods": [
-        "greeting",
-        "thinking"
+        "wildcard"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -3577,7 +3460,7 @@
       "title": "One Does Not Simply Walk into Mordor",
       "url": "https://api.memegen.link/images/mordor.jpg",
       "moods": [
-        "farewell"
+        "wildcard"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -3591,8 +3474,8 @@
       "title": "Matrix Morpheus",
       "url": "https://api.memegen.link/images/morpheus.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "insight",
+        "explain"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -3606,7 +3489,7 @@
       "title": "Woman Holding Dog's Mouth",
       "url": "https://api.memegen.link/images/mouth.jpg",
       "moods": [
-        "chat"
+        "wildcard"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -3620,8 +3503,7 @@
       "title": "I Guarantee It",
       "url": "https://api.memegen.link/images/mw.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "wildcard"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -3635,8 +3517,7 @@
       "title": "Guy Hammering Nails Into Sand",
       "url": "https://api.memegen.link/images/nails.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "wildcard"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -3650,9 +3531,7 @@
       "title": "So I Got That Goin' For Me, Which is Nice",
       "url": "https://api.memegen.link/images/nice.jpg",
       "moods": [
-        "greeting",
-        "thanks",
-        "fixed"
+        "relief"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -3666,7 +3545,7 @@
       "title": "What the Hell is This?",
       "url": "https://api.memegen.link/images/noah.jpg",
       "moods": [
-        "greeting"
+        "confused"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -3680,8 +3559,7 @@
       "title": "I Have No Idea What I'm Doing",
       "url": "https://api.memegen.link/images/noidea.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "wildcard"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -3695,8 +3573,7 @@
       "title": "No Take, Only Throw",
       "url": "https://api.memegen.link/images/ntot.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "chat"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -3710,8 +3587,7 @@
       "title": "Overly Attached Girlfriend",
       "url": "https://api.memegen.link/images/oag.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "wildcard"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -3725,8 +3601,7 @@
       "title": "Obama Awards Obama a Medal",
       "url": "https://api.memegen.link/images/obama-medal.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "wildcard"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -3740,7 +3615,7 @@
       "title": "That Would Be Great",
       "url": "https://api.memegen.link/images/officespace.jpg",
       "moods": [
-        "thanks"
+        "wildcard"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -3754,8 +3629,7 @@
       "title": "An Older Code Sir, But It Checks Out",
       "url": "https://api.memegen.link/images/older.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "workaround"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -3769,7 +3643,7 @@
       "title": "Oprah You Get a Car",
       "url": "https://api.memegen.link/images/oprah.jpg",
       "moods": [
-        "fixed"
+        "shipped"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -3783,9 +3657,8 @@
       "title": "Sad Pablo Escobar",
       "url": "https://api.memegen.link/images/pablo.jpg",
       "moods": [
-        "farewell",
         "waiting",
-        "broken"
+        "exhausted"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -3799,8 +3672,8 @@
       "title": "Panik Kalm Panik",
       "url": "https://api.memegen.link/images/panik-kalm-panik.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "broken",
+        "flaky_test"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -3814,7 +3687,7 @@
       "title": "Push it somewhere else Patrick",
       "url": "https://api.memegen.link/images/patrick.jpg",
       "moods": [
-        "laugh"
+        "workaround"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -3828,7 +3701,9 @@
       "title": "Perfection",
       "url": "https://api.memegen.link/images/perfection.jpg",
       "moods": [
-        "refactor_done"
+        "fixed",
+        "refactor_done",
+        "applause"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -3842,7 +3717,6 @@
       "title": "Persian Cat Room Guardian",
       "url": "https://api.memegen.link/images/persian.jpg",
       "moods": [
-        "claimed",
         "chat"
       ],
       "provider": "memegen",
@@ -3857,8 +3731,7 @@
       "title": "Philosoraptor",
       "url": "https://api.memegen.link/images/philosoraptor.jpg",
       "moods": [
-        "thinking",
-        "greeting"
+        "thinking"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -3872,7 +3745,7 @@
       "title": "Is This a Pigeon?",
       "url": "https://api.memegen.link/images/pigeon.jpg",
       "moods": [
-        "greeting"
+        "confused"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -3886,8 +3759,7 @@
       "title": "Surprised Pikachu",
       "url": "https://api.memegen.link/images/pikachu.jpg",
       "moods": [
-        "laugh",
-        "broken"
+        "surprised"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -3901,7 +3773,6 @@
       "title": "Tuxedo Winnie the Pooh",
       "url": "https://api.memegen.link/images/pooh.jpg",
       "moods": [
-        "fixed",
         "refactor_done"
       ],
       "provider": "memegen",
@@ -3916,7 +3787,7 @@
       "title": "Mother Ignoring Kid Drowning In A Pool",
       "url": "https://api.memegen.link/images/pool.jpg",
       "moods": [
-        "fixed"
+        "wildcard"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -3930,8 +3801,7 @@
       "title": "What Gives People Feelings of Power",
       "url": "https://api.memegen.link/images/power.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "wildcard"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -3945,7 +3815,7 @@
       "title": "Too Confusing, Too Extreme",
       "url": "https://api.memegen.link/images/prop3.jpg",
       "moods": [
-        "greeting"
+        "wildcard"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -3959,8 +3829,7 @@
       "title": "Phoebe Teaching Joey",
       "url": "https://api.memegen.link/images/ptj.jpg",
       "moods": [
-        "greeting",
-        "chat"
+        "explain"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -3974,8 +3843,7 @@
       "title": "Unpopular opinion puffin",
       "url": "https://api.memegen.link/images/puffin.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "wildcard"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -3989,8 +3857,7 @@
       "title": "Grim Reaper Knocking on Door",
       "url": "https://api.memegen.link/images/reaper.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "wildcard"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -4004,8 +3871,7 @@
       "title": "Oh, Is That What We're Going to Do Today?",
       "url": "https://api.memegen.link/images/red.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "wildcard"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -4019,7 +3885,8 @@
       "title": "I Immediately Regret This Decision!",
       "url": "https://api.memegen.link/images/regret.jpg",
       "moods": [
-        "greeting"
+        "awkward",
+        "facepalm"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -4033,8 +3900,7 @@
       "title": "Pepperidge Farm Remembers",
       "url": "https://api.memegen.link/images/remembers.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "regression"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -4048,8 +3914,7 @@
       "title": "Scooby Doo Reveal",
       "url": "https://api.memegen.link/images/reveal.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "root_cause"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -4063,8 +3928,7 @@
       "title": "Anakin and Padme Change the World For the Better",
       "url": "https://api.memegen.link/images/right.jpg",
       "moods": [
-        "flaky_test",
-        "refactor_done"
+        "wildcard"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -4078,8 +3942,8 @@
       "title": "The Rock Driving",
       "url": "https://api.memegen.link/images/rock.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "skeptical",
+        "surprised"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -4094,7 +3958,8 @@
       "url": "https://api.memegen.link/images/rollsafe.jpg",
       "moods": [
         "thinking",
-        "flaky_test"
+        "insight",
+        "workaround"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -4108,7 +3973,7 @@
       "title": "Sad Joe Biden",
       "url": "https://api.memegen.link/images/sad-biden.jpg",
       "moods": [
-        "broken"
+        "wildcard"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -4122,7 +3987,7 @@
       "title": "Sad John Boehner",
       "url": "https://api.memegen.link/images/sad-boehner.jpg",
       "moods": [
-        "broken"
+        "wildcard"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -4136,7 +4001,7 @@
       "title": "Sad George Bush",
       "url": "https://api.memegen.link/images/sad-bush.jpg",
       "moods": [
-        "broken"
+        "wildcard"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -4150,7 +4015,7 @@
       "title": "Sad Bill Clinton",
       "url": "https://api.memegen.link/images/sad-clinton.jpg",
       "moods": [
-        "broken"
+        "wildcard"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -4164,7 +4029,7 @@
       "title": "Sad Barack Obama",
       "url": "https://api.memegen.link/images/sad-obama.jpg",
       "moods": [
-        "broken"
+        "wildcard"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -4178,7 +4043,7 @@
       "title": "Feels Bad Man",
       "url": "https://api.memegen.link/images/sadfrog.jpg",
       "moods": [
-        "broken"
+        "exhausted"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -4192,7 +4057,8 @@
       "title": "Salt Bae",
       "url": "https://api.memegen.link/images/saltbae.jpg",
       "moods": [
-        "fixed"
+        "refactor_done",
+        "applause"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -4206,8 +4072,7 @@
       "title": "They're The Same Picture",
       "url": "https://api.memegen.link/images/same.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "wildcard"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -4221,8 +4086,7 @@
       "title": "Sarcastic Bear",
       "url": "https://api.memegen.link/images/sarcasticbear.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "wildcard"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -4236,8 +4100,7 @@
       "title": "Say the Line, Bart!",
       "url": "https://api.memegen.link/images/say.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "retry"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -4251,7 +4114,7 @@
       "title": "Scumbag Brain",
       "url": "https://api.memegen.link/images/sb.jpg",
       "moods": [
-        "thinking"
+        "wildcard"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -4265,8 +4128,8 @@
       "title": "Sudden Clarity Clarence",
       "url": "https://api.memegen.link/images/scc.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "insight",
+        "root_cause"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -4280,9 +4143,8 @@
       "title": "The Scroll of Truth",
       "url": "https://api.memegen.link/images/scroll.jpg",
       "moods": [
-        "thinking",
-        "fixed",
-        "flaky_test"
+        "docs_done",
+        "root_cause"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -4296,7 +4158,6 @@
       "title": "Inhaling Seagull",
       "url": "https://api.memegen.link/images/seagull.jpg",
       "moods": [
-        "chat",
         "laugh"
       ],
       "provider": "memegen",
@@ -4311,8 +4172,7 @@
       "title": "Sealed Fate",
       "url": "https://api.memegen.link/images/sf.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "wildcard"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -4326,9 +4186,7 @@
       "title": "Skeptical Third World Kid",
       "url": "https://api.memegen.link/images/sk.jpg",
       "moods": [
-        "greeting",
-        "fixed",
-        "flaky_test"
+        "skeptical"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -4342,8 +4200,7 @@
       "title": "Super Cool Ski Instructor",
       "url": "https://api.memegen.link/images/ski.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "wildcard"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -4357,8 +4214,7 @@
       "title": "Will Smith Slapping Chris Rock",
       "url": "https://api.memegen.link/images/slap.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "wildcard"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -4372,7 +4228,7 @@
       "title": "Skeptical Snake",
       "url": "https://api.memegen.link/images/snek.jpg",
       "moods": [
-        "flaky_test"
+        "skeptical"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -4386,8 +4242,9 @@
       "title": "Seal of Approval",
       "url": "https://api.memegen.link/images/soa.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "thanks",
+        "fixed",
+        "applause"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -4401,7 +4258,7 @@
       "title": "I Would Be So Happy",
       "url": "https://api.memegen.link/images/sohappy.jpg",
       "moods": [
-        "fixed"
+        "relief"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -4415,8 +4272,7 @@
       "title": "So Hot Right Now",
       "url": "https://api.memegen.link/images/sohot.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "wildcard"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -4430,8 +4286,7 @@
       "title": "No Soup for You",
       "url": "https://api.memegen.link/images/soup-nazi.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "wildcard"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -4445,7 +4300,7 @@
       "title": "This is Sparta!",
       "url": "https://api.memegen.link/images/sparta.jpg",
       "moods": [
-        "greeting"
+        "wildcard"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -4473,8 +4328,7 @@
       "title": "Fake Spirit Halloween Costume",
       "url": "https://api.memegen.link/images/spirit.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "wildcard"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -4488,7 +4342,7 @@
       "title": "Mocking Spongebob",
       "url": "https://api.memegen.link/images/spongebob.jpg",
       "moods": [
-        "laugh"
+        "wildcard"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -4502,9 +4356,7 @@
       "title": "Squidward Looking Out the Window",
       "url": "https://api.memegen.link/images/squidward.jpg",
       "moods": [
-        "waiting",
-        "fixed",
-        "laugh"
+        "waiting"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -4518,8 +4370,7 @@
       "title": "Scumbag Steve",
       "url": "https://api.memegen.link/images/ss.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "wildcard"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -4533,8 +4384,7 @@
       "title": "Baby, You've Got a Stew Going",
       "url": "https://api.memegen.link/images/stew.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "workaround"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -4548,9 +4398,7 @@
       "title": "Stonks",
       "url": "https://api.memegen.link/images/stonks.jpg",
       "moods": [
-        "thanks",
-        "fixed",
-        "claimed"
+        "fixed"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -4564,8 +4412,7 @@
       "title": "Stop It Patrick You're Scaring Him",
       "url": "https://api.memegen.link/images/stop.jpg",
       "moods": [
-        "greeting",
-        "laugh"
+        "wildcard"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -4579,8 +4426,7 @@
       "title": "Stop It, Get Some Help",
       "url": "https://api.memegen.link/images/stop-it.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "wildcard"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -4609,7 +4455,8 @@
       "title": "Don't Make Me Tap the Sign",
       "url": "https://api.memegen.link/images/tap-sign.jpg",
       "moods": [
-        "docs_done"
+        "docs_done",
+        "explain"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -4623,7 +4470,7 @@
       "title": "They Don't Know",
       "url": "https://api.memegen.link/images/tdk.jpg",
       "moods": [
-        "shipped"
+        "wildcard"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -4637,8 +4484,7 @@
       "title": "10 Guy",
       "url": "https://api.memegen.link/images/tenguy.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "wildcard"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -4652,7 +4498,7 @@
       "title": "What Did It Cost? Everything",
       "url": "https://api.memegen.link/images/thanos.jpg",
       "moods": [
-        "greeting"
+        "wildcard"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -4666,7 +4512,7 @@
       "title": "The Rent Is Too Damn High",
       "url": "https://api.memegen.link/images/toohigh.jpg",
       "moods": [
-        "greeting"
+        "wildcard"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -4680,7 +4526,8 @@
       "title": "Here It Comes",
       "url": "https://api.memegen.link/images/tornado.jpg",
       "moods": [
-        "broken"
+        "surprised",
+        "regression"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -4694,8 +4541,7 @@
       "title": "Principal Skinner",
       "url": "https://api.memegen.link/images/touch.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "facepalm"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -4709,8 +4555,7 @@
       "title": "Trade Offer",
       "url": "https://api.memegen.link/images/trade.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "choice"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -4724,8 +4569,7 @@
       "title": "At Least You Tried",
       "url": "https://api.memegen.link/images/tried.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "wildcard"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -4739,8 +4583,7 @@
       "title": "This Is Where I'd Put My Trophy If I Had One",
       "url": "https://api.memegen.link/images/trophy.jpg",
       "moods": [
-        "greeting",
-        "shipped"
+        "waiting"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -4754,8 +4597,7 @@
       "title": "Donald Trump",
       "url": "https://api.memegen.link/images/trump.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "wildcard"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -4769,7 +4611,7 @@
       "title": "Two Paths",
       "url": "https://api.memegen.link/images/two-paths.jpg",
       "moods": [
-        "merge_conflict"
+        "choice"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -4783,8 +4625,7 @@
       "title": "Ugandan Knuckles",
       "url": "https://api.memegen.link/images/ugandanknuck.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "wildcard"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -4798,8 +4639,8 @@
       "title": "Vince McMahon Reaction",
       "url": "https://api.memegen.link/images/vince.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "surprised",
+        "applause"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -4813,7 +4654,7 @@
       "title": "Patrick Star's Wallet",
       "url": "https://api.memegen.link/images/wallet.jpg",
       "moods": [
-        "laugh"
+        "explain"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -4827,8 +4668,7 @@
       "title": "What Are Ya Gonna Do?",
       "url": "https://api.memegen.link/images/waygd.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "wildcard"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -4842,8 +4682,7 @@
       "title": "We Don't Do That Here",
       "url": "https://api.memegen.link/images/wddth.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "wildcard"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -4857,8 +4696,8 @@
       "title": "What Year Is It?",
       "url": "https://api.memegen.link/images/whatyear.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "waiting",
+        "confused"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -4872,8 +4711,7 @@
       "title": "Who Would Win?",
       "url": "https://api.memegen.link/images/who-would-win.jpg",
       "moods": [
-        "fixed",
-        "merge_conflict"
+        "choice"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -4887,7 +4725,7 @@
       "title": "Winter is coming",
       "url": "https://api.memegen.link/images/winter.jpg",
       "moods": [
-        "fixed"
+        "wildcard"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -4901,8 +4739,7 @@
       "title": "Genie Rules",
       "url": "https://api.memegen.link/images/wishes.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "wildcard"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -4916,8 +4753,7 @@
       "title": "Who Killed Hannibal?",
       "url": "https://api.memegen.link/images/wkh.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "wildcard"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -4931,8 +4767,7 @@
       "title": "Woman Yelling at a Cat",
       "url": "https://api.memegen.link/images/woman-cat.jpg",
       "moods": [
-        "claimed",
-        "chat"
+        "merge_conflict"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -4946,8 +4781,7 @@
       "title": "Condescending Wonka",
       "url": "https://api.memegen.link/images/wonka.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "wildcard"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -4961,8 +4795,7 @@
       "title": "The Worst Day Of Your Life So Far",
       "url": "https://api.memegen.link/images/worst.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "wildcard"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -4976,8 +4809,7 @@
       "title": "X all the Y",
       "url": "https://api.memegen.link/images/xy.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "wildcard"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -4991,8 +4823,7 @@
       "title": "Y'all Got Any More of Them",
       "url": "https://api.memegen.link/images/yallgot.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "retry"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -5006,8 +4837,8 @@
       "title": "Star Wars Yoda",
       "url": "https://api.memegen.link/images/yoda.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "thinking",
+        "explain"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -5021,8 +4852,7 @@
       "title": "Xzibit Yo Dawg",
       "url": "https://api.memegen.link/images/yodawg.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "wildcard"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -5036,8 +4866,7 @@
       "title": "Y U NO Guy",
       "url": "https://api.memegen.link/images/yuno.jpg",
       "moods": [
-        "chat",
-        "laugh"
+        "wildcard"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",
@@ -5051,7 +4880,7 @@
       "title": "All Your Base Are Belong to Us",
       "url": "https://api.memegen.link/images/zero-wing.jpg",
       "moods": [
-        "fixed"
+        "wildcard"
       ],
       "provider": "memegen",
       "source_name": "Memegen.link",

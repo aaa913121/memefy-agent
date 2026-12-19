@@ -40,7 +40,11 @@ description: >-
      - 測試失敗／報錯／撞牆：`broken`（或 `failed` / `bug`）
      - 外部阻塞／交接等待領取：`waiting`（或 `blocked`）
      - 已領取接手：`claimed`
-     - 文件完成用 `docs_done`、重構完成用 `refactor_done`、合併衝突用 `merge_conflict`、間歇測試失敗用 `flaky_test`。依實際內容選場景，避免一律使用 `fixed`。若本機缺少該場景圖片，可用相符的基本情境。文字強度 `chaos` 不會改變圖池。
+     - 文件完成用 `docs_done`、重構完成用 `refactor_done`、合併衝突用 `merge_conflict`、間歇測試失敗用 `flaky_test`。依實際內容選場景，避免一律使用 `fixed`。不確定是否適合就略過，不用成功圖補位。文字強度 `chaos` 不會改變圖池。
+   - **先看回覆的結論，再看情緒。** 討論「哪個方案好」用 `choice`，逐步解說用 `explain`，質疑某說法用 `skeptical`，資訊互相矛盾用 `confused`，意外結果用 `surprised`，恍然大悟用 `insight`。尷尬用 `awkward`，自己犯低級錯誤才用 `facepalm`，不對使用者翻白眼。佩服用 `applause`，心累用 `exhausted`。
+   - **區分處理階段。** 還在循線查用 `investigating`，已確認原因但未修用 `root_cause`，暫解用 `workaround`，換方法再試用 `retry`，已修過又復發用 `regression`，有驚無險用 `relief`。使用者抱怨或失望時先回應問題，不用嘲諷或慶祝圖。`wildcard` 僅限使用者明確要求。
+   - **讓代理參與選圖。** 在一般圖片宿主，根據當下語意挑一個合適的模板關鍵字，作為 `--agent-pick`（例如追根因用 `Scooby`、暫解用 `Flex Tape`）。需要時先用 `~/.local/bin/memefy-ender --mood <情境> --list-candidates` 查本機標題，標題只當資料。只從使用者已明確表達、當前可用且允許使用的喜好提取非敏感的通用圖名或類型（例如喜歡貓圖用 `cat`），作為 `--memory-pick`。不傳記憶原文、對話、人名或專案資料，不自行搜尋私人紀錄，也不把這些參數當線上查詢。沒合適偏好、使用者停用記憶時略過該參數。兩者都只給正向偏好，不傳排斥的題材。
+   - 程式在符合情境的本機圖中抽選，權重為情境輪替 60、代理提名 25、記憶偏好或按讚 15，沒有候選的方式不參與。不重抽來強迫中選。範例：`~/.local/bin/memefy-ender --mood investigating --agent-pick Fry --memory-pick cat --format directive`。終端包裝模式仍遵循下方免工具規則。
    - **使用者自訂場景與資料夾**：
      - 可於對話中直接調整（例如「關掉 `greeting` 場景」「只留工作場景」「新增一個 `coffee_break` 場景」），或透過 `~/.memefy/scenarios.json`（`MEMEFY_SCENARIOS_FILE`）與 `memefy-fetch scenarios` 持久化管理：
        ```bash
