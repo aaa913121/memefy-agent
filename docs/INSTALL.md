@@ -20,7 +20,8 @@
 - `~/.local/bin/memefy-fetch`（跨專案匯入／同步／清理快取入口）
 - `~/.local/bin/memefy-watch`、`~/.local/bin/memefy-hud`（實驗性分屏小窗，不列入建議用法）
 - `~/.local/bin/memefy-wrap`（實驗性終端 inline 包裝）
-- `~/.agents/skills/memefy-agent`（讓全域 AI 代理在任意專案都能找到本 Skill）
+- `~/.agents/skills/memefy-agent`（讓 Codex、Gemini CLI、agy 在任意專案都能找到本 Skill）
+- `~/.claude/skills/memefy-agent`（偵測到 `~/.claude` 時建立；Claude Code 不讀 `~/.agents/skills`，新開的 session 才生效）
 - `~/.memefy/memes/{greeting,chat,thinking,thanks,laugh,farewell,fixed,broken,waiting,claimed}`
 
 預設**不會**修改 shell rc；要試用實驗性的 `agy` iTerm2／Kitty inline 插圖包裝，請改執行 `./scripts/install.sh --wrap-cli`。也可改用 `pipx install .` 或 `uv tool install .`（Python 3.10+）。
@@ -91,7 +92,7 @@ PYTHONPATH=src python3 -m memefy_agent.preview --scenario fix_passed --env ssh -
 | **Meta Muse** | `hosts/muse/skill.yaml` + `SKILL.md` | **已實測（手機小卡）** | 預設 `240×180px`、`≤ 150KB` 縮圖，見 [`hosts/muse/INSTALL.md`](../hosts/muse/INSTALL.md) |
 | **Grok Bot（純對話）** | 貼入 [`hosts/grok/PROMPT_ONLY.md`](../hosts/grok/PROMPT_ONLY.md) | **Prompt-Only** | 無檔案系統，採 Markdown 小圖 URL；[MCP 評估見此](MCP_EVALUATION.md) |
 | **Antigravity (`agy 1.6.0`)** | `.agents/skills.json` → `skills/memefy-agent/` | **已實測 12/12 PASS** | 見 [驗收紀錄](EVAL_LOG.md)；`agy` inline 插圖包裝為實驗性 opt-in（`./scripts/install.sh --wrap-cli`） |
-| Claude Code | `~/.claude/skills/` 或 `~/.agents/skills/` | 完整支援（CLI） | 採標準 `SKILL.md` YAML frontmatter |
+| Claude Code | 只讀 `~/.claude/skills/`（安裝腳本會自動連結） | 完整支援（CLI） | 採標準 `SKILL.md` YAML frontmatter |
 | Codex CLI | `~/.codex/skills/` 或 `~/.agents/skills/` | 完整支援（CLI） | 採標準 `SKILL.md` YAML frontmatter |
 | Gemini CLI | `~/.gemini/skills/` 或 `~/.agents/skills/` | 完整支援（CLI） | 採標準 `SKILL.md` YAML frontmatter |
 | 一般網頁／聊天室 | 貼入 `prompts/standalone.md` | 通用純文字 | 無需檔案系統存取 |

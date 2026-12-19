@@ -2,6 +2,7 @@
 
 ## 未發布
 
+- **Claude Code 安裝**：Claude Code 只讀 `~/.claude/skills`、不讀共用的 `~/.agents/skills`，過去只裝 Claude Code 的使用者無法觸發本 Skill。`install.sh` 偵測到 `~/.claude` 時另建 `~/.claude/skills/memefy-agent` 連結（遇到非連結的同名路徑則略過），`uninstall.sh` 一併移除；中英文 INSTALL 相容表同步更正。
 - **英文文件**：新增 `docs/INSTALL.en.md`，`README.en.md` 補齊與中文版相同章節；修正中文 INSTALL 過時內容（安裝腳本實際建立的 5 個指令與 10 個資料夾、`agy` 包裝改為 `--wrap-cli` opt-in、打包安裝需 Python 3.10+）。README／INSTALL 明載「一般終端機預設靜默」為設計決議，`memefy-wrap`／`memefy-hud` 僅保留為實驗性 opt-in。
 - **修正 CI**：`test_ender_publishes_state_and_watch_once_reads_it` 明確指定 `--host markdown`，不再因 CI 純終端被靜默保護擋下而失敗（自 `9fbbe9a` 起 CI 持續紅燈）。
 - **classic 免 Key 動態 GIF 層**：`search_classic` 依 `MEMEFY_CLASSIC_GIF_RATIO`（預設 0.35，0 關閉、1 每次優先）從 `r/reactiongifs` 取 NSFW 過濾後的 `.gif` 排在靜態模板前，失敗自動降級；classic 下載的 GIF 單檔上限 6MB。前台 800ms 延遲預算路徑固定跳過 GIF 層（多 MB 的 GIF 會超時導致整張不出），改由背景 `memefy-fetch sync` 抓進快取後秒出。指定 `--query` 時不走 GIF 層。

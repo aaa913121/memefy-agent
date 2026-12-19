@@ -12,7 +12,8 @@ for target in \
   "${BIN_DIR}/memefy-watch" \
   "${BIN_DIR}/memefy-hud" \
   "${BIN_DIR}/memefy-wrap" \
-  "${SKILLS_DIR}/memefy-agent"
+  "${SKILLS_DIR}/memefy-agent" \
+  "${HOME}/.claude/skills/memefy-agent"
 do
   if [ -L "${target}" ]; then
     rm -f "${target}"

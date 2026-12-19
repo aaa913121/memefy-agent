@@ -20,7 +20,8 @@ It creates these symlinks and personal meme folders:
 - `~/.local/bin/memefy-fetch` (import / sync / cache-pruning entry point)
 - `~/.local/bin/memefy-watch`, `~/.local/bin/memefy-hud` (experimental split-pane viewer; not a recommended setup)
 - `~/.local/bin/memefy-wrap` (experimental inline terminal wrapper)
-- `~/.agents/skills/memefy-agent` (lets global AI agents find this Skill from any project)
+- `~/.agents/skills/memefy-agent` (lets Codex, Gemini CLI and agy find this Skill from any project)
+- `~/.claude/skills/memefy-agent` (created when `~/.claude` exists; Claude Code does not read `~/.agents/skills`, and picks it up in new sessions)
 - `~/.memefy/memes/{greeting,chat,thinking,thanks,laugh,farewell,fixed,broken,waiting,claimed}`
 
 Your shell rc is **not** modified by default. To try the experimental `agy` iTerm2 / Kitty inline wrapper, run `./scripts/install.sh --wrap-cli` instead. You can also install with `pipx install .` or `uv tool install .` (Python 3.10+).
@@ -92,7 +93,7 @@ PYTHONPATH=src python3 -m memefy_agent.preview --scenario fix_passed --env ssh -
 | **Meta Muse** | `hosts/muse/skill.yaml` + `SKILL.md` | **Tested (mobile card)** | Defaults to `240×180px` with `≤ 150KB` thumbnails; see [`hosts/muse/INSTALL.md`](../hosts/muse/INSTALL.md) |
 | **Grok Bot (chat only)** | Paste [`hosts/grok/PROMPT_ONLY.md`](../hosts/grok/PROMPT_ONLY.md) | **Prompt-Only** | No filesystem; uses small Markdown image URLs. See the [MCP evaluation](MCP_EVALUATION.md) |
 | **Antigravity (`agy 1.6.0`)** | `.agents/skills.json` → `skills/memefy-agent/` | **Tested 12/12 PASS** | See the [eval log](EVAL_LOG.md); the `agy` inline wrapper is an experimental opt-in (`./scripts/install.sh --wrap-cli`) |
-| Claude Code | `~/.claude/skills/` or `~/.agents/skills/` | Full support (CLI) | Standard `SKILL.md` YAML frontmatter |
+| Claude Code | `~/.claude/skills/` only (linked by the install script) | Full support (CLI) | Standard `SKILL.md` YAML frontmatter |
 | Codex CLI | `~/.codex/skills/` or `~/.agents/skills/` | Full support (CLI) | Standard `SKILL.md` YAML frontmatter |
 | Gemini CLI | `~/.gemini/skills/` or `~/.agents/skills/` | Full support (CLI) | Standard `SKILL.md` YAML frontmatter |
 | Generic web / chat rooms | Paste `prompts/standalone.md` | Plain text | No filesystem access needed |

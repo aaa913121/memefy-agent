@@ -20,6 +20,8 @@ REPO_ROOT="$(cd "$(dirname "$SCRIPT_PATH")/.." && pwd)"
 
 BIN_DIR="${HOME}/.local/bin"
 SKILLS_DIR="${HOME}/.agents/skills"
+# Claude Code reads only ~/.claude/skills, not the shared ~/.agents/skills.
+CLAUDE_SKILLS_DIR="${HOME}/.claude/skills"
 MEME_BASE="${HOME}/.memefy/memes"
 
 mkdir -p "${BIN_DIR}" "${SKILLS_DIR}" \
@@ -34,13 +36,27 @@ ln -sfn "${REPO_ROOT}/skills/memefy-agent/scripts/memefy-hud" "${BIN_DIR}/memefy
 ln -sfn "${REPO_ROOT}/skills/memefy-agent/scripts/memefy-wrap" "${BIN_DIR}/memefy-wrap"
 ln -sfn "${REPO_ROOT}/skills/memefy-agent" "${SKILLS_DIR}/memefy-agent"
 
+CLAUDE_LINKED=0
+if [ -d "${HOME}/.claude" ]; then
+  mkdir -p "${CLAUDE_SKILLS_DIR}"
+  if [ -e "${CLAUDE_SKILLS_DIR}/memefy-agent" ] && [ ! -L "${CLAUDE_SKILLS_DIR}/memefy-agent" ]; then
+    echo "Skipped existing non-symlink path: ${CLAUDE_SKILLS_DIR}/memefy-agent" >&2
+  else
+    ln -sfn "${REPO_ROOT}/skills/memefy-agent" "${CLAUDE_SKILLS_DIR}/memefy-agent"
+    CLAUDE_LINKED=1
+  fi
+fi
+
 echo "Installed memefy-agent globally:"
 echo "  - ${BIN_DIR}/memefy-ender -> ${REPO_ROOT}/skills/memefy-agent/scripts/memefy-ender"
 echo "  - ${BIN_DIR}/memefy-fetch -> ${REPO_ROOT}/skills/memefy-agent/scripts/memefy-fetch"
 echo "  - ${BIN_DIR}/memefy-watch -> ${REPO_ROOT}/skills/memefy-agent/scripts/memefy-watch"
 echo "  - ${BIN_DIR}/memefy-hud -> ${REPO_ROOT}/skills/memefy-agent/scripts/memefy-hud"
 echo "  - ${BIN_DIR}/memefy-wrap -> ${REPO_ROOT}/skills/memefy-agent/scripts/memefy-wrap"
-echo "  - ${SKILLS_DIR}/memefy-agent -> ${REPO_ROOT}/skills/memefy-agent"
+echo "  - ${SKILLS_DIR}/memefy-agent -> ${REPO_ROOT}/skills/memefy-agent (Codex, Gemini CLI, agy)"
+if [ "${CLAUDE_LINKED}" -eq 1 ]; then
+  echo "  - ${CLAUDE_SKILLS_DIR}/memefy-agent -> ${REPO_ROOT}/skills/memefy-agent (Claude Code; takes effect in new sessions)"
+fi
 echo "  - ${MEME_BASE}/{greeting,chat,thinking,thanks,laugh,farewell,fixed,broken,waiting,claimed}"
 
 if [ "${PRELOAD_DOWNLOAD}" -eq 1 ]; then
