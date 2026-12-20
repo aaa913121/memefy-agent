@@ -52,6 +52,10 @@ def build_parser() -> argparse.ArgumentParser:
     )
     sub = parser.add_subparsers(dest="command", required=True)
 
+    classify = sub.add_parser("classify", help="Index personal images locally without moving files.")
+    classify.add_argument("--dir", action="append", help="Folder to scan (repeatable).")
+    classify.add_argument("--force", action="store_true", help="Reclassify previously indexed images.")
+
     p_add = sub.add_parser("add", help="Add one meme from a local path or HTTPS URL.")
     p_add.add_argument("source", help="Local image path or HTTPS image URL.")
     p_add.add_argument("--mood", required=True, help="Target mood folder (e.g. fixed).")
@@ -202,6 +206,13 @@ def main(argv: list[str] | None = None) -> int:
     """Execute the real meme fetch & import CLI."""
     parser = build_parser()
     args = parser.parse_args(argv)
+
+    if args.command == "classify":
+        from .vision import personal_dirs, run_worker
+        folders = args.dir or personal_dirs()
+        if any(not Path(d).expanduser().is_dir() for d in folders):
+            parser.error("Each --dir must be an existing directory")
+        return run_worker(folders, force=args.force)
 
     if args.command == "add":
         dest = Path(args.dest).expanduser() if args.dest else _default_dest()

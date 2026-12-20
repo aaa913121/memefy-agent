@@ -69,6 +69,7 @@ from memefy_agent.thumbnails import (
     DEFAULT_THUMB_TARGET_BYTES,
     create_thumbnail_derivative,
 )
+from memefy_agent.vision import apply_tags
 from memefy_agent.watch import write_latest_meme
 
 MAX_ORCA_HTML_BYTES = 512 * 1024
@@ -468,7 +469,7 @@ def _resolve_meme(
     )
 
     if src in ("local", "auto"):
-        local_memes = scan_meme_dirs(meme_dirs)
+        local_memes = apply_tags(scan_meme_dirs(meme_dirs), meme_dirs, schedule=meme_dirs is None)
         cache_scan_dirs: list[Path | str] = []
         if cache_dir is not None:
             cache_scan_dirs = [Path(cache_dir).expanduser()]
@@ -1295,7 +1296,7 @@ def main(argv: list[str] | None = None) -> int:
             return 0
         cache = [args.cache_dir or DEFAULT_CACHE_DIR] if args.cache_dir or not args.meme_dir else []
         pool = _local_rotation_pool(
-            scan_meme_dirs(args.meme_dir), scan_meme_dirs(cache), mood,
+            apply_tags(scan_meme_dirs(args.meme_dir), args.meme_dir), scan_meme_dirs(cache), mood,
             [] if args.no_catalog else load_preloaded_catalog(args.catalog_file),
         )
         print(json.dumps([m.alt for m in pool], ensure_ascii=False))

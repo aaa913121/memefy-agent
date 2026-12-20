@@ -96,7 +96,7 @@ export MEMEFY_MEME_DIR="$HOME/Pictures/My Memes"
 
 Replace the example path with your library root. The default folders and download cache remain available. The second command lists all matching candidates for `fixed` without advancing rotation.
 
-**How does matching work?** The picker reads folder names and filename tags. It does not infer emotions from image content.
+**How does matching work?** Scenario tags in folder names and filenames take priority. Enable local recognition below for untagged pictures.
 
 | Path inside your library | How it matches |
 |---|---|
@@ -107,6 +107,22 @@ Replace the example path with your library root. The default folders and downloa
 **For future sessions**, put the `export` line in `~/.zshrc` or `~/.bashrc`, then launch the agent from a new terminal. Desktop apps may not inherit shell variables. Set `MEMEFY_MEME_DIR` in the app’s agent launch environment or place selected images in `~/.memefy/memes/<mood>/`.
 
 **For a single run**, pass `--meme-dir` once per folder. This replaces the default search paths for that invocation. Add `--cache-dir "$HOME/.memefy/cache"` to include the download cache too. Only include images you are comfortable showing in chat.
+
+### Automatically classify untagged images
+
+After the standard installation on macOS or Linux, run these commands from the repository root. Use Python 3.10 or later. To select a version, use `PYTHON=python3.12 ./scripts/setup-vision.sh`.
+
+```bash
+./scripts/setup-vision.sh
+~/.local/bin/memefy-fetch classify
+```
+
+Setup downloads dependencies from PyPI and the [CLIP model](https://huggingface.co/Xenova/clip-vit-base-patch32) and tokenizer from Hugging Face. The isolated environment used about 345 MB on an Apple Silicon Mac. Classification runs locally without uploading, moving or renaming images.
+
+- `classify` reports sources and tags for `~/.memefy/memes/` and `MEMEFY_MEME_DIR`. Use `--dir "/path/to/memes"` for a one-time scan without changing folder settings.
+- Normal picks schedule background indexing for new and changed images. Subsequent picks use the results in `~/.memefy/vision/`. Set `MEMEFY_VISION=0` to disable background indexing and automatic tags during selection.
+- Results distinguish existing labels (`manual`), downloaded template matches (`template`), model guesses (`clip` or `clip-title`) and uncertain images (`review`, excluded from automatic scenarios). Override a guess with a scenario folder or filename tag. Run `classify --force` to rescan after updating reference images.
+- JPG, PNG, WebP, BMP and GIF are supported. Animated images use up to three frames. Sarcasm and captions may be misread. Only index folders you are comfortable showing in chat.
 
 ## Want more variety?
 

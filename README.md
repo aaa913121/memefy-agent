@@ -96,7 +96,7 @@ export MEMEFY_MEME_DIR="$HOME/Pictures/My Memes"
 
 把範例路徑換成你的圖庫根目錄。這個設定會保留預設圖庫和下載快取。第二行列出所有符合 `fixed` 的候選圖，不會消耗輪替次數。
 
-**圖片如何配對？** 工具讀取資料夾名稱和檔名標籤，不會看圖猜情緒。只要符合下列其中一種方式即可。
+**圖片如何配對？** 資料夾名稱和檔名中的情境標籤優先。沒有標籤的圖可用下方的本機辨識。
 
 | 圖庫內的相對路徑 | 配對方式 |
 |---|---|
@@ -107,6 +107,22 @@ export MEMEFY_MEME_DIR="$HOME/Pictures/My Memes"
 **長期使用**時，可把上面的 `export` 加進 `~/.zshrc` 或 `~/.bashrc`，再從新終端機啟動代理。從桌面開啟的 App 可能讀不到 shell 變數，請在該 App 的代理啟動環境設定 `MEMEFY_MEME_DIR`，或把選定的圖片放進 `~/.memefy/memes/<情境>/`。
 
 **只想單次使用指定圖庫**時，可重複傳入 `--meme-dir` 指定多個資料夾。這會取代該次的預設搜尋路徑。若也要用下載快取，請加上 `--cache-dir "$HOME/.memefy/cache"`。只加入你願意在聊天中顯示的圖片。
+
+### 自動分類未標記的圖片
+
+在 macOS 或 Linux 上先完成一般安裝，再從專案根目錄執行以下指令。需要 Python 3.10 以上，可用 `PYTHON=python3.12 ./scripts/setup-vision.sh` 選擇版本。
+
+```bash
+./scripts/setup-vision.sh
+~/.local/bin/memefy-fetch classify
+```
+
+第一次設定會從 PyPI 下載相依套件，從 Hugging Face 下載 [CLIP 模型](https://huggingface.co/Xenova/clip-vit-base-patch32) 和分詞資料。這套獨立環境在 Apple Silicon Mac 上約占 345 MB。辨識在本機執行，不會上傳圖片、搬移原檔或修改檔名。
+
+- `classify` 會掃描 `~/.memefy/memes/` 和 `MEMEFY_MEME_DIR`，顯示每張圖的來源與情境。用 `--dir "/path/to/memes"` 可單次指定資料夾。它不會替你永久設定路徑。
+- 正常選圖時，新增或變更的圖片會在背景分類，完成後下次選圖即可使用。索引存於 `~/.memefy/vision/`。設定 `MEMEFY_VISION=0` 可暫停選圖時的自動辨識與索引套用。
+- `manual` 表示沿用手動標籤，`template` 表示符合已下載的模板，`clip` 或 `clip-title` 表示模型推測，`review` 表示不確定，暫不加入自動情境。若分錯，放入正確情境資料夾或在檔名加上情境即可覆蓋。更新參考圖後，可用 `classify --force` 重算。
+- 支援 JPG、PNG、WebP、BMP 和 GIF，動圖最多抽三幀。辨識依畫面推測，可能誤解反諷或圖中文字。只選擇適合在聊天中展示的資料夾。
 
 ## 想讓圖片更多樣？
 

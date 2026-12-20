@@ -93,6 +93,11 @@ def _infer_tags(file_path: Path, category: str | None) -> tuple[str, ...]:
 
     if category:
         _add(category)
+    # Preserve multi-word preset names such as root_cause-01.jpg.
+    stem = file_path.stem.lower()
+    for name in BUILTIN_SCENARIOS:
+        if "_" in name and re.search(r"(?:^|[-_\s])" + re.escape(name) + r"(?:$|[-_\s])", stem):
+            _add(name)
     for part in _TOKEN_SPLIT_RE.split(file_path.stem):
         _add(part)
     return tuple(ordered)
