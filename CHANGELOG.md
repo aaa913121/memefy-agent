@@ -3,7 +3,7 @@
 ## 未發布
 
 - 內建圖庫新增 14 張網路梗圖（Giga Chad 系列、Yes Chad、Virgin vs Chad、Faker 系列、Wojak、Soyjak Pointing），來源為 Imgflip 空白模板，已掛到對應情境；重新產生圖庫時由 `EXTRA_IMGFLIP_TEMPLATES` 補入。圖庫共 356 張。
-- 新增選用的本機 CLIP 辨識與 `memefy-fetch classify`。支援背景增量分類、手動標籤優先和低信心圖片待確認。
+- `memefy-fetch classify` 預設提供一次性代理看圖分類，選圖只讀索引。原本的 CLIP 辨識改用 `--local` 明確啟動。
 
 - 自動情境由 15 種擴充至 31 種，另保留手動 `wildcard`。修正問候誤配、舊快取分類與同名模板重複問題。
 - 本機選圖新增 `--list-candidates`、`--agent-pick`、`--memory-pick`，可在同一情境內混合輪替、代理提名和個人偏好。

@@ -32,4 +32,4 @@ for name, expected in [
             sys.exit(f"Unexpected file contents for {name}")
         path.replace(target)
 PY
-echo "Local image classification enabled. Run ~/.local/bin/memefy-fetch classify to index existing files."
+echo "Optional model ready. Run ~/.local/bin/memefy-fetch classify --local to index existing files."

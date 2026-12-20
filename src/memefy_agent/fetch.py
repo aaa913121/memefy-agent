@@ -52,9 +52,15 @@ def build_parser() -> argparse.ArgumentParser:
     )
     sub = parser.add_subparsers(dest="command", required=True)
 
-    classify = sub.add_parser("classify", help="Index personal images locally without moving files.")
+    classify = sub.add_parser("classify", help="List untagged images for agent review or save assigned moods.")
     classify.add_argument("--dir", action="append", help="Folder to scan (repeatable).")
     classify.add_argument("--force", action="store_true", help="Reclassify previously indexed images.")
+
+    classify.add_argument("--set", dest="labels", action="append", default=[],
+                          help="Save ID=mood[,mood...] or ID=review. Repeat for a batch.")
+    classify.add_argument("--limit", type=int, default=12, help="Maximum images to list.")
+    classify.add_argument("--offset", type=int, default=0, help="Next page offset for --force listings.")
+    classify.add_argument("--local", action="store_true", help="Explicitly use the optional CLIP environment.")
 
     p_add = sub.add_parser("add", help="Add one meme from a local path or HTTPS URL.")
     p_add.add_argument("source", help="Local image path or HTTPS image URL.")
@@ -208,11 +214,22 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     if args.command == "classify":
-        from .vision import personal_dirs, run_worker
+        from .vision import agent_batch, personal_dirs, run_worker
         folders = args.dir or personal_dirs()
         if any(not Path(d).expanduser().is_dir() for d in folders):
             parser.error("Each --dir must be an existing directory")
-        return run_worker(folders, force=args.force)
+        if args.local:
+            if args.labels or args.offset:
+                parser.error("--local cannot be combined with --set or --offset")
+            return run_worker(folders, force=args.force)
+        if args.limit < 1:
+            parser.error("--limit must be positive")
+        try:
+            result = agent_batch(folders, labels=args.labels, force=args.force, limit=args.limit, offset=args.offset)
+        except (OSError, ValueError) as exc:
+            parser.error(str(exc))
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+        return 0
 
     if args.command == "add":
         dest = Path(args.dest).expanduser() if args.dest else _default_dest()

@@ -96,7 +96,7 @@ export MEMEFY_MEME_DIR="$HOME/Pictures/My Memes"
 
 把範例路徑換成你的圖庫根目錄。這個設定會保留預設圖庫和下載快取。第二行列出所有符合 `fixed` 的候選圖，不會消耗輪替次數。
 
-**圖片如何配對？** 資料夾名稱和檔名中的情境標籤優先。沒有標籤的圖可用下方的本機辨識。
+**圖片如何配對？** 資料夾名稱和檔名中的情境標籤優先。沒有標籤的圖可用下方的代理看圖分類。
 
 | 圖庫內的相對路徑 | 配對方式 |
 |---|---|
@@ -108,21 +108,19 @@ export MEMEFY_MEME_DIR="$HOME/Pictures/My Memes"
 
 **只想單次使用指定圖庫**時，可重複傳入 `--meme-dir` 指定多個資料夾。這會取代該次的預設搜尋路徑。若也要用下載快取，請加上 `--cache-dir "$HOME/.memefy/cache"`。只加入你願意在聊天中顯示的圖片。
 
-### 自動分類未標記的圖片
+### 讓代理看圖分類一次
 
-在 macOS 或 Linux 上先完成一般安裝，再從專案根目錄執行以下指令。需要 Python 3.10 以上，可用 `PYTHON=python3.12 ./scripts/setup-vision.sh` 選擇版本。
+在支援看圖和本機工具的代理裡說「請用 memefy-agent 幫我分類這個資料夾裡的迷因圖」，並指定路徑。**一般安裝就能用，無須下載額外模型。** 若使用雲端代理，圖片可能送往該代理的服務商處理，也可能使用模型額度。只選擇願意分享的圖片。
+
+代理逐批看圖，替每張圖選 1 至 3 個情境。手動標籤優先，無把握的圖片標成 `review`，不自動配對。分類索引存於 `~/.memefy/vision/tags-v1.json`，原圖不搬移。平常選圖只查索引。新增、修改或移動圖片後，再請代理分類一次，已處理且未變動的圖片會略過。
+
+以下指令只列出待看圖片，終端機本身不會判讀內容。預設讀取個人圖庫與 `MEMEFY_MEME_DIR`，指定 `--dir` 時請在寫入時也帶上同一路徑。要持續使用外部資料夾，請保留上面的環境變數設定。
 
 ```bash
-./scripts/setup-vision.sh
-~/.local/bin/memefy-fetch classify
+~/.local/bin/memefy-fetch classify --limit 12
 ```
 
-第一次設定會從 PyPI 下載相依套件，從 Hugging Face 下載 [CLIP 模型](https://huggingface.co/Xenova/clip-vit-base-patch32) 和分詞資料。這套獨立環境在 Apple Silicon Mac 上約占 345 MB。辨識在本機執行，不會上傳圖片、搬移原檔或修改檔名。
-
-- `classify` 會掃描 `~/.memefy/memes/` 和 `MEMEFY_MEME_DIR`，顯示每張圖的來源與情境。用 `--dir "/path/to/memes"` 可單次指定資料夾。它不會替你永久設定路徑。
-- 正常選圖時，新增或變更的圖片會在背景分類，完成後下次選圖即可使用。索引存於 `~/.memefy/vision/`。設定 `MEMEFY_VISION=0` 可暫停選圖時的自動辨識與索引套用。
-- `manual` 表示沿用手動標籤，`template` 表示符合已下載的模板，`clip` 或 `clip-title` 表示模型推測，`review` 表示不確定，暫不加入自動情境。若分錯，放入正確情境資料夾或在檔名加上情境即可覆蓋。更新參考圖後，可用 `classify --force` 重算。
-- 支援 JPG、PNG、WebP、BMP 和 GIF，動圖最多抽三幀。辨識依畫面推測，可能誤解反諷或圖中文字。只選擇適合在聊天中展示的資料夾。
+代理用 `classify --set "ID=fixed,relief"` 儲存結果，或用 `ID=review` 暫不配對。要重分舊圖可加 `--force`。如果圖片不能交給雲端代理，可手動標記，或自行安裝選配的本機 CLIP 模型（`./scripts/setup-vision.sh`，Python 3.10+，約 345 MiB），再執行 `~/.local/bin/memefy-fetch classify --local`。舊版分類索引仍然有效。設 `MEMEFY_VISION=0` 可停用選圖時的索引套用。
 
 ## 想讓圖片更多樣？
 

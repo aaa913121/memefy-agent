@@ -68,13 +68,11 @@ def run_worker(folders, *, background=False, force=False):
     return subprocess.run(cmd).returncode
 
 
-def apply_tags(items, folders=None, *, schedule=False):
+def apply_tags(items):
     if os.environ.get("MEMEFY_VISION") == "0" or not ROOT.is_dir():
         return items
-    roots = [Path(d).expanduser().resolve() for d in (personal_dirs() if folders is None else folders)]
     scenarios = load_scenarios()
     data = read_index()
-    pending = False
     output = []
     for item in items:
         if eligible(item, scenarios):
@@ -82,19 +80,12 @@ def apply_tags(items, folders=None, *, schedule=False):
                 record = data.get(fingerprint(item.path))
             except OSError:
                 record = {}
-            if record is None:
-                pending |= any(root in Path(item.path).parents for root in roots)
-            elif isinstance(record, dict):
+            if isinstance(record, dict):
                 tags = [t for t in record.get("tags", []) if t in scenarios and scenarios[t].enabled]
                 if tags:
                     item = replace(item, tags=(*item.tags, *tags),
                                    alt=f"[迷因圖：{Path(item.path).stem} ({', '.join(tags)})]")
         output.append(item)
-    if schedule and pending and (ROOT / "tokenizer.json").is_file():
-        try:
-            run_worker([str(r) for r in roots], background=True)
-        except OSError:
-            pass
     return output
 
 
@@ -140,3 +131,46 @@ def worker(folders, force, background):
             save_index(data)
         if not background:
             print(json.dumps({"processed": changed, "images": results}, ensure_ascii=False, indent=2))
+
+
+def agent_batch(folders, *, labels=(), force=False, limit=12, offset=0):
+    """Return a bounded queue, or atomically save labels for the viewed images."""
+    import fcntl
+    scenarios = load_scenarios()
+    if offset < 0 or (offset and (not force or labels)):
+        raise ValueError("Use a nonnegative offset only when listing with --force")
+    allowed = {name for name, spec in scenarios.items() if spec.enabled and name != "wildcard"}
+    updates = {}
+    for label in labels:
+        key, sep, value = label.partition("=")
+        tags = [] if value == "review" else list(dict.fromkeys(value.split(",")))
+        if not sep or key in updates or len(tags) > 3 or not set(tags) <= allowed:
+            raise ValueError("Use one ID=mood[,mood...] per image (up to three enabled moods), or ID=review")
+        updates[key] = {"tags": tags, "source": "agent" if tags else "review"}
+
+    ROOT.mkdir(mode=0o700, parents=True, exist_ok=True)
+    with (ROOT / "lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        data = read_index()
+        if INDEX.exists() and not data and updates and json.loads(INDEX.read_text()) != {}:
+            raise ValueError("Invalid index; no changes saved")
+        pending = {}
+        for item in scan_meme_dirs(folders):
+            if not eligible(item, scenarios):
+                continue
+            key = fingerprint(item.path)
+            if not force and isinstance(data.get(key), dict) and data[key].get("source") != "error":
+                continue
+            pending[key] = item.path
+        if updates:
+            if not updates.keys() <= pending.keys():
+                raise ValueError("Stale or already classified ID. Rescan the same folder before saving.")
+            data.update(updates)
+            save_index(data)
+            return {"saved": len(updates), "remaining": len(pending) - len(updates)}
+        page = list(pending.items())[offset:offset + limit]
+        return {
+            "pending": max(0, len(pending) - offset),
+            "next_offset": offset + limit if force and offset + limit < len(pending) else None,
+            "images": [{"id": k, "file": v} for k, v in page],
+        }
