@@ -29,6 +29,24 @@ cd memefy-agent
 | 略過代理指示檔，保留現有設定 | `./scripts/install.sh --no-agent-rules` |
 | 移除工具連結和安裝器管理的規則，保留個人圖庫 | `./scripts/uninstall.sh` |
 
+## 如何更新
+
+用 `./scripts/install.sh` 安裝後，**一般更新只需在原本的專案資料夾執行一次**：
+
+```bash
+git pull --ff-only
+```
+
+安裝器用符號連結把全域 Skill 和指令指向這份原始碼。如果你已經用 Git 圖形介面更新，或直接在這份原始碼上開發，就不用再執行上述指令。即使尚未提交或推送，本機修改也會生效。
+
+| 更新內容 | 何時生效 |
+|---|---|
+| 選圖程式、情境、權重或內建目錄 | 下次執行指令時。已在執行的 `memefy-wrap` 或 `memefy-watch` 請重新啟動。更新目錄不會自動下載新圖。 |
+| `SKILL.md` | 代理下次讀取時。開新對話可避免沿用舊指示。 |
+| 安裝器管理的全域指示、新增的工具連結或新代理 | 在專案根目錄重跑 `./scripts/install.sh`，再開新對話。 |
+
+如果移動或重新命名了專案資料夾，請在新位置重跑安裝器來修復連結。單獨用 `pipx install .` 安裝的 CLI 有獨立環境，請在更新原始碼後執行 `pipx install --force .` 重新安裝。
+
 ## 哪些代理會自動貼圖？
 
 安裝器支援以下七種代理的預設使用者目錄。只複製 `SKILL.md` 或執行 `pipx install .` 不會加入自動觸發規則。
@@ -66,6 +84,29 @@ cd memefy-agent
 `./scripts/install.sh --wrap-cli` 會在 shell 設定檔加入實驗性的 `agy` 包裝函式。重開 iTerm2、Kitty 或 WezTerm，在 tmux 外使用。畫面重繪可能短暫閃爍，舊圖捲出視窗後可能變回文字標籤。預設安裝不修改 shell 設定。詳見[相容性指南](docs/INSTALL.md)。
 
 </details>
+
+## 沿用自己的迷因資料夾
+
+已有圖庫的話，可以讓代理直接讀取原資料夾，無須搬移或複製。假設圖庫位於 `~/Pictures/My Memes`，先在終端機試用：
+
+```bash
+export MEMEFY_MEME_DIR="$HOME/Pictures/My Memes"
+~/.local/bin/memefy-ender --mood fixed --list-candidates
+```
+
+把範例路徑換成你的圖庫根目錄。這個設定會保留預設圖庫和下載快取。第二行列出所有符合 `fixed` 的候選圖，不會消耗輪替次數。
+
+**圖片如何配對？** 工具讀取資料夾名稱和檔名標籤，不會看圖猜情緒。只要符合下列其中一種方式即可。
+
+| 圖庫內的相對路徑 | 配對方式 |
+|---|---|
+| `fixed/貓咪拍手.gif` | 依子資料夾配對修復成功 |
+| `laugh-cat.jpg` | 依檔名中的 `laugh` 配對笑場 |
+| `cats/IMG_1234.png` | 可用 `--mood cats` 手動選取。若想在修好時使用，可改名為 `cats/fixed-1234.png` |
+
+**長期使用**時，可把上面的 `export` 加進 `~/.zshrc` 或 `~/.bashrc`，再從新終端機啟動代理。從桌面開啟的 App 可能讀不到 shell 變數，請在該 App 的代理啟動環境設定 `MEMEFY_MEME_DIR`，或把選定的圖片放進 `~/.memefy/memes/<情境>/`。
+
+**只想單次使用指定圖庫**時，可重複傳入 `--meme-dir` 指定多個資料夾。這會取代該次的預設搜尋路徑。若也要用下載快取，請加上 `--cache-dir "$HOME/.memefy/cache"`。只加入你願意在聊天中顯示的圖片。
 
 ## 想讓圖片更多樣？
 

@@ -29,6 +29,24 @@ The installer adds instructions to the agent profiles it finds. If your local li
 | Leave agent instructions untouched | `./scripts/install.sh --no-agent-rules` |
 | Remove links and managed rules while keeping personal images | `./scripts/uninstall.sh` |
 
+## How to update
+
+If you installed with `./scripts/install.sh`, **run this command in your original clone for routine updates**:
+
+```bash
+git pull --ff-only
+```
+
+The installer links the global skill and commands to that working directory. Skip the pull if you already updated through a Git app or edited the files yourself. Local changes take effect even before you commit or push.
+
+| What changed | When it takes effect |
+|---|---|
+| Picker code, scenarios, weights or built-in catalog | On the next command invocation. Restart any running `memefy-wrap` or `memefy-watch` processes. Updating the catalog does not download new images. |
+| `SKILL.md` | When the agent next reads the skill. Start a new chat to avoid using cached instructions. |
+| Installer-managed instructions, new command links or a newly installed agent | Rerun `./scripts/install.sh` from the repository root, then open a new chat. |
+
+If you move or rename the repository, rerun the installer from its new location to repair the links. A standalone `pipx install .` uses a separate environment. After updating the source, run `pipx install --force .` to reinstall that CLI.
+
 ## Which agents get automatic replies?
 
 The installer checks the default user directories for these seven agents. Copying `SKILL.md` or running `pipx install .` alone leaves agent instructions untouched.
@@ -66,6 +84,29 @@ Run this local check in a terminal. Expect Markdown text containing an image pat
 `./scripts/install.sh --wrap-cli` adds an experimental `agy` wrapper to your shell startup file. Reopen iTerm2, Kitty or WezTerm and run outside tmux. Redraws may flicker and older images can revert to text tags in scrollback. The default installer leaves shell startup files alone. See the [compatibility guide](docs/INSTALL.en.md).
 
 </details>
+
+## Use your existing meme folder
+
+Point the agent at your collection without moving or copying files. For example, try this in a terminal if your library lives in `~/Pictures/My Memes`:
+
+```bash
+export MEMEFY_MEME_DIR="$HOME/Pictures/My Memes"
+~/.local/bin/memefy-ender --mood fixed --list-candidates
+```
+
+Replace the example path with your library root. The default folders and download cache remain available. The second command lists all matching candidates for `fixed` without advancing rotation.
+
+**How does matching work?** The picker reads folder names and filename tags. It does not infer emotions from image content.
+
+| Path inside your library | How it matches |
+|---|---|
+| `fixed/clapping-cat.gif` | The subfolder matches a successful fix. |
+| `laugh-cat.jpg` | The filename tag matches `laugh`. |
+| `cats/IMG_1234.png` | Use `--mood cats` manually. Rename it to `cats/fixed-1234.png` to include it after a fix. |
+
+**For future sessions**, put the `export` line in `~/.zshrc` or `~/.bashrc`, then launch the agent from a new terminal. Desktop apps may not inherit shell variables. Set `MEMEFY_MEME_DIR` in the app’s agent launch environment or place selected images in `~/.memefy/memes/<mood>/`.
+
+**For a single run**, pass `--meme-dir` once per folder. This replaces the default search paths for that invocation. Add `--cache-dir "$HOME/.memefy/cache"` to include the download cache too. Only include images you are comfortable showing in chat.
 
 ## Want more variety?
 
