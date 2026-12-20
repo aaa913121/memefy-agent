@@ -37,7 +37,17 @@ _ANSI_TOKEN_RE = re.compile(
 _TRAILING_RESET_RE = re.compile(
     r"(?:\x1b\[[0-?]*[ -/]*m|\x1b\]8;;[^\x07\x1b]*(?:\x07|\x1b\\))+"
 )
-_IMAGE_EXT_RE = r"\.(?:png|jpe?g|gif|webp|avif|bmp|svg)"
+# A soft wrap at the terminal edge can split the extension itself
+# (e.g. "fix_passed.pn\ng"), so allow a line break between its characters.
+_SOFT_WRAP_RE = r"(?:\r?\n[ \t]*)?"
+_IMAGE_EXT_RE = (
+    r"\." + _SOFT_WRAP_RE + r"(?:"
+    + "|".join(
+        _SOFT_WRAP_RE.join(ext)
+        for ext in ("png", "jpeg", "jpg", "gif", "webp", "avif", "bmp", "svg")
+    )
+    + r")"
+)
 _IMAGE_LINE_RE = re.compile(
     rf"🖼\ufe0f?\s*Image:[\s\S]{{0,240}}?→\s*(/[\s\S]{{1,400}}?{_IMAGE_EXT_RE})(?=\s|$|[\"'`)\]])",
     re.IGNORECASE,

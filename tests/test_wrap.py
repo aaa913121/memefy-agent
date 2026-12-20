@@ -30,7 +30,21 @@ from memefy_agent.wrap import (
 
 class WrapTests(unittest.TestCase):
     def setUp(self) -> None:
-        self.sample_png = ROOT / "assets" / "stickers" / "fix_passed.png"
+        # Copy stickers to a short temp path: marker lines embed the full
+        # path, so a long checkout path wraps them at the test terminal
+        # widths and shifts rows / splits the extension, making results
+        # depend on where the repo lives.
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        tmp = Path(self._tmp.name)
+        self.sample_png = tmp / "fix_passed.png"
+        self.sample_png.write_bytes(
+            (ROOT / "assets" / "stickers" / "fix_passed.png").read_bytes()
+        )
+        self.second_png = tmp / "test_failed.png"
+        self.second_png.write_bytes(
+            (ROOT / "assets" / "stickers" / "test_failed.png").read_bytes()
+        )
 
     def test_extract_image_path_from_text_handles_ansi_and_missing(self) -> None:
         plain = f"Done!\n🖼 Image: fix_passed → {self.sample_png}\n"
@@ -404,7 +418,7 @@ class WrapTests(unittest.TestCase):
 
     def test_terminal_screen_deduplicates_ink_redraw_and_allows_new_image(self) -> None:
         first_path = str(self.sample_png)
-        second_path = str(ROOT / "assets" / "stickers" / "test_failed.png")
+        second_path = str(self.second_png)
         screen = TerminalScreen(rows=24, cols=80)
         replaced: set[str] = set()
 
@@ -477,7 +491,7 @@ class WrapTests(unittest.TestCase):
 
     def test_terminal_screen_apply_inline_replacement_syncs_rows_and_scroll(self) -> None:
         first_path = str(self.sample_png)
-        second_path = str(ROOT / "assets" / "stickers" / "test_failed.png")
+        second_path = str(self.second_png)
         screen = TerminalScreen(rows=24, cols=140)
         screen.feed(
             (
@@ -896,18 +910,41 @@ class WrapTests(unittest.TestCase):
     ) -> None:
         # 20-row screen, marker at row 13, 3 prompt rows below (rows 14..16):
         # available_rows = 4, but readable floor keeps height at 5 instead of 1-row postage stamp.
-        screen = TerminalScreen(rows=20, cols=100)
-        lines = ["TOP-HEADER"] + [f"line {i}" for i in range(1, 13)]
-        lines.append(f"  \U0001f5bc Image: [demo] → {self.sample_png}")
-        lines.extend(["───", "> ", "───"])
-        screen.feed("\r\n".join(lines).encode("utf-8"))
-        self.assertEqual(screen.cur_row, 16)
-        patch = build_screen_inline_replacement(
-            screen, renderer="iterm2", width_cells=18, height_cells=8, lock_height=False
+        # Use a short temp path so the marker fits in 100 cols regardless of
+        # where the repo is checked out (a long ROOT path wraps the marker
+        # onto an extra row and shifts cur_row).
+        with tempfile.TemporaryDirectory() as tmp:
+            short_png = Path(tmp) / "a.png"
+            short_png.write_bytes(self.sample_png.read_bytes())
+            screen = TerminalScreen(rows=20, cols=100)
+            lines = ["TOP-HEADER"] + [f"line {i}" for i in range(1, 13)]
+            lines.append(f"  \U0001f5bc Image: [demo] → {short_png}")
+            lines.extend(["───", "> ", "───"])
+            screen.feed("\r\n".join(lines).encode("utf-8"))
+            self.assertEqual(screen.cur_row, 16)
+            patch = build_screen_inline_replacement(
+                screen, renderer="iterm2", width_cells=18, height_cells=8, lock_height=False
+            )
+            self.assertIsNotNone(patch)
+            assert patch is not None
+            self.assertIn(b"height=5;preserveAspectRatio=1:", patch)
+
+    def test_image_path_extension_split_by_soft_wrap(self) -> None:
+        # Terminal-edge wrap can split the extension itself ("fix_passed.pn\ng").
+        full_path = str(self.sample_png)
+        split = full_path[:-1] + "\n" + full_path[-1]
+        text = f"🖼 Image: [demo] → {split}\n"
+        self.assertEqual(extract_image_path_from_text(text), full_path)
+
+        screen = TerminalScreen(rows=24, cols=80)
+        screen.feed(
+            (
+                "Reply 1\r\n"
+                f"🖼 Image: [迷因圖：first (fixed)] → {full_path}\r\n"
+                "> \r\n"
+            ).encode("utf-8")
         )
-        self.assertIsNotNone(patch)
-        assert patch is not None
-        self.assertIn(b"height=5;preserveAspectRatio=1:", patch)
+        self.assertEqual(screen.visible_image_paths(), {full_path})
 
     def test_terminal_screen_mood_tag_passes_distinct_anchor_per_message(
         self,
