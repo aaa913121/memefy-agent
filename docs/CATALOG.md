@@ -2,61 +2,61 @@
 
 [English summary at the end](#english) ｜ 這份清單由 `scripts/build_catalog_gallery.py` 依 [`preloaded_catalog.json`](../src/memefy_agent/data/preloaded_catalog.json) 自動產生，請勿手動編輯。
 
-共 **342** 筆，來源：Imgflip、Memegen.link。圖片**不在這個倉庫裡**：下面的縮圖直接連到原站，點圖會開啟來源頁。網址可能失效而顯示破圖，也可能有不同網址指向同一張圖。要下載到本機請執行 `memefy-fetch preload --download --all`。
+共 **356** 筆，來源：Imgflip、Memegen.link。圖片**不在這個倉庫裡**：下面的縮圖直接連到原站，點圖會開啟來源頁。網址可能失效而顯示破圖，也可能有不同網址指向同一張圖。要下載到本機請執行 `memefy-fetch preload --download --all`。
 
 > Preloaded URLs point to public reaction meme templates from Imgflip and Memegen.link. Original copyrights belong to their respective creators; source attribution is always preserved and displayed on emission.
 
 ## 目錄
 
-- [broken](#broken)（13）
-- [choice](#choice)（13）
+- [broken](#broken)（15）
+- [choice](#choice)（14）
 - [chat](#chat)（11）
 - [thinking](#thinking)（11）
+- [confused](#confused)（10）
 - [waiting](#waiting)（10）
-- [confused](#confused)（9）
+- [fixed](#fixed)（9）
 - [greeting](#greeting)（9）
+- [refactor_done](#refactor_done)（8）
 - [awkward](#awkward)（7）
 - [docs_done](#docs_done)（7）
 - [explain](#explain)（7）
 - [facepalm](#facepalm)（7）
 - [laugh](#laugh)（7）
 - [merge_conflict](#merge_conflict)（7）
-- [refactor_done](#refactor_done)（7）
+- [retry](#retry)（7）
 - [skeptical](#skeptical)（7）
 - [surprised](#surprised)（7）
 - [workaround](#workaround)（7）
-- [fixed](#fixed)（6）
 - [flaky_test](#flaky_test)（6）
-- [retry](#retry)（6）
+- [insight](#insight)（6）
+- [exhausted](#exhausted)（5）
 - [farewell](#farewell)（5）
-- [insight](#insight)（5）
+- [regression](#regression)（5）
 - [root_cause](#root_cause)（5）
+- [shipped](#shipped)（5）
 - [claimed](#claimed)（4）
-- [exhausted](#exhausted)（4）
-- [regression](#regression)（4）
 - [relief](#relief)（4）
-- [shipped](#shipped)（3）
 - [thanks](#thanks)（3）
 - [wildcard](#wildcard)（141）
 
 ## broken
 
-13 筆，依人氣排序。
+15 筆，依人氣排序。
 
 <table>
 <tr><td align="center" valign="top"><a href="https://imgflip.com/memetemplate/97984"><img src="https://i.imgflip.com/23ls.jpg" width="150" alt="Disaster Girl" loading="lazy"></a><br><sub><b>Disaster Girl</b><br>Imgflip</sub></td><td align="center" valign="top"><a href="https://imgflip.com/memetemplate/55311130"><img src="https://i.imgflip.com/wxica.jpg" width="150" alt="This Is Fine" loading="lazy"></a><br><sub><b>This Is Fine</b><br>Imgflip</sub></td><td align="center" valign="top"><a href="https://imgflip.com/memetemplate/27813981"><img src="https://i.imgflip.com/gk5el.jpg" width="150" alt="Hide the Pain Harold" loading="lazy"></a><br><sub><b>Hide the Pain Harold</b><br>Imgflip</sub><br><sub>awkward · exhausted</sub></td><td align="center" valign="top"><a href="https://imgflip.com/memetemplate/119215120"><img src="https://i.imgflip.com/1yz6z4.jpg" width="150" alt="Types of Headaches meme" loading="lazy"></a><br><sub><b>Types of Headaches meme</b><br>Imgflip</sub><br><sub>exhausted</sub></td><td align="center" valign="top"><a href="https://imgflip.com/memetemplate/61585"><img src="https://i.imgflip.com/1bip.jpg" width="150" alt="Bad Luck Brian" loading="lazy"></a><br><sub><b>Bad Luck Brian</b><br>Imgflip</sub><br><sub>flaky_test</sub></td></tr>
 <tr><td align="center" valign="top"><a href="https://imgflip.com/memetemplate/226297822"><img src="https://i.imgflip.com/3qqcim.png" width="150" alt="Panik Kalm Panik" loading="lazy"></a><br><sub><b>Panik Kalm Panik</b><br>Imgflip</sub><br><sub>flaky_test</sub></td><td align="center" valign="top"><a href="https://knowyourmeme.com/memes/bad-luck-brian"><img src="https://api.memegen.link/images/blb.jpg" width="150" alt="Bad Luck Brian" loading="lazy"></a><br><sub><b>Bad Luck Brian</b><br>Memegen.link</sub><br><sub>flaky_test</sub></td><td align="center" valign="top"><a href="https://imgflip.com/memetemplate/147061602/Crying-Puddle-Meme"><img src="https://api.memegen.link/images/cryingfloor.jpg" width="150" alt="Crying on Floor" loading="lazy"></a><br><sub><b>Crying on Floor</b><br>Memegen.link</sub><br><sub>exhausted</sub></td><td align="center" valign="top"><a href="https://knowyourmeme.com/memes/disaster-girl"><img src="https://api.memegen.link/images/disastergirl.jpg" width="150" alt="Disaster Girl" loading="lazy"></a><br><sub><b>Disaster Girl</b><br>Memegen.link</sub></td><td align="center" valign="top"><a href="https://gunshowcomic.com/648"><img src="https://api.memegen.link/images/fine.jpg" width="150" alt="This is Fine" loading="lazy"></a><br><sub><b>This is Fine</b><br>Memegen.link</sub></td></tr>
-<tr><td align="center" valign="top"><a href="https://knowyourmeme.com/memes/and-its-gone"><img src="https://api.memegen.link/images/gone.jpg" width="150" alt="And It&#x27;s Gone" loading="lazy"></a><br><sub><b>And It&#x27;s Gone</b><br>Memegen.link</sub><br><sub>regression</sub></td><td align="center" valign="top"><a href="https://www.youtube.com/watch?v=31g0YE61PLQ"><img src="https://api.memegen.link/images/michael-scott.jpg" width="150" alt="Michael Scott No God No" loading="lazy"></a><br><sub><b>Michael Scott No God No</b><br>Memegen.link</sub><br><sub>regression</sub></td><td align="center" valign="top"><a href="https://knowyourmeme.com/memes/panik-kalm"><img src="https://api.memegen.link/images/panik-kalm-panik.jpg" width="150" alt="Panik Kalm Panik" loading="lazy"></a><br><sub><b>Panik Kalm Panik</b><br>Memegen.link</sub><br><sub>flaky_test</sub></td><td></td><td></td></tr>
+<tr><td align="center" valign="top"><a href="https://knowyourmeme.com/memes/and-its-gone"><img src="https://api.memegen.link/images/gone.jpg" width="150" alt="And It&#x27;s Gone" loading="lazy"></a><br><sub><b>And It&#x27;s Gone</b><br>Memegen.link</sub><br><sub>regression</sub></td><td align="center" valign="top"><a href="https://www.youtube.com/watch?v=31g0YE61PLQ"><img src="https://api.memegen.link/images/michael-scott.jpg" width="150" alt="Michael Scott No God No" loading="lazy"></a><br><sub><b>Michael Scott No God No</b><br>Memegen.link</sub><br><sub>regression</sub></td><td align="center" valign="top"><a href="https://knowyourmeme.com/memes/panik-kalm"><img src="https://api.memegen.link/images/panik-kalm-panik.jpg" width="150" alt="Panik Kalm Panik" loading="lazy"></a><br><sub><b>Panik Kalm Panik</b><br>Memegen.link</sub><br><sub>flaky_test</sub></td><td align="center" valign="top"><a href="https://imgflip.com/memetemplate/118898153"><img src="https://i.imgflip.com/1yseeh.jpg" width="150" alt="Faker Cry" loading="lazy"></a><br><sub><b>Faker Cry</b><br>Imgflip</sub><br><sub>exhausted</sub></td><td align="center" valign="top"><a href="https://imgflip.com/memetemplate/194187074"><img src="https://i.imgflip.com/37m3pe.jpg" width="150" alt="Crying Inside Wojak" loading="lazy"></a><br><sub><b>Crying Inside Wojak</b><br>Imgflip</sub><br><sub>flaky_test</sub></td></tr>
 </table>
 
 ## choice
 
-13 筆，依人氣排序。
+14 筆，依人氣排序。
 
 <table>
 <tr><td align="center" valign="top"><a href="https://imgflip.com/memetemplate/181913649"><img src="https://i.imgflip.com/30b1gx.jpg" width="150" alt="Drake Hotline Bling" loading="lazy"></a><br><sub><b>Drake Hotline Bling</b><br>Imgflip</sub></td><td align="center" valign="top"><a href="https://imgflip.com/memetemplate/87743020"><img src="https://i.imgflip.com/1g8my4.jpg" width="150" alt="Two Buttons" loading="lazy"></a><br><sub><b>Two Buttons</b><br>Imgflip</sub></td><td align="center" valign="top"><a href="https://imgflip.com/memetemplate/217743513"><img src="https://i.imgflip.com/3lmzyx.jpg" width="150" alt="UNO Draw 25 Cards" loading="lazy"></a><br><sub><b>UNO Draw 25 Cards</b><br>Imgflip</sub></td><td align="center" valign="top"><a href="https://imgflip.com/memetemplate/309868304"><img src="https://i.imgflip.com/54hjww.jpg" width="150" alt="Trade Offer" loading="lazy"></a><br><sub><b>Trade Offer</b><br>Imgflip</sub></td><td align="center" valign="top"><a href="https://imgflip.com/memetemplate/129315248"><img src="https://i.imgflip.com/24zoa8.jpg" width="150" alt="No - Yes" loading="lazy"></a><br><sub><b>No - Yes</b><br>Imgflip</sub></td></tr>
 <tr><td align="center" valign="top"><a href="https://imgflip.com/memetemplate/309668311"><img src="https://i.imgflip.com/54d9lj.png" width="150" alt="Two Paths" loading="lazy"></a><br><sub><b>Two Paths</b><br>Imgflip</sub></td><td align="center" valign="top"><a href="https://imgflip.com/memetemplate/91998305"><img src="https://i.imgflip.com/1iruch.jpg" width="150" alt="Drake Blank" loading="lazy"></a><br><sub><b>Drake Blank</b><br>Imgflip</sub></td><td align="center" valign="top"><a href="https://knowyourmeme.com/memes/why-not-both-why-dont-we-have-both"><img src="https://api.memegen.link/images/both.jpg" width="150" alt="Why Not Both?" loading="lazy"></a><br><sub><b>Why Not Both?</b><br>Memegen.link</sub></td><td align="center" valign="top"><a href="https://knowyourmeme.com/memes/drakeposting"><img src="https://api.memegen.link/images/drake.jpg" width="150" alt="Drakeposting" loading="lazy"></a><br><sub><b>Drakeposting</b><br>Memegen.link</sub></td><td align="center" valign="top"><a href="https://knowyourmeme.com/memes/daily-struggle-two-buttons"><img src="https://api.memegen.link/images/ds.jpg" width="150" alt="Daily Struggle" loading="lazy"></a><br><sub><b>Daily Struggle</b><br>Memegen.link</sub></td></tr>
-<tr><td align="center" valign="top"><a href="https://knowyourmeme.com/memes/trade-offer"><img src="https://api.memegen.link/images/trade.jpg" width="150" alt="Trade Offer" loading="lazy"></a><br><sub><b>Trade Offer</b><br>Memegen.link</sub></td><td align="center" valign="top"><a href="https://knowyourmeme.com/memes/dramatic-crossroads"><img src="https://api.memegen.link/images/two-paths.jpg" width="150" alt="Two Paths" loading="lazy"></a><br><sub><b>Two Paths</b><br>Memegen.link</sub></td><td align="center" valign="top"><a href="https://knowyourmeme.com/memes/who-would-win"><img src="https://api.memegen.link/images/who-would-win.jpg" width="150" alt="Who Would Win?" loading="lazy"></a><br><sub><b>Who Would Win?</b><br>Memegen.link</sub></td><td></td><td></td></tr>
+<tr><td align="center" valign="top"><a href="https://knowyourmeme.com/memes/trade-offer"><img src="https://api.memegen.link/images/trade.jpg" width="150" alt="Trade Offer" loading="lazy"></a><br><sub><b>Trade Offer</b><br>Memegen.link</sub></td><td align="center" valign="top"><a href="https://knowyourmeme.com/memes/dramatic-crossroads"><img src="https://api.memegen.link/images/two-paths.jpg" width="150" alt="Two Paths" loading="lazy"></a><br><sub><b>Two Paths</b><br>Memegen.link</sub></td><td align="center" valign="top"><a href="https://knowyourmeme.com/memes/who-would-win"><img src="https://api.memegen.link/images/who-would-win.jpg" width="150" alt="Who Would Win?" loading="lazy"></a><br><sub><b>Who Would Win?</b><br>Memegen.link</sub></td><td align="center" valign="top"><a href="https://imgflip.com/memetemplate/139370401"><img src="https://i.imgflip.com/2az6w1.jpg" width="150" alt="Virgin vs Chad" loading="lazy"></a><br><sub><b>Virgin vs Chad</b><br>Imgflip</sub><br><sub>refactor_done</sub></td><td></td></tr>
 </table>
 
 ## chat
@@ -79,6 +79,15 @@
 <tr><td align="center" valign="top"><a href="https://knowyourmeme.com/memes/yoda"><img src="https://api.memegen.link/images/yoda.jpg" width="150" alt="Star Wars Yoda" loading="lazy"></a><br><sub><b>Star Wars Yoda</b><br>Memegen.link</sub><br><sub>explain</sub></td><td></td><td></td><td></td><td></td></tr>
 </table>
 
+## confused
+
+10 筆，依人氣排序。
+
+<table>
+<tr><td align="center" valign="top"><a href="https://imgflip.com/memetemplate/100777631"><img src="https://i.imgflip.com/1o00in.jpg" width="150" alt="Is This A Pigeon" loading="lazy"></a><br><sub><b>Is This A Pigeon</b><br>Imgflip</sub></td><td align="center" valign="top"><a href="https://imgflip.com/memetemplate/177682295"><img src="https://i.imgflip.com/2xscjb.png" width="150" alt="You Guys are Getting Paid" loading="lazy"></a><br><sub><b>You Guys are Getting Paid</b><br>Imgflip</sub><br><sub>surprised</sub></td><td align="center" valign="top"><a href="https://imgflip.com/memetemplate/142009471"><img src="https://i.imgflip.com/2cjr7j.jpg" width="150" alt="is this butterfly" loading="lazy"></a><br><sub><b>is this butterfly</b><br>Imgflip</sub></td><td align="center" valign="top"><a href="https://knowyourmeme.com/memes/i-feel-like-i-m-taking-crazy-pills"><img src="https://api.memegen.link/images/crazypills.jpg" width="150" alt="I Feel Like I&#x27;m Taking Crazy Pills" loading="lazy"></a><br><sub><b>I Feel Like I&#x27;m Taking Crazy Pills</b><br>Memegen.link</sub></td><td align="center" valign="top"><a href="https://knowyourmeme.com/memes/confused-gandalf"><img src="https://api.memegen.link/images/gandalf.jpg" width="150" alt="Confused Gandalf" loading="lazy"></a><br><sub><b>Confused Gandalf</b><br>Memegen.link</sub></td></tr>
+<tr><td align="center" valign="top"><a href="https://knowyourmeme.com/memes/kramer-whats-going-on-in-there"><img src="https://api.memegen.link/images/kramer.jpg" width="150" alt="Kramer, What&#x27;s Going On In There?" loading="lazy"></a><br><sub><b>Kramer, What&#x27;s Going On In There?</b><br>Memegen.link</sub><br><sub>investigating</sub></td><td align="center" valign="top"><a href="https://knowyourmeme.com/photos/1712302-you-guys-are-getting-paid"><img src="https://api.memegen.link/images/millers.jpg" width="150" alt="You Guys Are Getting Paid?" loading="lazy"></a><br><sub><b>You Guys Are Getting Paid?</b><br>Memegen.link</sub><br><sub>surprised</sub></td><td align="center" valign="top"><a href="https://knowyourmeme.com/memes/what-the-hell-is-this"><img src="https://api.memegen.link/images/noah.jpg" width="150" alt="What the Hell is This?" loading="lazy"></a><br><sub><b>What the Hell is This?</b><br>Memegen.link</sub></td><td align="center" valign="top"><a href="https://knowyourmeme.com/memes/is-this-a-pigeon"><img src="https://api.memegen.link/images/pigeon.jpg" width="150" alt="Is This a Pigeon?" loading="lazy"></a><br><sub><b>Is This a Pigeon?</b><br>Memegen.link</sub></td><td align="center" valign="top"><a href="https://imgflip.com/memetemplate/322540291"><img src="https://i.imgflip.com/5c15oj.png" width="150" alt="Soyjak Pointing" loading="lazy"></a><br><sub><b>Soyjak Pointing</b><br>Imgflip</sub><br><sub>skeptical</sub></td></tr>
+</table>
+
 ## waiting
 
 10 筆，依人氣排序。
@@ -88,13 +97,13 @@
 <tr><td align="center" valign="top"><a href="https://knowyourmeme.com/memes/cmon-do-something"><img src="https://api.memegen.link/images/cmon.jpg" width="150" alt="C&#x27;mon, Do Something" loading="lazy"></a><br><sub><b>C&#x27;mon, Do Something</b><br>Memegen.link</sub></td><td align="center" valign="top"><a href="https://knowyourmeme.com/memes/pablo-escobar-waiting"><img src="https://api.memegen.link/images/pablo.jpg" width="150" alt="Sad Pablo Escobar" loading="lazy"></a><br><sub><b>Sad Pablo Escobar</b><br>Memegen.link</sub><br><sub>exhausted</sub></td><td align="center" valign="top"><a href="https://knowyourmeme.com/memes/squidward-looking-out-the-window"><img src="https://api.memegen.link/images/squidward.jpg" width="150" alt="Squidward Looking Out the Window" loading="lazy"></a><br><sub><b>Squidward Looking Out the Window</b><br>Memegen.link</sub></td><td align="center" valign="top"><a href="https://knowyourmeme.com/memes/this-is-where-id-put-my-trophy-if-i-had-one"><img src="https://api.memegen.link/images/trophy.jpg" width="150" alt="This Is Where I&#x27;d Put My Trophy If I Had One" loading="lazy"></a><br><sub><b>This Is Where I&#x27;d Put My Trophy If I Had One</b><br>Memegen.link</sub></td><td align="center" valign="top"><a href="https://knowyourmeme.com/memes/what-year-is-it"><img src="https://api.memegen.link/images/whatyear.jpg" width="150" alt="What Year Is It?" loading="lazy"></a><br><sub><b>What Year Is It?</b><br>Memegen.link</sub><br><sub>confused</sub></td></tr>
 </table>
 
-## confused
+## fixed
 
 9 筆，依人氣排序。
 
 <table>
-<tr><td align="center" valign="top"><a href="https://imgflip.com/memetemplate/100777631"><img src="https://i.imgflip.com/1o00in.jpg" width="150" alt="Is This A Pigeon" loading="lazy"></a><br><sub><b>Is This A Pigeon</b><br>Imgflip</sub></td><td align="center" valign="top"><a href="https://imgflip.com/memetemplate/177682295"><img src="https://i.imgflip.com/2xscjb.png" width="150" alt="You Guys are Getting Paid" loading="lazy"></a><br><sub><b>You Guys are Getting Paid</b><br>Imgflip</sub><br><sub>surprised</sub></td><td align="center" valign="top"><a href="https://imgflip.com/memetemplate/142009471"><img src="https://i.imgflip.com/2cjr7j.jpg" width="150" alt="is this butterfly" loading="lazy"></a><br><sub><b>is this butterfly</b><br>Imgflip</sub></td><td align="center" valign="top"><a href="https://knowyourmeme.com/memes/i-feel-like-i-m-taking-crazy-pills"><img src="https://api.memegen.link/images/crazypills.jpg" width="150" alt="I Feel Like I&#x27;m Taking Crazy Pills" loading="lazy"></a><br><sub><b>I Feel Like I&#x27;m Taking Crazy Pills</b><br>Memegen.link</sub></td><td align="center" valign="top"><a href="https://knowyourmeme.com/memes/confused-gandalf"><img src="https://api.memegen.link/images/gandalf.jpg" width="150" alt="Confused Gandalf" loading="lazy"></a><br><sub><b>Confused Gandalf</b><br>Memegen.link</sub></td></tr>
-<tr><td align="center" valign="top"><a href="https://knowyourmeme.com/memes/kramer-whats-going-on-in-there"><img src="https://api.memegen.link/images/kramer.jpg" width="150" alt="Kramer, What&#x27;s Going On In There?" loading="lazy"></a><br><sub><b>Kramer, What&#x27;s Going On In There?</b><br>Memegen.link</sub><br><sub>investigating</sub></td><td align="center" valign="top"><a href="https://knowyourmeme.com/photos/1712302-you-guys-are-getting-paid"><img src="https://api.memegen.link/images/millers.jpg" width="150" alt="You Guys Are Getting Paid?" loading="lazy"></a><br><sub><b>You Guys Are Getting Paid?</b><br>Memegen.link</sub><br><sub>surprised</sub></td><td align="center" valign="top"><a href="https://knowyourmeme.com/memes/what-the-hell-is-this"><img src="https://api.memegen.link/images/noah.jpg" width="150" alt="What the Hell is This?" loading="lazy"></a><br><sub><b>What the Hell is This?</b><br>Memegen.link</sub></td><td align="center" valign="top"><a href="https://knowyourmeme.com/memes/is-this-a-pigeon"><img src="https://api.memegen.link/images/pigeon.jpg" width="150" alt="Is This a Pigeon?" loading="lazy"></a><br><sub><b>Is This a Pigeon?</b><br>Memegen.link</sub></td><td></td></tr>
+<tr><td align="center" valign="top"><a href="https://imgflip.com/memetemplate/505705955"><img src="https://i.imgflip.com/8d317n.png" width="150" alt="Absolute Cinema" loading="lazy"></a><br><sub><b>Absolute Cinema</b><br>Imgflip</sub><br><sub>shipped · applause</sub></td><td align="center" valign="top"><a href="https://knowyourmeme.com/memes/soccer-celebration-in-a-bar"><img src="https://api.memegen.link/images/crowd.jpg" width="150" alt="Soccer Celebration In A Bar" loading="lazy"></a><br><sub><b>Soccer Celebration In A Bar</b><br>Memegen.link</sub><br><sub>shipped · applause</sub></td><td align="center" valign="top"><a href="https://www.youtube.com/watch?v=44-RsrF_V_w"><img src="https://api.memegen.link/images/firsttry.jpg" width="150" alt="First Try!" loading="lazy"></a><br><sub><b>First Try!</b><br>Memegen.link</sub><br><sub>retry</sub></td><td align="center" valign="top"><a href="https://knowyourmeme.com/memes/magnetos-perfection"><img src="https://api.memegen.link/images/perfection.jpg" width="150" alt="Perfection" loading="lazy"></a><br><sub><b>Perfection</b><br>Memegen.link</sub><br><sub>refactor_done · applause</sub></td><td align="center" valign="top"><a href="https://knowyourmeme.com/memes/stonks"><img src="https://api.memegen.link/images/stonks.jpg" width="150" alt="Stonks" loading="lazy"></a><br><sub><b>Stonks</b><br>Memegen.link</sub></td></tr>
+<tr><td align="center" valign="top"><a href="https://knowyourmeme.com/memes/success-kid-i-hate-sandcastles"><img src="https://api.memegen.link/images/success.jpg" width="150" alt="Success Kid" loading="lazy"></a><br><sub><b>Success Kid</b><br>Memegen.link</sub><br><sub>shipped</sub></td><td align="center" valign="top"><a href="https://imgflip.com/memetemplate/190327839"><img src="https://i.imgflip.com/35bdwf.jpg" width="150" alt="Giga Chad" loading="lazy"></a><br><sub><b>Giga Chad</b><br>Imgflip</sub><br><sub>shipped · applause</sub></td><td align="center" valign="top"><a href="https://imgflip.com/memetemplate/307215814"><img src="https://i.imgflip.com/52wp8m.png" width="150" alt="Giga Chad Laptop" loading="lazy"></a><br><sub><b>Giga Chad Laptop</b><br>Imgflip</sub><br><sub>docs_done · explain</sub></td><td align="center" valign="top"><a href="https://imgflip.com/memetemplate/239659130"><img src="https://i.imgflip.com/3yoq62.png" width="150" alt="Yes Chad" loading="lazy"></a><br><sub><b>Yes Chad</b><br>Imgflip</sub><br><sub>thanks</sub></td><td></td></tr>
 </table>
 
 ## greeting
@@ -104,6 +113,15 @@
 <table>
 <tr><td align="center" valign="top"><a href="https://imgflip.com/memetemplate/135256802"><img src="https://i.imgflip.com/28j0te.jpg" width="150" alt="Epic Handshake" loading="lazy"></a><br><sub><b>Epic Handshake</b><br>Imgflip</sub><br><sub>thanks · claimed</sub></td><td align="center" valign="top"><a href="https://imgflip.com/memetemplate/5496396"><img src="https://i.imgflip.com/39t1o.jpg" width="150" alt="Leonardo Dicaprio Cheers" loading="lazy"></a><br><sub><b>Leonardo Dicaprio Cheers</b><br>Imgflip</sub><br><sub>thanks · farewell · fixed · shipped · applause · relief</sub></td><td align="center" valign="top"><a href="https://knowyourmeme.com/memes/bongo-cat"><img src="https://api.memegen.link/images/bongo.jpg" width="150" alt="Bongo Cat" loading="lazy"></a><br><sub><b>Bongo Cat</b><br>Memegen.link</sub><br><sub>chat · claimed</sub></td><td align="center" valign="top"><a href="https://knowyourmeme.com/memes/doge"><img src="https://api.memegen.link/images/doge.jpg" width="150" alt="Doge" loading="lazy"></a><br><sub><b>Doge</b><br>Memegen.link</sub><br><sub>chat</sub></td><td align="center" valign="top"><a href="https://knowyourmeme.com/memes/feels-good"><img src="https://api.memegen.link/images/feelsgood.jpg" width="150" alt="Feels Good" loading="lazy"></a><br><sub><b>Feels Good</b><br>Memegen.link</sub><br><sub>thanks · fixed · relief</sub></td></tr>
 <tr><td align="center" valign="top"><a href="https://knowyourmeme.com/memes/how-do-you-do-fellow-kids"><img src="https://api.memegen.link/images/fellow-kids.jpg" width="150" alt="How Do You Do, Fellow Kids?" loading="lazy"></a><br><sub><b>How Do You Do, Fellow Kids?</b><br>Memegen.link</sub></td><td align="center" valign="top"><a href="https://www.deviantart.com/miloslavvonranda/art/EPIC-handshake-by-Dillon-and-Dutch-325709082"><img src="https://api.memegen.link/images/handshake.jpg" width="150" alt="Epic Handshake" loading="lazy"></a><br><sub><b>Epic Handshake</b><br>Memegen.link</sub><br><sub>thanks · claimed</sub></td><td align="center" valign="top"><a href="https://knowyourmeme.com/memes/happy-cat"><img src="https://api.memegen.link/images/icanhas.jpg" width="150" alt="I Can Has Cheezburger?" loading="lazy"></a><br><sub><b>I Can Has Cheezburger?</b><br>Memegen.link</sub><br><sub>chat</sub></td><td align="center" valign="top"><a href="https://knowyourmeme.com/memes/mini-keanu-reeves"><img src="https://api.memegen.link/images/mini-keanu.jpg" width="150" alt="Mini Keanu Reeves" loading="lazy"></a><br><sub><b>Mini Keanu Reeves</b><br>Memegen.link</sub><br><sub>chat</sub></td><td></td></tr>
+</table>
+
+## refactor_done
+
+8 筆，依人氣排序。
+
+<table>
+<tr><td align="center" valign="top"><a href="https://imgflip.com/memetemplate/178591752"><img src="https://i.imgflip.com/2ybua0.png" width="150" alt="Tuxedo Winnie The Pooh" loading="lazy"></a><br><sub><b>Tuxedo Winnie The Pooh</b><br>Imgflip</sub></td><td align="center" valign="top"><a href="https://imgflip.com/memetemplate/247375501"><img src="https://i.imgflip.com/43a45p.png" width="150" alt="Buff Doge vs. Cheems" loading="lazy"></a><br><sub><b>Buff Doge vs. Cheems</b><br>Imgflip</sub></td><td align="center" valign="top"><a href="https://knowyourmeme.com/memes/swole-doge-vs-cheems"><img src="https://api.memegen.link/images/buff-doge.jpg" width="150" alt="Buff Doge vs. Cheems" loading="lazy"></a><br><sub><b>Buff Doge vs. Cheems</b><br>Memegen.link</sub></td><td align="center" valign="top"><a href="https://knowyourmeme.com/memes/peter-parkers-glasses"><img src="https://api.memegen.link/images/glasses.jpg" width="150" alt="Peter Parker&#x27;s Glasses" loading="lazy"></a><br><sub><b>Peter Parker&#x27;s Glasses</b><br>Memegen.link</sub><br><sub>insight · investigating · root_cause</sub></td><td align="center" valign="top"><a href="https://www.youtube.com/watch?v=ydkvO6C9pTs"><img src="https://api.memegen.link/images/ive.jpg" width="150" alt="Jony Ive Redesigns Things" loading="lazy"></a><br><sub><b>Jony Ive Redesigns Things</b><br>Memegen.link</sub></td></tr>
+<tr><td align="center" valign="top"><a href="https://knowyourmeme.com/memes/tuxedo-winnie-the-pooh"><img src="https://api.memegen.link/images/pooh.jpg" width="150" alt="Tuxedo Winnie the Pooh" loading="lazy"></a><br><sub><b>Tuxedo Winnie the Pooh</b><br>Memegen.link</sub></td><td align="center" valign="top"><a href="https://knowyourmeme.com/memes/salt-bae"><img src="https://api.memegen.link/images/saltbae.jpg" width="150" alt="Salt Bae" loading="lazy"></a><br><sub><b>Salt Bae</b><br>Memegen.link</sub><br><sub>applause</sub></td><td align="center" valign="top"><a href="https://imgflip.com/memetemplate/206938699"><img src="https://i.imgflip.com/3f7ex7.jpg" width="150" alt="Gigachad" loading="lazy"></a><br><sub><b>Gigachad</b><br>Imgflip</sub><br><sub>relief · applause</sub></td><td></td><td></td></tr>
 </table>
 
 ## awkward
@@ -160,13 +178,13 @@
 <tr><td align="center" valign="top"><a href="https://knowyourmeme.com/memes/spider-man-pointing-at-spider-man"><img src="https://api.memegen.link/images/spiderman.jpg" width="150" alt="Spider-Man Pointing at Spider-Man" loading="lazy"></a><br><sub><b>Spider-Man Pointing at Spider-Man</b><br>Memegen.link</sub></td><td align="center" valign="top"><a href="https://knowyourmeme.com/memes/woman-yelling-at-a-cat"><img src="https://api.memegen.link/images/woman-cat.jpg" width="150" alt="Woman Yelling at a Cat" loading="lazy"></a><br><sub><b>Woman Yelling at a Cat</b><br>Memegen.link</sub></td><td></td><td></td><td></td></tr>
 </table>
 
-## refactor_done
+## retry
 
 7 筆，依人氣排序。
 
 <table>
-<tr><td align="center" valign="top"><a href="https://imgflip.com/memetemplate/178591752"><img src="https://i.imgflip.com/2ybua0.png" width="150" alt="Tuxedo Winnie The Pooh" loading="lazy"></a><br><sub><b>Tuxedo Winnie The Pooh</b><br>Imgflip</sub></td><td align="center" valign="top"><a href="https://imgflip.com/memetemplate/247375501"><img src="https://i.imgflip.com/43a45p.png" width="150" alt="Buff Doge vs. Cheems" loading="lazy"></a><br><sub><b>Buff Doge vs. Cheems</b><br>Imgflip</sub></td><td align="center" valign="top"><a href="https://knowyourmeme.com/memes/swole-doge-vs-cheems"><img src="https://api.memegen.link/images/buff-doge.jpg" width="150" alt="Buff Doge vs. Cheems" loading="lazy"></a><br><sub><b>Buff Doge vs. Cheems</b><br>Memegen.link</sub></td><td align="center" valign="top"><a href="https://knowyourmeme.com/memes/peter-parkers-glasses"><img src="https://api.memegen.link/images/glasses.jpg" width="150" alt="Peter Parker&#x27;s Glasses" loading="lazy"></a><br><sub><b>Peter Parker&#x27;s Glasses</b><br>Memegen.link</sub><br><sub>insight · investigating · root_cause</sub></td><td align="center" valign="top"><a href="https://www.youtube.com/watch?v=ydkvO6C9pTs"><img src="https://api.memegen.link/images/ive.jpg" width="150" alt="Jony Ive Redesigns Things" loading="lazy"></a><br><sub><b>Jony Ive Redesigns Things</b><br>Memegen.link</sub></td></tr>
-<tr><td align="center" valign="top"><a href="https://knowyourmeme.com/memes/tuxedo-winnie-the-pooh"><img src="https://api.memegen.link/images/pooh.jpg" width="150" alt="Tuxedo Winnie the Pooh" loading="lazy"></a><br><sub><b>Tuxedo Winnie the Pooh</b><br>Memegen.link</sub></td><td align="center" valign="top"><a href="https://knowyourmeme.com/memes/salt-bae"><img src="https://api.memegen.link/images/saltbae.jpg" width="150" alt="Salt Bae" loading="lazy"></a><br><sub><b>Salt Bae</b><br>Memegen.link</sub><br><sub>applause</sub></td><td></td><td></td><td></td></tr>
+<tr><td align="center" valign="top"><a href="https://imgflip.com/memetemplate/222403160"><img src="https://i.imgflip.com/3oevdk.jpg" width="150" alt="Bernie I Am Once Again Asking For Your Support" loading="lazy"></a><br><sub><b>Bernie I Am Once Again Asking For Your Support</b><br>Imgflip</sub></td><td align="center" valign="top"><a href="https://imgflip.com/memetemplate/224015000"><img src="https://i.imgflip.com/3pdf2w.png" width="150" alt="Bernie Sanders Once Again Asking" loading="lazy"></a><br><sub><b>Bernie Sanders Once Again Asking</b><br>Imgflip</sub></td><td align="center" valign="top"><a href="https://imgflip.com/memetemplate/124055727"><img src="https://i.imgflip.com/21uy0f.jpg" width="150" alt="Y&#x27;all Got Any More Of That" loading="lazy"></a><br><sub><b>Y&#x27;all Got Any More Of That</b><br>Imgflip</sub></td><td align="center" valign="top"><a href="https://imgflip.com/memetemplate/72525473"><img src="https://i.imgflip.com/176h0h.jpg" width="150" alt="say the line bart! simpsons" loading="lazy"></a><br><sub><b>say the line bart! simpsons</b><br>Imgflip</sub></td><td align="center" valign="top"><a href="https://knowyourmeme.com/memes/say-the-line-bart"><img src="https://api.memegen.link/images/say.jpg" width="150" alt="Say the Line, Bart!" loading="lazy"></a><br><sub><b>Say the Line, Bart!</b><br>Memegen.link</sub></td></tr>
+<tr><td align="center" valign="top"><a href="https://knowyourmeme.com/memes/yall-got-anymore-of-tyrone-biggums"><img src="https://api.memegen.link/images/yallgot.jpg" width="150" alt="Y&#x27;all Got Any More of Them" loading="lazy"></a><br><sub><b>Y&#x27;all Got Any More of Them</b><br>Memegen.link</sub></td><td align="center" valign="top"><a href="https://imgflip.com/memetemplate/218727635"><img src="https://i.imgflip.com/3m83bn.jpg" width="150" alt="Faker, A True Player" loading="lazy"></a><br><sub><b>Faker, A True Player</b><br>Imgflip</sub><br><sub>fixed · insight</sub></td><td></td><td></td><td></td></tr>
 </table>
 
 ## skeptical
@@ -196,15 +214,6 @@
 <tr><td align="center" valign="top"><a href="https://knowyourmeme.com/memes/push-it-somewhere-else-patrick"><img src="https://api.memegen.link/images/patrick.jpg" width="150" alt="Push it somewhere else Patrick" loading="lazy"></a><br><sub><b>Push it somewhere else Patrick</b><br>Memegen.link</sub></td><td align="center" valign="top"><a href="https://www.youtube.com/watch?v=Sr2PlqXw03Y"><img src="https://api.memegen.link/images/stew.jpg" width="150" alt="Baby, You&#x27;ve Got a Stew Going" loading="lazy"></a><br><sub><b>Baby, You&#x27;ve Got a Stew Going</b><br>Memegen.link</sub></td><td></td><td></td><td></td></tr>
 </table>
 
-## fixed
-
-6 筆，依人氣排序。
-
-<table>
-<tr><td align="center" valign="top"><a href="https://imgflip.com/memetemplate/505705955"><img src="https://i.imgflip.com/8d317n.png" width="150" alt="Absolute Cinema" loading="lazy"></a><br><sub><b>Absolute Cinema</b><br>Imgflip</sub><br><sub>shipped · applause</sub></td><td align="center" valign="top"><a href="https://knowyourmeme.com/memes/soccer-celebration-in-a-bar"><img src="https://api.memegen.link/images/crowd.jpg" width="150" alt="Soccer Celebration In A Bar" loading="lazy"></a><br><sub><b>Soccer Celebration In A Bar</b><br>Memegen.link</sub><br><sub>shipped · applause</sub></td><td align="center" valign="top"><a href="https://www.youtube.com/watch?v=44-RsrF_V_w"><img src="https://api.memegen.link/images/firsttry.jpg" width="150" alt="First Try!" loading="lazy"></a><br><sub><b>First Try!</b><br>Memegen.link</sub><br><sub>retry</sub></td><td align="center" valign="top"><a href="https://knowyourmeme.com/memes/magnetos-perfection"><img src="https://api.memegen.link/images/perfection.jpg" width="150" alt="Perfection" loading="lazy"></a><br><sub><b>Perfection</b><br>Memegen.link</sub><br><sub>refactor_done · applause</sub></td><td align="center" valign="top"><a href="https://knowyourmeme.com/memes/stonks"><img src="https://api.memegen.link/images/stonks.jpg" width="150" alt="Stonks" loading="lazy"></a><br><sub><b>Stonks</b><br>Memegen.link</sub></td></tr>
-<tr><td align="center" valign="top"><a href="https://knowyourmeme.com/memes/success-kid-i-hate-sandcastles"><img src="https://api.memegen.link/images/success.jpg" width="150" alt="Success Kid" loading="lazy"></a><br><sub><b>Success Kid</b><br>Memegen.link</sub><br><sub>shipped</sub></td><td></td><td></td><td></td><td></td></tr>
-</table>
-
 ## flaky_test
 
 6 筆，依人氣排序。
@@ -214,13 +223,21 @@
 <tr><td align="center" valign="top"><a href="https://www.buzzfeed.com/daniellaemanuel/woman-trying-kombucha-meme"><img src="https://api.memegen.link/images/kombucha.jpg" width="150" alt="Kombucha Girl" loading="lazy"></a><br><sub><b>Kombucha Girl</b><br>Memegen.link</sub><br><sub>choice · skeptical</sub></td><td></td><td></td><td></td><td></td></tr>
 </table>
 
-## retry
+## insight
 
 6 筆，依人氣排序。
 
 <table>
-<tr><td align="center" valign="top"><a href="https://imgflip.com/memetemplate/222403160"><img src="https://i.imgflip.com/3oevdk.jpg" width="150" alt="Bernie I Am Once Again Asking For Your Support" loading="lazy"></a><br><sub><b>Bernie I Am Once Again Asking For Your Support</b><br>Imgflip</sub></td><td align="center" valign="top"><a href="https://imgflip.com/memetemplate/224015000"><img src="https://i.imgflip.com/3pdf2w.png" width="150" alt="Bernie Sanders Once Again Asking" loading="lazy"></a><br><sub><b>Bernie Sanders Once Again Asking</b><br>Imgflip</sub></td><td align="center" valign="top"><a href="https://imgflip.com/memetemplate/124055727"><img src="https://i.imgflip.com/21uy0f.jpg" width="150" alt="Y&#x27;all Got Any More Of That" loading="lazy"></a><br><sub><b>Y&#x27;all Got Any More Of That</b><br>Imgflip</sub></td><td align="center" valign="top"><a href="https://imgflip.com/memetemplate/72525473"><img src="https://i.imgflip.com/176h0h.jpg" width="150" alt="say the line bart! simpsons" loading="lazy"></a><br><sub><b>say the line bart! simpsons</b><br>Imgflip</sub></td><td align="center" valign="top"><a href="https://knowyourmeme.com/memes/say-the-line-bart"><img src="https://api.memegen.link/images/say.jpg" width="150" alt="Say the Line, Bart!" loading="lazy"></a><br><sub><b>Say the Line, Bart!</b><br>Memegen.link</sub></td></tr>
-<tr><td align="center" valign="top"><a href="https://knowyourmeme.com/memes/yall-got-anymore-of-tyrone-biggums"><img src="https://api.memegen.link/images/yallgot.jpg" width="150" alt="Y&#x27;all Got Any More of Them" loading="lazy"></a><br><sub><b>Y&#x27;all Got Any More of Them</b><br>Memegen.link</sub></td><td></td><td></td><td></td><td></td></tr>
+<tr><td align="center" valign="top"><a href="https://imgflip.com/memetemplate/93895088"><img src="https://i.imgflip.com/1jwhww.jpg" width="150" alt="Expanding Brain" loading="lazy"></a><br><sub><b>Expanding Brain</b><br>Imgflip</sub></td><td align="center" valign="top"><a href="https://www.youtube.com/watch?v=dMjQ3hA9mEA"><img src="https://api.memegen.link/images/away.jpg" width="150" alt="Life... Finds a Way" loading="lazy"></a><br><sub><b>Life... Finds a Way</b><br>Memegen.link</sub></td><td align="center" valign="top"><a href="https://knowyourmeme.com/memes/galaxy-brain"><img src="https://api.memegen.link/images/gb.jpg" width="150" alt="Galaxy Brain" loading="lazy"></a><br><sub><b>Galaxy Brain</b><br>Memegen.link</sub></td><td align="center" valign="top"><a href="https://knowyourmeme.com/memes/matrix-morpheus"><img src="https://api.memegen.link/images/morpheus.jpg" width="150" alt="Matrix Morpheus" loading="lazy"></a><br><sub><b>Matrix Morpheus</b><br>Memegen.link</sub><br><sub>explain</sub></td><td align="center" valign="top"><a href="https://knowyourmeme.com/memes/sudden-clarity-clarence"><img src="https://api.memegen.link/images/scc.jpg" width="150" alt="Sudden Clarity Clarence" loading="lazy"></a><br><sub><b>Sudden Clarity Clarence</b><br>Memegen.link</sub><br><sub>root_cause</sub></td></tr>
+<tr><td align="center" valign="top"><a href="https://imgflip.com/memetemplate/242174121"><img src="https://i.imgflip.com/406mqx.jpg" width="150" alt="Faker Holding Card" loading="lazy"></a><br><sub><b>Faker Holding Card</b><br>Imgflip</sub><br><sub>surprised</sub></td><td></td><td></td><td></td><td></td></tr>
+</table>
+
+## exhausted
+
+5 筆，依人氣排序。
+
+<table>
+<tr><td align="center" valign="top"><a href="https://knowyourmeme.com/memes/sweet-brown-aint-nobody-got-time-for-that"><img src="https://api.memegen.link/images/aint-got-time.jpg" width="150" alt="Sweet Brown" loading="lazy"></a><br><sub><b>Sweet Brown</b><br>Memegen.link</sub></td><td align="center" valign="top"><a href="https://imgflip.com/memegenerator/Grumpy-Cat"><img src="https://api.memegen.link/images/grumpycat.jpg" width="150" alt="Grumpy Cat" loading="lazy"></a><br><sub><b>Grumpy Cat</b><br>Memegen.link</sub></td><td align="center" valign="top"><a href="https://knowyourmeme.com/memes/types-of-headaches"><img src="https://api.memegen.link/images/headaches.jpg" width="150" alt="Types of Headaches" loading="lazy"></a><br><sub><b>Types of Headaches</b><br>Memegen.link</sub></td><td align="center" valign="top"><a href="https://knowyourmeme.com/memes/feels-bad-man-sad-frog"><img src="https://api.memegen.link/images/sadfrog.jpg" width="150" alt="Feels Bad Man" loading="lazy"></a><br><sub><b>Feels Bad Man</b><br>Memegen.link</sub></td><td align="center" valign="top"><a href="https://imgflip.com/memetemplate/165673254"><img src="https://i.imgflip.com/2qmyau.jpg" width="150" alt="Wojak" loading="lazy"></a><br><sub><b>Wojak</b><br>Imgflip</sub><br><sub>awkward</sub></td></tr>
 </table>
 
 ## farewell
@@ -231,12 +248,12 @@
 <tr><td align="center" valign="top"><a href="https://imgflip.com/memetemplate/124822590"><img src="https://i.imgflip.com/22bdq6.jpg" width="150" alt="Left Exit 12 Off Ramp" loading="lazy"></a><br><sub><b>Left Exit 12 Off Ramp</b><br>Imgflip</sub><br><sub>choice</sub></td><td align="center" valign="top"><a href="https://imgflip.com/memetemplate/99683372"><img src="https://i.imgflip.com/1nck6k.jpg" width="150" alt="Sleeping Shaq" loading="lazy"></a><br><sub><b>Sleeping Shaq</b><br>Imgflip</sub><br><sub>exhausted</sub></td><td align="center" valign="top"><a href="https://knowyourmeme.com/memes/left-exit-12-off-ramp"><img src="https://api.memegen.link/images/exit.jpg" width="150" alt="Left Exit 12 Off Ramp" loading="lazy"></a><br><sub><b>Left Exit 12 Off Ramp</b><br>Memegen.link</sub><br><sub>choice</sub></td><td align="center" valign="top"><a href="https://knowyourmeme.com/memes/nothing-to-do-here-jet-pack-guy"><img src="https://api.memegen.link/images/jetpack.jpg" width="150" alt="Nothing To Do Here" loading="lazy"></a><br><sub><b>Nothing To Do Here</b><br>Memegen.link</sub></td><td align="center" valign="top"><a href="https://knowyourmeme.com/memes/strutting-leo"><img src="https://api.memegen.link/images/leo.jpg" width="150" alt="Leo Strutting" loading="lazy"></a><br><sub><b>Leo Strutting</b><br>Memegen.link</sub><br><sub>shipped</sub></td></tr>
 </table>
 
-## insight
+## regression
 
 5 筆，依人氣排序。
 
 <table>
-<tr><td align="center" valign="top"><a href="https://imgflip.com/memetemplate/93895088"><img src="https://i.imgflip.com/1jwhww.jpg" width="150" alt="Expanding Brain" loading="lazy"></a><br><sub><b>Expanding Brain</b><br>Imgflip</sub></td><td align="center" valign="top"><a href="https://www.youtube.com/watch?v=dMjQ3hA9mEA"><img src="https://api.memegen.link/images/away.jpg" width="150" alt="Life... Finds a Way" loading="lazy"></a><br><sub><b>Life... Finds a Way</b><br>Memegen.link</sub></td><td align="center" valign="top"><a href="https://knowyourmeme.com/memes/galaxy-brain"><img src="https://api.memegen.link/images/gb.jpg" width="150" alt="Galaxy Brain" loading="lazy"></a><br><sub><b>Galaxy Brain</b><br>Memegen.link</sub></td><td align="center" valign="top"><a href="https://knowyourmeme.com/memes/matrix-morpheus"><img src="https://api.memegen.link/images/morpheus.jpg" width="150" alt="Matrix Morpheus" loading="lazy"></a><br><sub><b>Matrix Morpheus</b><br>Memegen.link</sub><br><sub>explain</sub></td><td align="center" valign="top"><a href="https://knowyourmeme.com/memes/sudden-clarity-clarence"><img src="https://api.memegen.link/images/scc.jpg" width="150" alt="Sudden Clarity Clarence" loading="lazy"></a><br><sub><b>Sudden Clarity Clarence</b><br>Memegen.link</sub><br><sub>root_cause</sub></td></tr>
+<tr><td align="center" valign="top"><a href="https://imgflip.com/memetemplate/427308417"><img src="https://i.imgflip.com/72epa9.png" width="150" alt="0 days without (Lenny, Simpsons)" loading="lazy"></a><br><sub><b>0 days without (Lenny, Simpsons)</b><br>Imgflip</sub></td><td align="center" valign="top"><a href="https://imgflip.com/memetemplate/234202281"><img src="https://i.imgflip.com/3vfrmx.jpg" width="150" alt="AJ Styles &amp; Undertaker" loading="lazy"></a><br><sub><b>AJ Styles &amp; Undertaker</b><br>Imgflip</sub></td><td align="center" valign="top"><a href="https://imgflip.com/memetemplate/427308417/0-days-without-Lenny-Simpsons"><img src="https://api.memegen.link/images/days-without.jpg" width="150" alt="Days Without Accidents" loading="lazy"></a><br><sub><b>Days Without Accidents</b><br>Memegen.link</sub></td><td align="center" valign="top"><a href="https://knowyourmeme.com/memes/pepperidge-farm-remembers"><img src="https://api.memegen.link/images/remembers.jpg" width="150" alt="Pepperidge Farm Remembers" loading="lazy"></a><br><sub><b>Pepperidge Farm Remembers</b><br>Memegen.link</sub></td><td align="center" valign="top"><a href="https://imgflip.com/memetemplate/119156987"><img src="https://i.imgflip.com/1yxy4b.jpg" width="150" alt="Faker Crying" loading="lazy"></a><br><sub><b>Faker Crying</b><br>Imgflip</sub><br><sub>exhausted</sub></td></tr>
 </table>
 
 ## root_cause
@@ -247,6 +264,14 @@
 <tr><td align="center" valign="top"><a href="https://imgflip.com/memetemplate/252600902"><img src="https://i.imgflip.com/46e43q.png" width="150" alt="Always Has Been" loading="lazy"></a><br><sub><b>Always Has Been</b><br>Imgflip</sub></td><td align="center" valign="top"><a href="https://imgflip.com/memetemplate/145139900"><img src="https://i.imgflip.com/2eeunw.jpg" width="150" alt="Scooby doo mask reveal" loading="lazy"></a><br><sub><b>Scooby doo mask reveal</b><br>Imgflip</sub></td><td align="center" valign="top"><a href="https://imgflip.com/memetemplate/162372564"><img src="https://i.imgflip.com/2oo7h0.jpg" width="150" alt="Domino Effect" loading="lazy"></a><br><sub><b>Domino Effect</b><br>Imgflip</sub></td><td align="center" valign="top"><a href="https://knowyourmeme.com/memes/wait-its-all-ohio-always-has-been"><img src="https://api.memegen.link/images/astronaut.jpg" width="150" alt="Always Has Been" loading="lazy"></a><br><sub><b>Always Has Been</b><br>Memegen.link</sub></td><td align="center" valign="top"><a href="https://knowyourmeme.com/memes/lets-see-who-this-really-is"><img src="https://api.memegen.link/images/reveal.jpg" width="150" alt="Scooby Doo Reveal" loading="lazy"></a><br><sub><b>Scooby Doo Reveal</b><br>Memegen.link</sub></td></tr>
 </table>
 
+## shipped
+
+5 筆，依人氣排序。
+
+<table>
+<tr><td align="center" valign="top"><a href="https://imgflip.com/memetemplate/28251713"><img src="https://i.imgflip.com/gtj5t.jpg" width="150" alt="Oprah You Get A" loading="lazy"></a><br><sub><b>Oprah You Get A</b><br>Imgflip</sub></td><td align="center" valign="top"><a href="https://knowyourmeme.com/memes/doom-paul-its-happening"><img src="https://api.memegen.link/images/happening.jpg" width="150" alt="It&#x27;s Happening" loading="lazy"></a><br><sub><b>It&#x27;s Happening</b><br>Memegen.link</sub><br><sub>surprised</sub></td><td align="center" valign="top"><a href="https://knowyourmeme.com/memes/oprahs-you-get-a-car"><img src="https://api.memegen.link/images/oprah.jpg" width="150" alt="Oprah You Get a Car" loading="lazy"></a><br><sub><b>Oprah You Get a Car</b><br>Memegen.link</sub></td><td align="center" valign="top"><a href="https://imgflip.com/memetemplate/293516660"><img src="https://i.imgflip.com/4ur2wk.png" width="150" alt="Giga Chad (Side Profile)" loading="lazy"></a><br><sub><b>Giga Chad (Side Profile)</b><br>Imgflip</sub><br><sub>insight</sub></td><td align="center" valign="top"><a href="https://imgflip.com/memetemplate/203559909"><img src="https://i.imgflip.com/3d6ztx.jpg" width="150" alt="Faker, The Demon King" loading="lazy"></a><br><sub><b>Faker, The Demon King</b><br>Imgflip</sub><br><sub>applause · root_cause</sub></td></tr>
+</table>
+
 ## claimed
 
 4 筆，依人氣排序。
@@ -255,36 +280,12 @@
 <tr><td align="center" valign="top"><a href="https://imgflip.com/memetemplate/29562797"><img src="https://i.imgflip.com/hlmst.jpg" width="150" alt="I&#x27;m The Captain Now" loading="lazy"></a><br><sub><b>I&#x27;m The Captain Now</b><br>Imgflip</sub></td><td align="center" valign="top"><a href="https://imgflip.com/memetemplate/29617627"><img src="https://i.imgflip.com/hmt3v.jpg" width="150" alt="Look At Me" loading="lazy"></a><br><sub><b>Look At Me</b><br>Imgflip</sub></td><td align="center" valign="top"><a href="https://knowyourmeme.com/memes/im-going-to-build-my-own-theme-park-with-blackjack-and-hookers"><img src="https://api.memegen.link/images/bender.jpg" width="150" alt="I&#x27;m Going to Build My Own Theme Park" loading="lazy"></a><br><sub><b>I&#x27;m Going to Build My Own Theme Park</b><br>Memegen.link</sub></td><td align="center" valign="top"><a href="https://www.youtube.com/watch?v=dvA-mimf2yg"><img src="https://api.memegen.link/images/captain.jpg" width="150" alt="I am the Captain Now" loading="lazy"></a><br><sub><b>I am the Captain Now</b><br>Memegen.link</sub></td><td></td></tr>
 </table>
 
-## exhausted
-
-4 筆，依人氣排序。
-
-<table>
-<tr><td align="center" valign="top"><a href="https://knowyourmeme.com/memes/sweet-brown-aint-nobody-got-time-for-that"><img src="https://api.memegen.link/images/aint-got-time.jpg" width="150" alt="Sweet Brown" loading="lazy"></a><br><sub><b>Sweet Brown</b><br>Memegen.link</sub></td><td align="center" valign="top"><a href="https://imgflip.com/memegenerator/Grumpy-Cat"><img src="https://api.memegen.link/images/grumpycat.jpg" width="150" alt="Grumpy Cat" loading="lazy"></a><br><sub><b>Grumpy Cat</b><br>Memegen.link</sub></td><td align="center" valign="top"><a href="https://knowyourmeme.com/memes/types-of-headaches"><img src="https://api.memegen.link/images/headaches.jpg" width="150" alt="Types of Headaches" loading="lazy"></a><br><sub><b>Types of Headaches</b><br>Memegen.link</sub></td><td align="center" valign="top"><a href="https://knowyourmeme.com/memes/feels-bad-man-sad-frog"><img src="https://api.memegen.link/images/sadfrog.jpg" width="150" alt="Feels Bad Man" loading="lazy"></a><br><sub><b>Feels Bad Man</b><br>Memegen.link</sub></td><td></td></tr>
-</table>
-
-## regression
-
-4 筆，依人氣排序。
-
-<table>
-<tr><td align="center" valign="top"><a href="https://imgflip.com/memetemplate/427308417"><img src="https://i.imgflip.com/72epa9.png" width="150" alt="0 days without (Lenny, Simpsons)" loading="lazy"></a><br><sub><b>0 days without (Lenny, Simpsons)</b><br>Imgflip</sub></td><td align="center" valign="top"><a href="https://imgflip.com/memetemplate/234202281"><img src="https://i.imgflip.com/3vfrmx.jpg" width="150" alt="AJ Styles &amp; Undertaker" loading="lazy"></a><br><sub><b>AJ Styles &amp; Undertaker</b><br>Imgflip</sub></td><td align="center" valign="top"><a href="https://imgflip.com/memetemplate/427308417/0-days-without-Lenny-Simpsons"><img src="https://api.memegen.link/images/days-without.jpg" width="150" alt="Days Without Accidents" loading="lazy"></a><br><sub><b>Days Without Accidents</b><br>Memegen.link</sub></td><td align="center" valign="top"><a href="https://knowyourmeme.com/memes/pepperidge-farm-remembers"><img src="https://api.memegen.link/images/remembers.jpg" width="150" alt="Pepperidge Farm Remembers" loading="lazy"></a><br><sub><b>Pepperidge Farm Remembers</b><br>Memegen.link</sub></td><td></td></tr>
-</table>
-
 ## relief
 
 4 筆，依人氣排序。
 
 <table>
 <tr><td align="center" valign="top"><a href="https://imgflip.com/memetemplate/161865971"><img src="https://i.imgflip.com/2odckz.jpg" width="150" alt="Marked Safe From" loading="lazy"></a><br><sub><b>Marked Safe From</b><br>Imgflip</sub></td><td align="center" valign="top"><a href="https://knowyourmeme.com/memes/socially-awkward-penguin"><img src="https://api.memegen.link/images/awkward-awesome.jpg" width="150" alt="Socially Awkward Awesome Penguin" loading="lazy"></a><br><sub><b>Socially Awkward Awesome Penguin</b><br>Memegen.link</sub></td><td align="center" valign="top"><a href="https://knowyourmeme.com/memes/so-i-got-that-goin-for-me-which-is-nice"><img src="https://api.memegen.link/images/nice.jpg" width="150" alt="So I Got That Goin&#x27; For Me, Which is Nice" loading="lazy"></a><br><sub><b>So I Got That Goin&#x27; For Me, Which is Nice</b><br>Memegen.link</sub></td><td align="center" valign="top"><a href="https://www.youtube.com/watch?v=z_17RHGKNTY"><img src="https://api.memegen.link/images/sohappy.jpg" width="150" alt="I Would Be So Happy" loading="lazy"></a><br><sub><b>I Would Be So Happy</b><br>Memegen.link</sub></td><td></td></tr>
-</table>
-
-## shipped
-
-3 筆，依人氣排序。
-
-<table>
-<tr><td align="center" valign="top"><a href="https://imgflip.com/memetemplate/28251713"><img src="https://i.imgflip.com/gtj5t.jpg" width="150" alt="Oprah You Get A" loading="lazy"></a><br><sub><b>Oprah You Get A</b><br>Imgflip</sub></td><td align="center" valign="top"><a href="https://knowyourmeme.com/memes/doom-paul-its-happening"><img src="https://api.memegen.link/images/happening.jpg" width="150" alt="It&#x27;s Happening" loading="lazy"></a><br><sub><b>It&#x27;s Happening</b><br>Memegen.link</sub><br><sub>surprised</sub></td><td align="center" valign="top"><a href="https://knowyourmeme.com/memes/oprahs-you-get-a-car"><img src="https://api.memegen.link/images/oprah.jpg" width="150" alt="Oprah You Get a Car" loading="lazy"></a><br><sub><b>Oprah You Get a Car</b><br>Memegen.link</sub></td><td></td><td></td></tr>
 </table>
 
 ## thanks
@@ -333,4 +334,4 @@
 
 ## English
 
-This page is generated from the built-in catalog (342 entries from Imgflip, Memegen.link). No image is stored in this repository: each thumbnail hot-links the public template URL and links to its source page. URLs can go stale, and two entries may show the same picture. Original copyrights belong to their respective creators. Regenerate with `python3 scripts/build_catalog_gallery.py`.
+This page is generated from the built-in catalog (356 entries from Imgflip, Memegen.link). No image is stored in this repository: each thumbnail hot-links the public template URL and links to its source page. URLs can go stale, and two entries may show the same picture. Original copyrights belong to their respective creators. Regenerate with `python3 scripts/build_catalog_gallery.py`.

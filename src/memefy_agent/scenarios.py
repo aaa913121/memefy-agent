@@ -126,7 +126,7 @@ BUILTIN_SCENARIOS: dict[str, ScenarioSpec] = {
         ),
         query="thank you appreciate cheers",
         subreddit="wholesomememes",
-        imgflip_ids=("135256802", "5496396"),
+        imgflip_ids=("135256802", "5496396", "239659130"),
         memegen_ids=("cheers", "feelsgood", "ggg", "handshake", "soa"),
     ),
     "laugh": ScenarioSpec(
@@ -190,7 +190,7 @@ BUILTIN_SCENARIOS: dict[str, ScenarioSpec] = {
         ),
         query="celebration victory",
         subreddit="ProgrammerHumor",
-        imgflip_ids=("505705955", "5496396"),
+        imgflip_ids=("505705955", "5496396", "190327839", "307215814", "239659130", "218727635"),
         memegen_ids=("cheers", "crowd", "feelsgood", "firsttry", "perfection", "soa", "stonks", "success"),
     ),
     "broken": ScenarioSpec(
@@ -210,7 +210,7 @@ BUILTIN_SCENARIOS: dict[str, ScenarioSpec] = {
         ),
         query="this is fine panic",
         subreddit="ProgrammerHumor",
-        imgflip_ids=("97984", "55311130", "27813981", "119215120", "61585", "226297822"),
+        imgflip_ids=("97984", "55311130", "27813981", "119215120", "61585", "226297822", "118898153", "194187074"),
         memegen_ids=("blb", "cryingfloor", "disastergirl", "fine", "gone", "michael-scott", "panik-kalm-panik"),
     ),
     "waiting": ScenarioSpec(
@@ -261,7 +261,7 @@ BUILTIN_SCENARIOS: dict[str, ScenarioSpec] = {
         aliases=("flaky_test", "flaky", "intermittent", "heisenbug", "偶發失敗"),
         query="confused works on my machine",
         subreddit="ProgrammerHumor",
-        imgflip_ids=("322841258", "148909805", "61585", "226297822", "61520"),
+        imgflip_ids=("322841258", "148909805", "61585", "226297822", "61520", "194187074"),
         memegen_ids=("blb", "dbg", "fry", "kombucha", "panik-kalm-panik"),
     ),
     "shipped": ScenarioSpec(
@@ -272,7 +272,7 @@ BUILTIN_SCENARIOS: dict[str, ScenarioSpec] = {
         aliases=("shipped", "ship", "deploy", "deployed", "release", "上線", "發布"),
         query="rocket launch ship it celebration",
         subreddit="ProgrammerHumor",
-        imgflip_ids=("505705955", "28251713", "5496396"),
+        imgflip_ids=("505705955", "28251713", "5496396", "190327839", "293516660", "203559909"),
         memegen_ids=("cheers", "crowd", "happening", "leo", "oprah", "success"),
     ),
     "docs_done": ScenarioSpec(
@@ -283,7 +283,7 @@ BUILTIN_SCENARIOS: dict[str, ScenarioSpec] = {
         aliases=("docs_done", "docs", "readme", "changelog", "documented", "文件"),
         query="writing documentation relief",
         subreddit="ProgrammerHumor",
-        imgflip_ids=("123999232",),
+        imgflip_ids=("123999232", "307215814"),
         memegen_ids=("bihw", "dwight", "jim", "made", "scroll", "tap-sign"),
     ),
     "refactor_done": ScenarioSpec(
@@ -294,7 +294,7 @@ BUILTIN_SCENARIOS: dict[str, ScenarioSpec] = {
         aliases=("refactor_done", "refactor", "cleanup", "clean_code", "重構"),
         query="clean tidy satisfying relief",
         subreddit="ProgrammerHumor",
-        imgflip_ids=("178591752", "247375501"),
+        imgflip_ids=("178591752", "247375501", "206938699", "139370401"),
         memegen_ids=("buff-doge", "glasses", "ive", "perfection", "pooh", "saltbae"),
     ),
     "choice": ScenarioSpec(
@@ -303,7 +303,7 @@ BUILTIN_SCENARIOS: dict[str, ScenarioSpec] = {
         category="chat",
         aliases=("choice", "選擇"),
         query="two choices dilemma",
-        imgflip_ids=("181913649", "87743020", "217743513", "124822590", "309868304", "129315248", "309668311", "91998305"),
+        imgflip_ids=("181913649", "87743020", "217743513", "124822590", "309868304", "129315248", "309668311", "91998305", "139370401"),
         memegen_ids=("both", "drake", "ds", "exit", "kombucha", "trade", "two-paths", "who-would-win"),
     ),
     "skeptical": ScenarioSpec(
@@ -312,7 +312,7 @@ BUILTIN_SCENARIOS: dict[str, ScenarioSpec] = {
         category="chat",
         aliases=("skeptical", "懷疑"),
         query="skeptical squint",
-        imgflip_ids=("322841258", "129242436", "148909805", "61520"),
+        imgflip_ids=("322841258", "129242436", "148909805", "61520", "322540291"),
         memegen_ids=("afraid", "cmm", "fry", "jw", "kombucha", "rock", "sk", "snek"),
     ),
     "confused": ScenarioSpec(
@@ -321,7 +321,7 @@ BUILTIN_SCENARIOS: dict[str, ScenarioSpec] = {
         category="chat",
         aliases=("confused", "困惑"),
         query="confused math",
-        imgflip_ids=("100777631", "177682295", "316466202", "142009471"),
+        imgflip_ids=("100777631", "177682295", "316466202", "142009471", "322540291"),
         memegen_ids=("afraid", "crazypills", "gandalf", "kramer", "math-lady", "millers", "noah", "pigeon", "whatyear"),
     ),
     "surprised": ScenarioSpec(
@@ -330,7 +330,7 @@ BUILTIN_SCENARIOS: dict[str, ScenarioSpec] = {
         category="chat",
         aliases=("surprised", "驚訝"),
         query="surprised reaction",
-        imgflip_ids=("177682295", "155067746", "170049790"),
+        imgflip_ids=("177682295", "155067746", "170049790", "242174121"),
         memegen_ids=("box", "ermg", "happening", "millers", "pikachu", "rock", "tornado", "vince"),
     ),
     "awkward": ScenarioSpec(
@@ -339,7 +339,7 @@ BUILTIN_SCENARIOS: dict[str, ScenarioSpec] = {
         category="chat",
         aliases=("awkward", "尷尬"),
         query="awkward look away",
-        imgflip_ids=("27813981", "148909805"),
+        imgflip_ids=("27813981", "148909805", "165673254"),
         memegen_ids=("ams", "awesome-awkward", "awkward", "cb", "hagrid", "harold", "regret"),
     ),
     "facepalm": ScenarioSpec(
@@ -357,7 +357,7 @@ BUILTIN_SCENARIOS: dict[str, ScenarioSpec] = {
         category="chat",
         aliases=("insight", "頓悟"),
         query="sudden realization",
-        imgflip_ids=("93895088", "89370399", "163573"),
+        imgflip_ids=("93895088", "89370399", "163573", "293516660", "218727635", "242174121"),
         memegen_ids=("away", "gb", "glasses", "morpheus", "rollsafe", "scc"),
     ),
     "applause": ScenarioSpec(
@@ -366,7 +366,7 @@ BUILTIN_SCENARIOS: dict[str, ScenarioSpec] = {
         category="chat",
         aliases=("applause", "佩服"),
         query="standing ovation",
-        imgflip_ids=("505705955", "5496396"),
+        imgflip_ids=("505705955", "5496396", "190327839", "206938699", "203559909"),
         memegen_ids=("cheers", "crowd", "perfection", "saltbae", "soa", "vince"),
     ),
     "exhausted": ScenarioSpec(
@@ -375,7 +375,7 @@ BUILTIN_SCENARIOS: dict[str, ScenarioSpec] = {
         category="chat",
         aliases=("exhausted", "心累"),
         query="tired exhausted",
-        imgflip_ids=("80707627", "27813981", "119215120", "99683372"),
+        imgflip_ids=("80707627", "27813981", "119215120", "99683372", "118898153", "119156987", "165673254"),
         memegen_ids=("aint-got-time", "cryingfloor", "grumpycat", "harold", "headaches", "pablo", "sadfrog"),
     ),
     "investigating": ScenarioSpec(
@@ -393,7 +393,7 @@ BUILTIN_SCENARIOS: dict[str, ScenarioSpec] = {
         category="work",
         aliases=("root_cause", "找到原因"),
         query="mystery solved reveal",
-        imgflip_ids=("252600902", "145139900", "162372564", "123999232"),
+        imgflip_ids=("252600902", "145139900", "162372564", "123999232", "203559909"),
         memegen_ids=("astronaut", "glasses", "reveal", "scc", "scroll"),
     ),
     "retry": ScenarioSpec(
@@ -402,7 +402,7 @@ BUILTIN_SCENARIOS: dict[str, ScenarioSpec] = {
         category="work",
         aliases=("retry", "重試"),
         query="once again try again",
-        imgflip_ids=("222403160", "224015000", "124055727", "72525473"),
+        imgflip_ids=("222403160", "224015000", "124055727", "72525473", "218727635"),
         memegen_ids=("firsttry", "say", "yallgot"),
     ),
     "regression": ScenarioSpec(
@@ -411,7 +411,7 @@ BUILTIN_SCENARIOS: dict[str, ScenarioSpec] = {
         category="work",
         aliases=("regression", "又壞了"),
         query="days without accidents",
-        imgflip_ids=("427308417", "234202281", "170049790"),
+        imgflip_ids=("427308417", "234202281", "170049790", "119156987"),
         memegen_ids=("days-without", "gone", "michael-scott", "remembers", "tornado"),
     ),
     "relief": ScenarioSpec(
@@ -420,7 +420,7 @@ BUILTIN_SCENARIOS: dict[str, ScenarioSpec] = {
         category="work",
         aliases=("relief", "鬆一口氣"),
         query="relief safe",
-        imgflip_ids=("161865971", "5496396"),
+        imgflip_ids=("161865971", "5496396", "206938699"),
         memegen_ids=("awkward-awesome", "cheers", "feelsgood", "nice", "sohappy"),
     ),
     "workaround": ScenarioSpec(
@@ -438,7 +438,7 @@ BUILTIN_SCENARIOS: dict[str, ScenarioSpec] = {
         category="work",
         aliases=("explain", "教學"),
         query="explaining whiteboard",
-        imgflip_ids=("131940431", "533936279", "133946291", "14371066"),
+        imgflip_ids=("131940431", "533936279", "133946291", "14371066", "307215814"),
         memegen_ids=("dwight", "gru", "jim", "light", "midwit", "morpheus", "ptj", "tap-sign", "wallet", "yoda"),
     ),
     "wildcard": ScenarioSpec(

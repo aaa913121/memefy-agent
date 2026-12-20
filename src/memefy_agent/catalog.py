@@ -417,6 +417,46 @@ def _infer_moods_for_template(
     return tuple(ordered[:3])
 
 
+# Curated internet-culture templates that neither API lists (Giga Chad, Faker, wojak...).
+# (imgflip template id, title, blank-image file on i.imgflip.com, moods)
+EXTRA_IMGFLIP_TEMPLATES: tuple[tuple[str, str, str, tuple[str, ...]], ...] = (
+    ("190327839", "Giga Chad", "35bdwf.jpg", ("fixed", "shipped", "applause")),
+    ("206938699", "Gigachad", "3f7ex7.jpg", ("refactor_done", "relief", "applause")),
+    ("293516660", "Giga Chad (Side Profile)", "4ur2wk.png", ("shipped", "insight")),
+    ("307215814", "Giga Chad Laptop", "52wp8m.png", ("fixed", "docs_done", "explain")),
+    ("139370401", "Virgin vs Chad", "2az6w1.jpg", ("choice", "refactor_done")),
+    ("239659130", "Yes Chad", "3yoq62.png", ("fixed", "thanks")),
+    ("118898153", "Faker Cry", "1yseeh.jpg", ("broken", "exhausted")),
+    ("119156987", "Faker Crying", "1yxy4b.jpg", ("regression", "exhausted")),
+    ("203559909", "Faker, The Demon King", "3d6ztx.jpg", ("shipped", "applause", "root_cause")),
+    ("218727635", "Faker, A True Player", "3m83bn.jpg", ("retry", "fixed", "insight")),
+    ("242174121", "Faker Holding Card", "406mqx.jpg", ("insight", "surprised")),
+    ("165673254", "Wojak", "2qmyau.jpg", ("exhausted", "awkward")),
+    ("194187074", "Crying Inside Wojak", "37m3pe.jpg", ("broken", "flaky_test")),
+    ("322540291", "Soyjak Pointing", "5c15oj.png", ("confused", "skeptical")),
+)
+
+
+def _extra_imgflip_entry(
+    item_id: str, title: str, url: str, moods: tuple[str, ...], rank: int
+) -> CatalogEntry:
+    return CatalogEntry(
+        id=f"imgflip-{item_id}",
+        title=title,
+        url=url,
+        moods=moods,
+        provider="imgflip",
+        source_name="Imgflip",
+        source_url=f"https://imgflip.com/memetemplate/{item_id}",
+        attribution=f"Source: Imgflip — {title}",
+        license_note=(
+            "Public meme template via Imgflip; original copyright belongs to "
+            "respective creators. Attribution required."
+        ),
+        popularity_rank=rank,
+    )
+
+
 def build_catalog_from_apis(
     *,
     http_get: HttpGetFn | None = None,
@@ -529,6 +569,14 @@ def build_catalog_from_apis(
                 )
             )
             rank += 1
+
+    for item_id, title, filename, moods in EXTRA_IMGFLIP_TEMPLATES:
+        url = f"https://i.imgflip.com/{filename}"
+        if url in seen_urls:
+            continue
+        seen_urls.add(url)
+        entries.append(_extra_imgflip_entry(item_id, title, url, moods, rank))
+        rank += 1
 
     return {
         "schema_version": CATALOG_SCHEMA_VERSION,

@@ -2,7 +2,7 @@
   "schema_version": 1,
   "generated_at": "2026-12-18T08:36:16Z",
   "license_notice": "Preloaded URLs point to public reaction meme templates from Imgflip and Memegen.link. Original copyrights belong to their respective creators; source attribution is always preserved and displayed on emission.",
-  "total_entries": 342,
+  "total_entries": 356,
   "entries": [
     {
       "id": "imgflip-181913649",
@@ -4888,6 +4888,221 @@
       "attribution": "Source: Memegen.link — All Your Base Are Belong to Us",
       "license_note": "Public meme template via Memegen.link; original copyright belongs to respective creators. Attribution required.",
       "popularity_rank": 342
+    },
+    {
+      "id": "imgflip-190327839",
+      "title": "Giga Chad",
+      "url": "https://i.imgflip.com/35bdwf.jpg",
+      "moods": [
+        "fixed",
+        "shipped",
+        "applause"
+      ],
+      "provider": "imgflip",
+      "source_name": "Imgflip",
+      "source_url": "https://imgflip.com/memetemplate/190327839",
+      "attribution": "Source: Imgflip — Giga Chad",
+      "license_note": "Public meme template via Imgflip; original copyright belongs to respective creators. Attribution required.",
+      "popularity_rank": 343
+    },
+    {
+      "id": "imgflip-206938699",
+      "title": "Gigachad",
+      "url": "https://i.imgflip.com/3f7ex7.jpg",
+      "moods": [
+        "refactor_done",
+        "relief",
+        "applause"
+      ],
+      "provider": "imgflip",
+      "source_name": "Imgflip",
+      "source_url": "https://imgflip.com/memetemplate/206938699",
+      "attribution": "Source: Imgflip — Gigachad",
+      "license_note": "Public meme template via Imgflip; original copyright belongs to respective creators. Attribution required.",
+      "popularity_rank": 344
+    },
+    {
+      "id": "imgflip-293516660",
+      "title": "Giga Chad (Side Profile)",
+      "url": "https://i.imgflip.com/4ur2wk.png",
+      "moods": [
+        "shipped",
+        "insight"
+      ],
+      "provider": "imgflip",
+      "source_name": "Imgflip",
+      "source_url": "https://imgflip.com/memetemplate/293516660",
+      "attribution": "Source: Imgflip — Giga Chad (Side Profile)",
+      "license_note": "Public meme template via Imgflip; original copyright belongs to respective creators. Attribution required.",
+      "popularity_rank": 345
+    },
+    {
+      "id": "imgflip-307215814",
+      "title": "Giga Chad Laptop",
+      "url": "https://i.imgflip.com/52wp8m.png",
+      "moods": [
+        "fixed",
+        "docs_done",
+        "explain"
+      ],
+      "provider": "imgflip",
+      "source_name": "Imgflip",
+      "source_url": "https://imgflip.com/memetemplate/307215814",
+      "attribution": "Source: Imgflip — Giga Chad Laptop",
+      "license_note": "Public meme template via Imgflip; original copyright belongs to respective creators. Attribution required.",
+      "popularity_rank": 346
+    },
+    {
+      "id": "imgflip-139370401",
+      "title": "Virgin vs Chad",
+      "url": "https://i.imgflip.com/2az6w1.jpg",
+      "moods": [
+        "choice",
+        "refactor_done"
+      ],
+      "provider": "imgflip",
+      "source_name": "Imgflip",
+      "source_url": "https://imgflip.com/memetemplate/139370401",
+      "attribution": "Source: Imgflip — Virgin vs Chad",
+      "license_note": "Public meme template via Imgflip; original copyright belongs to respective creators. Attribution required.",
+      "popularity_rank": 347
+    },
+    {
+      "id": "imgflip-239659130",
+      "title": "Yes Chad",
+      "url": "https://i.imgflip.com/3yoq62.png",
+      "moods": [
+        "fixed",
+        "thanks"
+      ],
+      "provider": "imgflip",
+      "source_name": "Imgflip",
+      "source_url": "https://imgflip.com/memetemplate/239659130",
+      "attribution": "Source: Imgflip — Yes Chad",
+      "license_note": "Public meme template via Imgflip; original copyright belongs to respective creators. Attribution required.",
+      "popularity_rank": 348
+    },
+    {
+      "id": "imgflip-118898153",
+      "title": "Faker Cry",
+      "url": "https://i.imgflip.com/1yseeh.jpg",
+      "moods": [
+        "broken",
+        "exhausted"
+      ],
+      "provider": "imgflip",
+      "source_name": "Imgflip",
+      "source_url": "https://imgflip.com/memetemplate/118898153",
+      "attribution": "Source: Imgflip — Faker Cry",
+      "license_note": "Public meme template via Imgflip; original copyright belongs to respective creators. Attribution required.",
+      "popularity_rank": 349
+    },
+    {
+      "id": "imgflip-119156987",
+      "title": "Faker Crying",
+      "url": "https://i.imgflip.com/1yxy4b.jpg",
+      "moods": [
+        "regression",
+        "exhausted"
+      ],
+      "provider": "imgflip",
+      "source_name": "Imgflip",
+      "source_url": "https://imgflip.com/memetemplate/119156987",
+      "attribution": "Source: Imgflip — Faker Crying",
+      "license_note": "Public meme template via Imgflip; original copyright belongs to respective creators. Attribution required.",
+      "popularity_rank": 350
+    },
+    {
+      "id": "imgflip-203559909",
+      "title": "Faker, The Demon King",
+      "url": "https://i.imgflip.com/3d6ztx.jpg",
+      "moods": [
+        "shipped",
+        "applause",
+        "root_cause"
+      ],
+      "provider": "imgflip",
+      "source_name": "Imgflip",
+      "source_url": "https://imgflip.com/memetemplate/203559909",
+      "attribution": "Source: Imgflip — Faker, The Demon King",
+      "license_note": "Public meme template via Imgflip; original copyright belongs to respective creators. Attribution required.",
+      "popularity_rank": 351
+    },
+    {
+      "id": "imgflip-218727635",
+      "title": "Faker, A True Player",
+      "url": "https://i.imgflip.com/3m83bn.jpg",
+      "moods": [
+        "retry",
+        "fixed",
+        "insight"
+      ],
+      "provider": "imgflip",
+      "source_name": "Imgflip",
+      "source_url": "https://imgflip.com/memetemplate/218727635",
+      "attribution": "Source: Imgflip — Faker, A True Player",
+      "license_note": "Public meme template via Imgflip; original copyright belongs to respective creators. Attribution required.",
+      "popularity_rank": 352
+    },
+    {
+      "id": "imgflip-242174121",
+      "title": "Faker Holding Card",
+      "url": "https://i.imgflip.com/406mqx.jpg",
+      "moods": [
+        "insight",
+        "surprised"
+      ],
+      "provider": "imgflip",
+      "source_name": "Imgflip",
+      "source_url": "https://imgflip.com/memetemplate/242174121",
+      "attribution": "Source: Imgflip — Faker Holding Card",
+      "license_note": "Public meme template via Imgflip; original copyright belongs to respective creators. Attribution required.",
+      "popularity_rank": 353
+    },
+    {
+      "id": "imgflip-165673254",
+      "title": "Wojak",
+      "url": "https://i.imgflip.com/2qmyau.jpg",
+      "moods": [
+        "exhausted",
+        "awkward"
+      ],
+      "provider": "imgflip",
+      "source_name": "Imgflip",
+      "source_url": "https://imgflip.com/memetemplate/165673254",
+      "attribution": "Source: Imgflip — Wojak",
+      "license_note": "Public meme template via Imgflip; original copyright belongs to respective creators. Attribution required.",
+      "popularity_rank": 354
+    },
+    {
+      "id": "imgflip-194187074",
+      "title": "Crying Inside Wojak",
+      "url": "https://i.imgflip.com/37m3pe.jpg",
+      "moods": [
+        "broken",
+        "flaky_test"
+      ],
+      "provider": "imgflip",
+      "source_name": "Imgflip",
+      "source_url": "https://imgflip.com/memetemplate/194187074",
+      "attribution": "Source: Imgflip — Crying Inside Wojak",
+      "license_note": "Public meme template via Imgflip; original copyright belongs to respective creators. Attribution required.",
+      "popularity_rank": 355
+    },
+    {
+      "id": "imgflip-322540291",
+      "title": "Soyjak Pointing",
+      "url": "https://i.imgflip.com/5c15oj.png",
+      "moods": [
+        "confused",
+        "skeptical"
+      ],
+      "provider": "imgflip",
+      "source_name": "Imgflip",
+      "source_url": "https://imgflip.com/memetemplate/322540291",
+      "attribution": "Source: Imgflip — Soyjak Pointing",
+      "license_note": "Public meme template via Imgflip; original copyright belongs to respective creators. Attribution required.",
+      "popularity_rank": 356
     }
   ]
 }
