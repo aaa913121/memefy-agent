@@ -126,7 +126,7 @@ export MEMEFY_MEME_DIR="$HOME/Pictures/My Memes"
 
 ## 想讓圖片更多樣？
 
-內建目錄收錄 **342 筆圖片網址**。先看本機下載進度，再按需要下載所有可用圖。網址可能失效，也可能指向同一張圖。
+內建目錄收錄 **342 筆圖片網址**。先看本機下載進度，再按需要下載所有可用圖。網址可能失效，也可能指向同一張圖。在 [內建圖片目錄](docs/CATALOG.md) 可以直接預覽全部圖片。
 
 ```bash
 ~/.local/bin/memefy-fetch preload --status

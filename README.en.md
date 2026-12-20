@@ -126,7 +126,7 @@ Setup downloads dependencies from PyPI and the [CLIP model](https://huggingface.
 
 ## Want more variety?
 
-The built-in catalog lists **342 image URLs**. Check download coverage with the first command. The second downloads all available entries. Some URLs may expire or point to identical images.
+The built-in catalog lists **342 image URLs**. Check download coverage with the first command. The second downloads all available entries. Some URLs may expire or point to identical images. Browse every entry in the [built-in image catalog](docs/CATALOG.md).
 
 ```bash
 ~/.local/bin/memefy-fetch preload --status
