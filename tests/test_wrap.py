@@ -910,24 +910,18 @@ class WrapTests(unittest.TestCase):
     ) -> None:
         # 20-row screen, marker at row 13, 3 prompt rows below (rows 14..16):
         # available_rows = 4, but readable floor keeps height at 5 instead of 1-row postage stamp.
-        # Use a short temp path so the marker fits in 100 cols regardless of
-        # where the repo is checked out (a long ROOT path wraps the marker
-        # onto an extra row and shifts cur_row).
-        with tempfile.TemporaryDirectory() as tmp:
-            short_png = Path(tmp) / "a.png"
-            short_png.write_bytes(self.sample_png.read_bytes())
-            screen = TerminalScreen(rows=20, cols=100)
-            lines = ["TOP-HEADER"] + [f"line {i}" for i in range(1, 13)]
-            lines.append(f"  \U0001f5bc Image: [demo] → {short_png}")
-            lines.extend(["───", "> ", "───"])
-            screen.feed("\r\n".join(lines).encode("utf-8"))
-            self.assertEqual(screen.cur_row, 16)
-            patch = build_screen_inline_replacement(
-                screen, renderer="iterm2", width_cells=18, height_cells=8, lock_height=False
-            )
-            self.assertIsNotNone(patch)
-            assert patch is not None
-            self.assertIn(b"height=5;preserveAspectRatio=1:", patch)
+        screen = TerminalScreen(rows=20, cols=100)
+        lines = ["TOP-HEADER"] + [f"line {i}" for i in range(1, 13)]
+        lines.append(f"  \U0001f5bc Image: [demo] → {self.sample_png}")
+        lines.extend(["───", "> ", "───"])
+        screen.feed("\r\n".join(lines).encode("utf-8"))
+        self.assertEqual(screen.cur_row, 16)
+        patch = build_screen_inline_replacement(
+            screen, renderer="iterm2", width_cells=18, height_cells=8, lock_height=False
+        )
+        self.assertIsNotNone(patch)
+        assert patch is not None
+        self.assertIn(b"height=5;preserveAspectRatio=1:", patch)
 
     def test_image_path_extension_split_by_soft_wrap(self) -> None:
         # Terminal-edge wrap can split the extension itself ("fix_passed.pn\ng").
@@ -935,6 +929,14 @@ class WrapTests(unittest.TestCase):
         split = full_path[:-1] + "\n" + full_path[-1]
         text = f"🖼 Image: [demo] → {split}\n"
         self.assertEqual(extract_image_path_from_text(text), full_path)
+
+        # The wrap may also fall right after the dot ("fix_passed.\npng").
+        dot = full_path.rindex(".") + 1
+        split_after_dot = full_path[:dot] + "\n" + full_path[dot:]
+        self.assertEqual(
+            extract_image_path_from_text(f"🖼 Image: [demo] → {split_after_dot}\n"),
+            full_path,
+        )
 
         screen = TerminalScreen(rows=24, cols=80)
         screen.feed(
