@@ -30,7 +30,21 @@ from memefy_agent.wrap import (
 
 class WrapTests(unittest.TestCase):
     def setUp(self) -> None:
-        self.sample_png = ROOT / "assets" / "stickers" / "fix_passed.png"
+        # Copy stickers to a short temp path: marker lines embed the full
+        # path, so a long checkout path wraps them at the test terminal
+        # widths and shifts rows / splits the extension, making results
+        # depend on where the repo lives.
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        tmp = Path(self._tmp.name)
+        self.sample_png = tmp / "fix_passed.png"
+        self.sample_png.write_bytes(
+            (ROOT / "assets" / "stickers" / "fix_passed.png").read_bytes()
+        )
+        self.second_png = tmp / "test_failed.png"
+        self.second_png.write_bytes(
+            (ROOT / "assets" / "stickers" / "test_failed.png").read_bytes()
+        )
 
     def test_extract_image_path_from_text_handles_ansi_and_missing(self) -> None:
         plain = f"Done!\n🖼 Image: fix_passed → {self.sample_png}\n"
@@ -404,7 +418,7 @@ class WrapTests(unittest.TestCase):
 
     def test_terminal_screen_deduplicates_ink_redraw_and_allows_new_image(self) -> None:
         first_path = str(self.sample_png)
-        second_path = str(ROOT / "assets" / "stickers" / "test_failed.png")
+        second_path = str(self.second_png)
         screen = TerminalScreen(rows=24, cols=80)
         replaced: set[str] = set()
 
@@ -477,7 +491,7 @@ class WrapTests(unittest.TestCase):
 
     def test_terminal_screen_apply_inline_replacement_syncs_rows_and_scroll(self) -> None:
         first_path = str(self.sample_png)
-        second_path = str(ROOT / "assets" / "stickers" / "test_failed.png")
+        second_path = str(self.second_png)
         screen = TerminalScreen(rows=24, cols=140)
         screen.feed(
             (
@@ -908,6 +922,31 @@ class WrapTests(unittest.TestCase):
         self.assertIsNotNone(patch)
         assert patch is not None
         self.assertIn(b"height=5;preserveAspectRatio=1:", patch)
+
+    def test_image_path_extension_split_by_soft_wrap(self) -> None:
+        # Terminal-edge wrap can split the extension itself ("fix_passed.pn\ng").
+        full_path = str(self.sample_png)
+        split = full_path[:-1] + "\n" + full_path[-1]
+        text = f"🖼 Image: [demo] → {split}\n"
+        self.assertEqual(extract_image_path_from_text(text), full_path)
+
+        # The wrap may also fall right after the dot ("fix_passed.\npng").
+        dot = full_path.rindex(".") + 1
+        split_after_dot = full_path[:dot] + "\n" + full_path[dot:]
+        self.assertEqual(
+            extract_image_path_from_text(f"🖼 Image: [demo] → {split_after_dot}\n"),
+            full_path,
+        )
+
+        screen = TerminalScreen(rows=24, cols=80)
+        screen.feed(
+            (
+                "Reply 1\r\n"
+                f"🖼 Image: [迷因圖：first (fixed)] → {full_path}\r\n"
+                "> \r\n"
+            ).encode("utf-8")
+        )
+        self.assertEqual(screen.visible_image_paths(), {full_path})
 
     def test_terminal_screen_mood_tag_passes_distinct_anchor_per_message(
         self,
