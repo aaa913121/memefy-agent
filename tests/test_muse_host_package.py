@@ -37,6 +37,15 @@ class MuseHostPackageTests(unittest.TestCase):
         self.assertIn("先關掉", skill_md)
         self.assertIn("這次只給指令", skill_md)
         self.assertIn("--host muse", skill_md)
+        # Full-coverage default: every reply gets a meme unless a hard gate
+        # applies; uncertainty falls back instead of skipping. Both the Muse
+        # host skill and the canonical skill must say so (parity).
+        self.assertIn("預設每則回覆都貼圖", skill_md)
+        self.assertIn("送出前檢查", skill_md)
+        canonical = (ROOT / "skills" / "memefy-agent" / "SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("預設每則回覆都貼圖", canonical)
+        self.assertIn("送出前檢查", canonical)
+        self.assertNotIn("不確定是否適合就略過", canonical)
 
         expected_prompt = "把 https://github.com/aaa913121/memefy-agent 交給你的 Muse，說：「安裝這個 skill」"
         self.assertIn(expected_prompt, install_md)
