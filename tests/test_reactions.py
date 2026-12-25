@@ -29,7 +29,8 @@ class ReactionTests(unittest.TestCase):
     def test_catalog_has_matching_provider_ids(self):
         entries = load_preloaded_catalog(default_builtin_catalog_path())
         for entry in entries:
-            if entry.moods == ("wildcard",):
+            # Curated GIF links are tagged by hand, not by template ID.
+            if entry.provider == "reddit" or entry.moods == ("wildcard",):
                 continue
             for mood in entry.moods:
                 spec = BUILTIN_SCENARIOS[mood]

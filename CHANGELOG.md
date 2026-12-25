@@ -2,6 +2,8 @@
 
 ## 未發布
 
+- 內建圖庫新增 111 個反應 GIF 網址（Reddit，僅連結、不收檔案），清單在 `data/curated_gifs.json`，重建或更新圖庫時自動併入。圖庫共 467 筆。
+- 新增專案規定：第三方媒體只能以網址進 repo（`AGENTS.md`、`tests/test_media_policy.py`）。
 - 內建圖庫新增 14 張網路梗圖（Giga Chad 系列、Yes Chad、Virgin vs Chad、Faker 系列、Wojak、Soyjak Pointing），來源為 Imgflip 空白模板，已掛到對應情境；重新產生圖庫時由 `EXTRA_IMGFLIP_TEMPLATES` 補入。圖庫共 356 張。
 - `memefy-fetch classify` 預設提供一次性代理看圖分類，選圖只讀索引。原本的 CLIP 辨識改用 `--local` 明確啟動。
 

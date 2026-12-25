@@ -124,11 +124,11 @@ The agent saves results with `classify --set "ID=fixed,relief"` or marks uncerta
 
 ## Want more variety?
 
-The built-in catalog lists **342 image URLs**. Check download coverage with the first command. The second downloads all available entries. Some URLs may expire or point to identical images. Browse every entry in the [built-in image catalog](docs/CATALOG.md).
+The built-in catalog lists **467 image URLs**. Check download coverage with the first command. The second downloads all available entries. Some URLs may expire or point to identical images. Browse every entry in the [built-in image catalog](docs/CATALOG.md).
 
 ```bash
 ~/.local/bin/memefy-fetch preload --status
-~/.local/bin/memefy-fetch preload --download --all --count 342
+~/.local/bin/memefy-fetch preload --download --all --count 467
 ```
 
 Downloads live in `~/.memefy/cache/`. You can also put your own GIF, JPG, PNG or WebP files in scenario folders such as `~/.memefy/memes/fixed/`. The picker uses multiple tags per image, groups identical files and avoids the last 12 picks when alternatives exist.
