@@ -14,7 +14,7 @@
 差別在四件事：
 
 1. **它記得住。** 一句口頭交代會隨著 context 變長、換 session 慢慢淡掉；skill 是每次回覆前都被載入的規則，送出前還有檢查。
-2. **圖是真的，而且不重複。** 叫 agent 自己貼，它只能貼它記得的幾個 URL，可能是死連結，或同一張連貼一週。memefy 有 342 張內建圖庫、挑圖器和出圖歷史，盡量避開最近用過的，來源標註自動附上。
+2. **圖是真的，而且不重複。** 叫 agent 自己貼，它只能貼它記得的幾個 URL，可能是死連結，或同一張連貼一週。memefy 有 467 張內建圖庫、挑圖器和出圖歷史，盡量避開最近用過的，來源標註自動附上。
 3. **它知道什麼時候閉嘴。** 純 code、權限確認、安全事件這類場景自動安靜，不用你每次糾正。
 4. **跨 agent 一致。** 裝一次，行為一致，不用在每個 host 各講一次、各養成不同習慣。
 
@@ -150,11 +150,11 @@ export MEMEFY_MEME_DIR="$HOME/Pictures/My Memes"
 
 ## 想讓圖片更多樣？
 
-內建目錄收錄 **342 筆圖片網址**。先看本機下載進度，再按需要下載所有可用圖。網址可能失效，也可能指向同一張圖。在 [內建圖片目錄](docs/CATALOG.md) 可以直接預覽全部圖片。
+內建目錄收錄 **467 筆圖片網址**。先看本機下載進度，再按需要下載所有可用圖。網址可能失效，也可能指向同一張圖。在 [內建圖片目錄](docs/CATALOG.md) 可以直接預覽全部圖片。
 
 ```bash
 ~/.local/bin/memefy-fetch preload --status
-~/.local/bin/memefy-fetch preload --download --all --count 342
+~/.local/bin/memefy-fetch preload --download --all --count 467
 ```
 
 圖片快取在 `~/.memefy/cache/`。你也可以把自己的 GIF、JPG、PNG 或 WebP 放進 `~/.memefy/memes/fixed/` 等情境資料夾。選圖時會讀取多個情境標籤、合併內容相同的圖片，並在有其他選擇時避開最近 12 次使用的圖片。

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 import json
 from pathlib import Path
 import random
@@ -29,7 +29,8 @@ CATALOG_SCHEMA_VERSION = 1
 DEFAULT_LICENSE_NOTICE = (
     "Preloaded URLs point to public reaction meme templates from Imgflip and Memegen.link. "
     "Original copyrights belong to their respective creators; source attribution is always "
-    "preserved and displayed on emission."
+    "preserved and displayed on emission. Curated reaction GIFs are Reddit links only; "
+    "no media files are redistributed."
 )
 
 _MOOD_KEYWORD_RULES: tuple[tuple[str, tuple[str, ...]], ...] = (
@@ -99,6 +100,20 @@ class CatalogEntry:
 def default_builtin_catalog_path() -> Path:
     """Return path to the package's built-in preloaded_catalog.json."""
     return Path(__file__).resolve().parent / "data" / "preloaded_catalog.json"
+
+
+def curated_gifs_path() -> Path:
+    """Hand-picked GIF links that survive catalog rebuilds and refreshes."""
+    return default_builtin_catalog_path().with_name("curated_gifs.json")
+
+
+def append_curated_entries(entries: list[CatalogEntry]) -> None:
+    """Append curated GIF links after the API entries, skipping duplicate URLs."""
+    seen = {entry.url for entry in entries}
+    for entry in load_preloaded_catalog(curated_gifs_path()):
+        if entry.url not in seen:
+            seen.add(entry.url)
+            entries.append(replace(entry, popularity_rank=len(entries) + 1))
 
 
 def default_user_catalog_path() -> Path:
@@ -577,6 +592,8 @@ def build_catalog_from_apis(
         seen_urls.add(url)
         entries.append(_extra_imgflip_entry(item_id, title, url, moods, rank))
         rank += 1
+
+    append_curated_entries(entries)
 
     return {
         "schema_version": CATALOG_SCHEMA_VERSION,
